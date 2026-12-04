@@ -1,0 +1,366 @@
+class_name NegotiationManager
+extends Node
+
+signal state_changed(phase: String, round_idx: int, total_rounds: int)
+signal npc_vocalized(sound_key: String, note_index: int)
+signal judgement_made(judgement: int, reason: String, sound_key: String, haggle: float, hearts: int, streak: int)
+signal npc_rejected(reject_line: String, next_bpm: float)
+signal last_stand_started(total_rounds: int, next_bpm: float)
+signal negotiation_finished(won: bool, quick_deal: bool)
+
+enum Phase { IDLE, COUNT_IN, NPC_TURN, PLAYER_TURN, NPC_REJECT, FINISHED }
+
+var clock: RhythmClock
+var phase: Phase = Phase.IDLE
+var is_paused: bool = false
+var is_last_stand: bool = false
+var difficulty_level: int = 1
+var _reject_timer: float = 0.0
+
+var npc_data: Dictionary = {}
+var is_risky: bool = false
+var active_bpm: float = 90.0
+var rounds: Array = []
+var current_round_idx: int = 0
+
+const NO_DEAL_THRESHOLD := 0.18
+const NO_DEAL_MAX_TIME := 3.2
+
+var haggle: float = 0.50
+var hearts: int = 3
+var max_hearts: int = 3
+var no_deal_danger_time: float = 0.0
+var perfect_streak: int = 0
+var combo_count: int = 0
+
+# Current turn note instances with absolute target_time and beat_in_bar
+var npc_notes: Array = []
+var player_notes: Array = []
+var current_turn_start_beat: float = 0.0
+
+var _vowel_players: Array[AudioStreamPlayer] = []
+var _npc_wavs: Dictionary = {}
+var _npc_voice_banks: Dictionary = {} # npc_id -> { "A": AudioStream, ... }
+var _player_wavs: Dictionary = {}
+var _voice_crack_wav: AudioStream
+var _perfect_ting_wav: AudioStream
+var _fanfare_wav: AudioStream
+var _fail_wav: AudioStream
+
+
+func _load_audio_or_fallback(path: String, fallback: AudioStream) -> AudioStream:
+	if ResourceLoader.exists(path):
+		var s := load(path) as AudioStream
+		if s != null:
+			return s
+	return fallback
+
+
+func _ready() -> void:
+	if AudioServer.get_bus_index("SFX") == -1:
+		var idx := AudioServer.bus_count
+		AudioServer.add_bus(idx)
+		AudioServer.set_bus_name(idx, "SFX")
+	for i in range(8):
+		var p := AudioStreamPlayer.new()
+		p.bus = "SFX"
+		add_child(p)
+		_vowel_players.append(p)
+
+	# Load real tuned open-source vocal & acoustic SFX WAVs (fallback to SynthAudio only if missing)
+	for k in ["A", "S", "D", "F"]:
+		_npc_wavs[k] = _load_audio_or_fallback(
+			"res://assets/audio/vocals/npc_%s.wav" % k,
+			SynthAudio.create_vowel_sound(k, true)
+		)
+		_player_wavs[k] = _load_audio_or_fallback(
+			"res://assets/audio/vocals/player_%s.wav" % k,
+			SynthAudio.create_vowel_sound(k, false)
+		)
+	# Per-NPC personality voice banks (elder_trader, farmer, blacksmith, tribal_leader)
+	for npc_id in ["elder_trader", "farmer", "blacksmith", "tribal_leader"]:
+		var bank := {}
+		for k in ["A", "S", "D", "F"]:
+			bank[k] = _load_audio_or_fallback(
+				"res://assets/audio/vocals/%s_%s.wav" % [npc_id, k],
+				_npc_wavs[k]
+			)
+		_npc_voice_banks[npc_id] = bank
+	_voice_crack_wav = _load_audio_or_fallback("res://assets/audio/sfx/voice_crack.wav", SynthAudio.create_voice_crack())
+	_perfect_ting_wav = _load_audio_or_fallback("res://assets/audio/sfx/perfect_ting.wav", null)
+	_fanfare_wav = _load_audio_or_fallback("res://assets/audio/sfx/barter_fanfare.wav", null)
+	_fail_wav = _load_audio_or_fallback("res://assets/audio/sfx/fail.wav", null)
+
+
+func start_negotiation(target_npc: Dictionary, risky: bool, rhythm_clock: RhythmClock) -> void:
+	clock = rhythm_clock
+	npc_data = target_npc
+	is_risky = risky
+	is_last_stand = false
+	difficulty_level = clampi(int(npc_data.get("difficulty", 1)), 1, 4)
+	active_bpm = float(npc_data.get("bpm", 90)) + (float(npc_data.get("risky_bpm_bonus", 15)) if risky else 0.0)
+
+	var all_rounds: Array = npc_data.get("rounds", [])
+	rounds = all_rounds.duplicate(true)
+	if risky and rounds.size() > 2:
+		rounds.pop_back()
+
+	haggle = 0.48
+	hearts = max_hearts
+	no_deal_danger_time = 0.0
+	perfect_streak = 0
+	combo_count = 0
+	_reject_timer = 0.0
+	is_paused = false
+	_schedule_phase_rounds(rounds, active_bpm)
+
+
+func _schedule_phase_rounds(round_list: Array, target_bpm: float) -> void:
+	rounds = round_list
+	active_bpm = target_bpm
+	current_round_idx = 0
+	npc_notes.clear()
+	player_notes.clear()
+	current_turn_start_beat = 0.0
+
+	phase = Phase.COUNT_IN
+	clock.start(active_bpm)
+
+	var sec_per_beat := 60.0 / active_bpm
+	for r_idx in range(rounds.size()):
+		var r_data: Dictionary = rounds[r_idx]
+		var npc_bar_start := 4.0 + float(r_idx) * 8.0
+		var player_bar_start := npc_bar_start + 4.0
+		var r_npc_notes: Array = r_data.get("npc_notes", r_data.get("notes", []))
+		var r_player_notes: Array = r_data.get("player_notes", r_data.get("notes", []))
+		for n in r_npc_notes:
+			var beat_in_bar := float(n["beat"]) - 1.0
+			var npc_abs := npc_bar_start + beat_in_bar
+			npc_notes.append({
+				"round_idx": r_idx,
+				"beat_in_bar": beat_in_bar,
+				"abs_beat": npc_abs,
+				"target_time": npc_abs * sec_per_beat,
+				"sound": String(n["sound"]),
+				"played": false,
+				"owner": "NPC"
+			})
+		for pn in r_player_notes:
+			var p_beat_in_bar := float(pn["beat"]) - 1.0
+			var pl_abs := player_bar_start + p_beat_in_bar
+			player_notes.append({
+				"round_idx": r_idx,
+				"beat_in_bar": p_beat_in_bar,
+				"abs_beat": pl_abs,
+				"target_time": pl_abs * sec_per_beat,
+				"sound": String(pn["sound"]),
+				"judged": false,
+				"result": "",
+				"owner": "PLAYER"
+			})
+
+	state_changed.emit("COUNT_IN", 0, rounds.size())
+
+
+func _trigger_npc_rejection() -> void:
+	phase = Phase.NPC_REJECT
+	if clock:
+		clock.stop()
+	npc_notes.clear()
+	player_notes.clear()
+	haggle = 0.40
+	_reject_timer = 2.6
+	_play_wav(_fail_wav)
+	var next_bpm := float(npc_data.get("last_stand_bpm", float(npc_data.get("bpm", 90)) + 10.0))
+	if is_risky:
+		next_bpm += float(npc_data.get("risky_bpm_bonus", 15))
+	var line := String(npc_data.get("reject_line", "Tidak semudah itu! Ini kesempatan terakhirmu!"))
+	npc_rejected.emit(line, next_bpm)
+
+
+func _start_last_stand() -> void:
+	is_last_stand = true
+	hearts = maxi(hearts, 2) # Ensure at least 2 hearts for a tense but fair climax
+	var next_bpm := float(npc_data.get("last_stand_bpm", float(npc_data.get("bpm", 90)) + 10.0))
+	if is_risky:
+		next_bpm += float(npc_data.get("risky_bpm_bonus", 15))
+	var ls_rounds: Array = npc_data.get("last_stand_rounds", []).duplicate(true)
+	last_stand_started.emit(ls_rounds.size(), next_bpm)
+	_schedule_phase_rounds(ls_rounds, next_bpm)
+
+
+func stop_negotiation() -> void:
+	phase = Phase.IDLE
+	is_paused = false
+	if clock:
+		clock.stop()
+
+
+func set_paused(paused: bool) -> void:
+	if phase == Phase.IDLE or phase == Phase.FINISHED:
+		is_paused = false
+		return
+	is_paused = paused
+	if clock:
+		clock.set_paused(paused)
+
+
+func can_accept_player_input() -> bool:
+	if is_paused or phase == Phase.IDLE or phase == Phase.NPC_REJECT or phase == Phase.FINISHED or clock == null:
+		return false
+	if phase == Phase.PLAYER_TURN:
+		return true
+	# Allow hitting the first player note slightly early (within ±EARLY_MISS_WINDOW)
+	var t := clock.get_song_time()
+	for n in player_notes:
+		if not n.get("judged", false):
+			return absf(t - float(n["target_time"])) <= InputEvaluator.EARLY_MISS_WINDOW
+	return false
+
+
+func _process(delta: float) -> void:
+	if is_paused or phase == Phase.IDLE or phase == Phase.FINISHED or clock == null:
+		return
+
+	if phase == Phase.NPC_REJECT:
+		_reject_timer -= delta
+		if _reject_timer <= 0.0:
+			_start_last_stand()
+		return
+
+	var beat := clock.get_current_beat()
+	var t := clock.get_song_time()
+
+	# 1. Trigger NPC vocals on exact beat using that NPC's personality voice bank
+	var active_npc_id := String(npc_data.get("npc_id", ""))
+	var active_bank: Dictionary = _npc_voice_banks.get(active_npc_id, _npc_wavs)
+	for i in range(npc_notes.size()):
+		var n: Dictionary = npc_notes[i]
+		if not n["played"] and beat >= float(n["abs_beat"]):
+			n["played"] = true
+			_play_wav(active_bank.get(n["sound"], _npc_wavs.get(n["sound"], null)))
+			npc_vocalized.emit(String(n["sound"]), i)
+
+	# 2. Collect expired player misses across all pre-scheduled player notes
+	var expired := InputEvaluator.collect_expired_misses(t, player_notes)
+	for idx in expired:
+		var missed_sound: String = String(player_notes[idx]["sound"])
+		_apply_judgement(InputEvaluator.Judgement.MISS, "MISSED", missed_sound)
+		if phase == Phase.FINISHED:
+			return
+
+	# 2b. Track NO DEAL danger zone timer (replaces hearts system)
+	if phase == Phase.NPC_TURN or phase == Phase.PLAYER_TURN:
+		if haggle <= NO_DEAL_THRESHOLD:
+			no_deal_danger_time += delta
+			if no_deal_danger_time >= NO_DEAL_MAX_TIME:
+				_finish(false, false)
+				return
+		else:
+			no_deal_danger_time = maxf(no_deal_danger_time - delta * 1.5, 0.0)
+
+	# 3. Advance phase & round indicator cleanly on 4-beat bar boundaries
+	match phase:
+		Phase.COUNT_IN:
+			if beat >= 4.0:
+				_begin_npc_turn(0)
+		Phase.NPC_TURN:
+			if beat >= current_turn_start_beat + 4.0:
+				_begin_player_turn(current_round_idx)
+		Phase.PLAYER_TURN:
+			if beat >= current_turn_start_beat + 4.0:
+				if current_round_idx + 1 < rounds.size():
+					_begin_npc_turn(current_round_idx + 1)
+				elif not is_last_stand and npc_data.get("last_stand_rounds", []).size() > 0:
+					_trigger_npc_rejection()
+				else:
+					_finish(true, false)
+
+
+func handle_player_input(sound_key: String) -> void:
+	if not can_accept_player_input():
+		return
+	var t := clock.get_song_time()
+	var res := InputEvaluator.evaluate_press(sound_key, t, player_notes)
+	var j: int = res["judgement"]
+	if j == InputEvaluator.Judgement.MISS:
+		_play_wav(_voice_crack_wav)
+	else:
+		_play_wav(_player_wavs.get(sound_key, null))
+	_apply_judgement(j, String(res["reason"]), sound_key)
+
+
+func _begin_npc_turn(r_idx: int) -> void:
+	current_round_idx = r_idx
+	phase = Phase.NPC_TURN
+	current_turn_start_beat = 4.0 + float(r_idx) * 8.0
+	state_changed.emit("NPC_TURN", current_round_idx, rounds.size())
+
+
+func _begin_player_turn(r_idx: int) -> void:
+	phase = Phase.PLAYER_TURN
+	current_turn_start_beat = 4.0 + float(r_idx) * 8.0 + 4.0
+	state_changed.emit("PLAYER_TURN", current_round_idx, rounds.size())
+
+
+func _apply_judgement(j: int, reason: String, sound_key: String) -> void:
+	if phase == Phase.FINISHED:
+		return
+	# Per-level difficulty scaling (Lv1 forgiving -> Lv4 climax)
+	var perf_table: Array[float] = [0.036, 0.030, 0.026, 0.022]
+	var miss_table: Array[float] = [0.080, 0.090, 0.100, 0.110]
+	var base_perf: float = perf_table[difficulty_level - 1]
+	var base_miss: float = miss_table[difficulty_level - 1]
+	if is_last_stand:
+		base_perf *= 1.65
+
+	match j:
+		InputEvaluator.Judgement.PERFECT:
+			perfect_streak += 1
+			combo_count += 1
+			_play_wav(_perfect_ting_wav)
+			var push := base_perf + (0.014 if is_risky else 0.0)
+			if perfect_streak >= 4:
+				push += 0.012
+			var max_haggle := 1.0 if (is_last_stand or npc_data.get("last_stand_rounds", []).is_empty()) else 0.84
+			haggle = clampf(haggle + push, 0.0, max_haggle)
+		InputEvaluator.Judgement.GOOD:
+			perfect_streak = 0
+			combo_count += 1
+			var max_haggle := 1.0 if (is_last_stand or npc_data.get("last_stand_rounds", []).is_empty()) else 0.84
+			haggle = clampf(haggle + 0.012, 0.0, max_haggle)
+		InputEvaluator.Judgement.MISS:
+			perfect_streak = 0
+			combo_count = 0
+			haggle = clampf(haggle - (base_miss + (0.025 if is_risky else 0.0)), 0.0, 1.0)
+			if reason == "MISSED":
+				_play_wav(_voice_crack_wav)
+
+	judgement_made.emit(j, reason, sound_key, haggle, hearts, combo_count)
+
+	if haggle <= 0.02:
+		_finish(false, false)
+	elif haggle >= 0.90 and (is_last_stand or npc_data.get("last_stand_rounds", []).is_empty()):
+		_finish(true, true) # Sealed final DEAL in Last Stand!
+
+
+func _finish(won: bool, quick_deal: bool) -> void:
+	if phase == Phase.FINISHED:
+		return
+	phase = Phase.FINISHED
+	if clock:
+		clock.stop()
+	_play_wav(_fanfare_wav if won else _fail_wav)
+	negotiation_finished.emit(won, quick_deal)
+
+
+func _play_wav(wav: AudioStream) -> void:
+	if wav == null:
+		return
+	for p in _vowel_players:
+		if not p.playing:
+			p.stream = wav
+			p.play()
+			return
+	_vowel_players[0].stream = wav
+	_vowel_players[0].play()

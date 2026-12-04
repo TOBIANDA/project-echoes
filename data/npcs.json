@@ -1,0 +1,4981 @@
+{
+  "items": {
+    "wooden_stick": {
+      "name": "Kain Terpal",
+      "color": "#A67C52",
+      "icon": "res://assets/drive/ASSET/item/kainTerpal.png"
+    },
+    "stone": {
+      "name": "Cangkul",
+      "color": "#8E9299",
+      "icon": "res://assets/drive/ASSET/item/cangkul.png"
+    },
+    "stone_axe": {
+      "name": "Palu",
+      "color": "#C47D4E",
+      "icon": "res://assets/drive/ASSET/item/palu.png"
+    },
+    "sacred_idol": {
+      "name": "Tongkat Suku",
+      "color": "#D9A441",
+      "icon": "res://assets/drive/ASSET/item/chieveStick.png"
+    },
+    "the_first_voice": {
+      "name": "The First Voice",
+      "color": "#FFE066",
+      "icon": "res://assets/drive/ASSET/item/cassette.png"
+    }
+  },
+  "sounds": {
+    "A": {
+      "key": "A",
+      "vowel": "AA",
+      "color": "#8A8A45",
+      "freq": 261.63
+    },
+    "S": {
+      "key": "S",
+      "vowel": "UU",
+      "color": "#7F8FA2",
+      "freq": 329.63
+    },
+    "D": {
+      "key": "D",
+      "vowel": "II",
+      "color": "#A34735",
+      "freq": 392.0
+    },
+    "F": {
+      "key": "F",
+      "vowel": "OO",
+      "color": "#D89C0C",
+      "freq": 440.0
+    }
+  },
+  "npcs": [
+    {
+      "npc_id": "elder_trader",
+      "display_name": "Elder Trader",
+      "stage": "Level 1 (45d + Last)",
+      "bpm": 85,
+      "last_stand_bpm": 95,
+      "risky_bpm_bonus": 15,
+      "difficulty": 1,
+      "reject_line": "Hmph! Belum cukup meyakinkan! Tunjukkan sekali lagi!",
+      "required_item": "wooden_stick",
+      "reward_item": "stone",
+      "unlocks_sound": "S",
+      "accent_color": "#8E8C62",
+      "rounds": [
+        {
+          "round_number": 1,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 2,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 3,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 4,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 5,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 6,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 7,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        }
+      ],
+      "last_stand_rounds": [
+        {
+          "round_number": 1,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 2,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "npc_id": "farmer",
+      "display_name": "Farmer",
+      "stage": "Level 2 (90d + Last)",
+      "bpm": 95,
+      "last_stand_bpm": 105,
+      "risky_bpm_bonus": 15,
+      "difficulty": 2,
+      "reject_line": "Eh?! Masih kurang mantap! Ayo babak terakhir!",
+      "required_item": "stone",
+      "reward_item": "stone_axe",
+      "unlocks_sound": "D",
+      "accent_color": "#6E8B4C",
+      "rounds": [
+        {
+          "round_number": 1,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 2,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 3,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 4,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 5,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 6,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 7,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 8,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 9,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 10,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ]
+        },
+        {
+          "round_number": 11,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ]
+        },
+        {
+          "round_number": 12,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ]
+        },
+        {
+          "round_number": 13,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 14,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 15,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 16,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ]
+        },
+        {
+          "round_number": 17,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ]
+        }
+      ],
+      "last_stand_rounds": [
+        {
+          "round_number": 1,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ]
+        },
+        {
+          "round_number": 2,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ]
+        },
+        {
+          "round_number": 3,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "npc_id": "blacksmith",
+      "display_name": "Blacksmith",
+      "stage": "Level 3 (135d + Last)",
+      "bpm": 110,
+      "last_stand_bpm": 120,
+      "risky_bpm_bonus": 15,
+      "difficulty": 3,
+      "reject_line": "TIDAK! Belum sekeras paluku! Ini kesempatan terakhirmu!",
+      "required_item": "stone_axe",
+      "reward_item": "sacred_idol",
+      "unlocks_sound": "F",
+      "accent_color": "#8C4A3B",
+      "rounds": [
+        {
+          "round_number": 1,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 2,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 3,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 4,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 5,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 6,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 7,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 8,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 9,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 10,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 11,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 12,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 13,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 14,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 15,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 16,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 17,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 18,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 19,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 20,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 21,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 22,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 23,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ]
+        },
+        {
+          "round_number": 24,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ]
+        },
+        {
+          "round_number": 25,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ]
+        },
+        {
+          "round_number": 26,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ]
+        },
+        {
+          "round_number": 27,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 28,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 29,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 30,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        }
+      ],
+      "last_stand_rounds": [
+        {
+          "round_number": 1,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 2,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 3,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 4,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "npc_id": "tribal_leader",
+      "display_name": "Tribal Leader",
+      "stage": "Level 4 (2m + Last)",
+      "bpm": 120,
+      "last_stand_bpm": 135,
+      "risky_bpm_bonus": 15,
+      "difficulty": 4,
+      "reject_line": "KROAK!! Baru segitu?! Buktikan di babak pamungkas!",
+      "required_item": "sacred_idol",
+      "reward_item": "the_first_voice",
+      "unlocks_sound": "",
+      "accent_color": "#C9963B",
+      "rounds": [
+        {
+          "round_number": 1,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 2,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 3,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 4,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 5,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 6,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 7,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 8,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 9,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "F"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 10,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "F"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 11,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "F"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 12,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 13,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 14,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 15,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "A"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 16,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "F"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 17,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "F"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 18,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "F"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 19,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "F"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 20,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "F"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "F"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "F"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ]
+        },
+        {
+          "round_number": 21,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "F"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "F"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "F"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ]
+        },
+        {
+          "round_number": 22,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "F"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "F"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "F"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ]
+        },
+        {
+          "round_number": 23,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "F"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 24,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "F"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 25,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "F"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 26,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "F"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 27,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "F"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "F"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 28,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "F"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "F"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 29,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "F"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "F"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        }
+      ],
+      "last_stand_rounds": [
+        {
+          "round_number": 1,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "F"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "F"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "F"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ]
+        },
+        {
+          "round_number": 2,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "A"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.0,
+              "sound": "S"
+            },
+            {
+              "beat": 2.5,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 3,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.0,
+              "sound": "S"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "F"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 2.5,
+              "sound": "D"
+            },
+            {
+              "beat": 3.0,
+              "sound": "F"
+            },
+            {
+              "beat": 3.5,
+              "sound": "S"
+            },
+            {
+              "beat": 4.0,
+              "sound": "D"
+            }
+          ]
+        },
+        {
+          "round_number": 4,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "F"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "F"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "D"
+            },
+            {
+              "beat": 1.5,
+              "sound": "F"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "S"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "F"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        },
+        {
+          "round_number": 5,
+          "beats_per_turn": 4,
+          "npc_notes": [
+            {
+              "beat": 1.0,
+              "sound": "S"
+            },
+            {
+              "beat": 1.5,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.0,
+              "sound": "A"
+            },
+            {
+              "beat": 3.5,
+              "sound": "D"
+            },
+            {
+              "beat": 4.0,
+              "sound": "S"
+            }
+          ],
+          "player_notes": [
+            {
+              "beat": 1.0,
+              "sound": "A"
+            },
+            {
+              "beat": 1.5,
+              "sound": "S"
+            },
+            {
+              "beat": 2.0,
+              "sound": "D"
+            },
+            {
+              "beat": 2.5,
+              "sound": "F"
+            },
+            {
+              "beat": 3.0,
+              "sound": "D"
+            },
+            {
+              "beat": 3.5,
+              "sound": "F"
+            },
+            {
+              "beat": 4.0,
+              "sound": "F"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

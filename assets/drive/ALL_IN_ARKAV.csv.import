@@ -1,0 +1,16 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://rqf0f1i84xwe"
+
+[deps]
+
+source_file="res://assets/drive/ALL_IN_ARKAV.csv"
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

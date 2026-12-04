@@ -1,0 +1,12 @@
+# Godot 4+ specific ignores
+.godot/
+*.translation
+
+# Raw unprocessed audio downloads (large; regenerated from tools/build_audio.py)
+assets/audio/raw/
+
+# OS & temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
