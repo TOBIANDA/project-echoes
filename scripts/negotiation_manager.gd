@@ -278,14 +278,15 @@ func _process(delta: float) -> void:
 			if beat >= current_turn_start_beat + PRE_NPC_GAP_BEATS:
 				_begin_npc_turn(current_round_idx + 1)
 
-	# 2. Trigger NPC vocals on exact beat using that NPC's personality voice bank
+	# 2. Trigger NPC vocals on exact beat using that NPC's personality voice bank + musical pentatonic pitch
 	var active_npc_id := String(npc_data.get("npc_id", ""))
 	var active_bank: Dictionary = _npc_voice_banks.get(active_npc_id, _npc_wavs)
 	for i in range(npc_notes.size()):
 		var n: Dictionary = npc_notes[i]
 		if not n["played"] and beat >= float(n["abs_beat"]):
 			n["played"] = true
-			_play_wav(active_bank.get(n["sound"], _npc_wavs.get(n["sound"], null)))
+			var npc_pitch := _calc_vocal_pitch(String(n["sound"]), int(n["round_idx"]), float(n["beat_in_bar"]), false)
+			_play_wav(active_bank.get(n["sound"], _npc_wavs.get(n["sound"], null)), npc_pitch)
 			npc_vocalized.emit(String(n["sound"]), i)
 
 	# 3. Collect expired player misses across all pre-scheduled player notes
@@ -347,8 +348,14 @@ func handle_player_input(sound_key: String) -> void:
 	if j == InputEvaluator.Judgement.MISS:
 		_play_wav(_voice_crack_wav)
 	else:
-		_play_wav(_player_wavs.get(sound_key, null))
-		_play_wav(_beat_tap_wav)
+		var note_r_idx := current_round_idx
+		var note_bib := 0.0
+		if n_idx >= 0 and n_idx < player_notes.size():
+			note_r_idx = int(player_notes[n_idx].get("round_idx", current_round_idx))
+			note_bib = float(player_notes[n_idx].get("beat_in_bar", 0.0))
+		var pl_pitch := _calc_vocal_pitch(sound_key, note_r_idx, note_bib, true)
+		_play_wav(_player_wavs.get(sound_key, null), pl_pitch)
+		_play_wav(_beat_tap_wav, 1.0, -2.5)
 	_apply_judgement(j, String(res["reason"]), sound_key)
 
 
@@ -436,13 +443,45 @@ func _finish(won: bool, quick_deal: bool) -> void:
 	negotiation_finished.emit(won, quick_deal)
 
 
-func _play_wav(wav: AudioStream) -> void:
+func play_turn_gap_cue(gap_beat_idx: int) -> void:
+	# Subtle rhythmic drummer stick/pickup cue during the 2-beat TURN_GAP ("tuk — TIK -> MASUK!")
+	if gap_beat_idx == 0:
+		_play_wav(_beat_tap_wav, 0.88, -6.5)
+	else:
+		_play_wav(_beat_tap_wav, 1.18, -3.5)
+
+
+func _calc_vocal_pitch(sound_key: String, r_idx: int, beat_in_bar: float, is_player: bool) -> float:
+	# Musical pentatonic pitch contour so NPC & Player form a cohesive Question->Answer melody:
+	# Base vowel intervals (semitones): A=-2, S=0, D=+2, F=+4
+	var base_semi := 0.0
+	match sound_key:
+		"A": base_semi = -2.0
+		"S": base_semi = 0.0
+		"D": base_semi = 2.0
+		"F": base_semi = 4.0
+	# Gentle 4-bar phrase progression (tonic -> lift -> peak -> resolve)
+	var phrase_offsets: Array[float] = [0.0, 1.5, 2.5, 0.0]
+	var phrase_semi: float = phrase_offsets[posmod(r_idx, 4)]
+	# Question (NPC lifts +1 semi at bar tail) vs Answer (Player resolves cleanly on tonic)
+	var cadence_semi := 0.0
+	if beat_in_bar >= 2.5:
+		cadence_semi = -0.5 if is_player else 1.0
+	var total_semi := clampf(base_semi + phrase_semi + cadence_semi, -3.0, 6.0)
+	return pow(2.0, total_semi / 12.0)
+
+
+func _play_wav(wav: AudioStream, pitch_mult: float = 1.0, vol_db: float = 0.0) -> void:
 	if wav == null:
 		return
 	for p in _vowel_players:
 		if not p.playing:
 			p.stream = wav
+			p.pitch_scale = pitch_mult
+			p.volume_db = vol_db
 			p.play()
 			return
 	_vowel_players[0].stream = wav
+	_vowel_players[0].pitch_scale = pitch_mult
+	_vowel_players[0].volume_db = vol_db
 	_vowel_players[0].play()

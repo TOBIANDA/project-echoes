@@ -1491,10 +1491,10 @@ func _build_negotiation_screen() -> void:
 	judgement_label.text = "SIAP!"
 	neg_hud.add_child(judgement_label)
 
-	# RIGHT-CENTER NPC SHOWCASE (no background card — positioned cleanly away from center gap)
+	# RIGHT-CENTER NPC SHOWCASE (enlarged & lowered so bottom rests flush against TMPT BEAT box)
 	npc_frame_panel = PanelContainer.new()
-	npc_frame_panel.position = Vector2(756, 122)
-	npc_frame_panel.size = Vector2(394, 376)
+	npc_frame_panel.position = Vector2(726, 126)
+	npc_frame_panel.size = Vector2(448, 442)
 	npc_frame_panel.pivot_offset = npc_frame_panel.size * 0.5
 	npc_frame_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	neg_stage.add_child(npc_frame_panel)
@@ -1504,8 +1504,8 @@ func _build_negotiation_screen() -> void:
 	npc_frame_panel.add_child(npc_inner)
 
 	npc_shape = CharacterShape.new()
-	npc_shape.position = Vector2(18, 22)
-	npc_shape.size = Vector2(356, 348)
+	npc_shape.position = Vector2(12, 16)
+	npc_shape.size = Vector2(424, 422)
 	npc_inner.add_child(npc_shape)
 
 	# Floating comic vocal pop near PLAYER card when hitting A/S/D/F
@@ -1524,7 +1524,7 @@ func _build_negotiation_screen() -> void:
 
 	# Mood pill top-right near NPC portrait ("Normal")
 	var mood_pill := PanelContainer.new()
-	mood_pill.position = Vector2(282, 8)
+	mood_pill.position = Vector2(326, 10)
 	mood_pill.size = Vector2(118, 32)
 	var mp_style := _make_card_style(COL_CREAM, COL_UMBER, 14)
 	mp_style.content_margin_top = 2
@@ -1591,11 +1591,13 @@ func _build_negotiation_screen() -> void:
 	neg_stage.add_child(npc_receptors)
 
 	npc_name_label = Label.new()
-	npc_name_label.position = Vector2(756, 500)
-	npc_name_label.size = Vector2(394, 26)
+	npc_name_label.position = Vector2(726, 526)
+	npc_name_label.size = Vector2(448, 26)
 	npc_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	npc_name_label.add_theme_font_size_override("font_size", 18)
 	npc_name_label.add_theme_color_override("font_color", COL_CREAM)
+	npc_name_label.add_theme_color_override("font_outline_color", Color("#241914"))
+	npc_name_label.add_theme_constant_override("outline_size", 5)
 	neg_stage.add_child(npc_name_label)
 
 	# BOTTOM HUD: TMPT BEAT & shortcut hint (fade/slide cleanly away during NPC Solo Zoom!)
@@ -2197,12 +2199,16 @@ func _on_beat_tick(_beat_index: int, beat_in_bar: int) -> void:
 	juice.pulse_beat()
 	haggle_widget.pulse_beat()
 	var is_strong := (beat_in_bar == 0 or beat_in_bar == 2 or manager.is_last_stand)
-	backdrop.pulse_beat_bop(0.028 if is_strong else 0.012, 1.0 if is_strong else 0.55)
+	# Keep background rock-steady (cam_amount = 0.0) with only gentle crowd rhythm nod
+	backdrop.pulse_beat_bop(0.0, 0.35 if is_strong else 0.15)
 	if is_strong:
-		juice.hud_bop(0.016 if manager.is_last_stand else 0.010)
+		juice.hud_bop(0.005 if manager.is_last_stand else 0.003)
 	if manager.phase == NegotiationManager.Phase.COUNT_IN:
 		judgement_label.text = "SIAP... %d!" % (beat_in_bar + 1)
 		judgement_label.add_theme_color_override("font_color", COL_CREAM)
+	elif manager.phase == NegotiationManager.Phase.TURN_GAP:
+		var gap_idx := int(floorf(clock.get_current_beat() - manager.current_turn_start_beat))
+		manager.play_turn_gap_cue(clampi(gap_idx, 0, 1))
 
 
 func _on_neg_state_changed(phase_name: String, round_idx: int, total_rounds: int) -> void:

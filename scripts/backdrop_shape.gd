@@ -207,8 +207,8 @@ func _draw() -> void:
 				if ctex == null:
 					continue
 				var cfg: Dictionary = CROWD_LAYERS[i]
-				var bop_squash := 1.0 - _crowd_bop * (0.045 if i >= 2 else 0.025)
-				var bop_stretch := 1.0 + _crowd_bop * (0.055 if i >= 2 else 0.032)
+				var bop_squash := 1.0 - _crowd_bop * (0.015 if i >= 2 else 0.008)
+				var bop_stretch := 1.0 + _crowd_bop * (0.018 if i >= 2 else 0.010)
 				var draw_h := h * float(cfg["h_ratio"]) * bop_squash
 				var base_h := h * float(cfg["h_ratio"])
 				var aspect := float(ctex.get_width()) / maxf(float(ctex.get_height()), 1.0)

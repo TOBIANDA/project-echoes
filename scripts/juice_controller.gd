@@ -57,7 +57,7 @@ func _bounce_node(node: Control) -> void:
 		return
 	node.pivot_offset = node.size * 0.5
 	var tw := create_tween()
-	tw.tween_property(node, "scale", Vector2(0.96, 1.08), 0.05).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(node, "scale", Vector2(0.99, 1.022), 0.05).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_property(node, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
@@ -71,15 +71,15 @@ func vocal_tilt(is_npc: bool, sound_key: String = "A") -> void:
 	var side := 1.0 if not is_npc else -1.0
 	match sound_key:
 		"A":
-			target_rot = deg_to_rad(-6.5)
-			target_scale = Vector2(1.06, 0.95)
+			target_rot = deg_to_rad(-2.6)
+			target_scale = Vector2(1.024, 0.982)
 		"S":
-			target_scale = Vector2(1.09, 0.89)
+			target_scale = Vector2(1.032, 0.968)
 		"D":
-			target_scale = Vector2(0.92, 1.11)
+			target_scale = Vector2(0.974, 1.034)
 		"F":
-			target_rot = deg_to_rad(6.5 * side)
-			target_scale = Vector2(1.05, 0.98)
+			target_rot = deg_to_rad(2.6 * side)
+			target_scale = Vector2(1.022, 0.986)
 	var tw := create_tween()
 	tw.set_parallel(true)
 	tw.tween_property(node, "rotation", target_rot, 0.05).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -88,7 +88,7 @@ func vocal_tilt(is_npc: bool, sound_key: String = "A") -> void:
 	tw.parallel().tween_property(node, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_SINE)
 
 
-func hud_bop(amount: float = 0.018) -> void:
+func hud_bop(amount: float = 0.005) -> void:
 	if hud_root == null:
 		return
 	hud_root.pivot_offset = hud_root.size * 0.5
@@ -98,7 +98,7 @@ func hud_bop(amount: float = 0.018) -> void:
 
 
 func trigger_miss_feedback() -> void:
-	_shake_time = 0.10
+	_shake_time = 0.08
 	if red_flash:
 		red_flash.color = Color(0.9, 0.15, 0.12, 0.34)
 		var tw := create_tween()
@@ -106,8 +106,8 @@ func trigger_miss_feedback() -> void:
 	if npc_visual:
 		npc_visual.pivot_offset = npc_visual.size * 0.5
 		var tw2 := create_tween()
-		tw2.tween_property(npc_visual, "rotation", deg_to_rad(8.0), 0.05)
-		tw2.tween_property(npc_visual, "rotation", deg_to_rad(-8.0), 0.07)
+		tw2.tween_property(npc_visual, "rotation", deg_to_rad(5.0), 0.05)
+		tw2.tween_property(npc_visual, "rotation", deg_to_rad(-5.0), 0.07)
 		tw2.tween_property(npc_visual, "rotation", 0.0, 0.07)
 
 
@@ -115,5 +115,5 @@ func trigger_perfect_feedback() -> void:
 	if player_visual:
 		player_visual.pivot_offset = player_visual.size * 0.5
 		var tw := create_tween()
-		tw.tween_property(player_visual, "scale", Vector2(1.12, 1.12), 0.06)
+		tw.tween_property(player_visual, "scale", Vector2(1.04, 1.04), 0.06)
 		tw.tween_property(player_visual, "scale", Vector2.ONE, 0.14)
