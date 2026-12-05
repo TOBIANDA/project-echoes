@@ -12,6 +12,10 @@ static var _pin_tex: Texture2D = null
 
 var value: float = 0.50 # 0.0 .. 1.0
 var danger_pulse: float = 0.0
+var _beat_bump: float = 0.0
+var _player_item_tex: Texture2D = null
+var _npc_tex: Texture2D = null
+var _npc_accent: Color = Color("#8E8C62")
 
 
 static func _ensure_textures() -> void:
@@ -24,17 +28,39 @@ static func _ensure_textures() -> void:
 		_pin_tex = load(PIN_PATH) as Texture2D
 
 
+func set_duel_icons(player_item_tex: Texture2D, npc_portrait_tex: Texture2D, npc_accent: Color) -> void:
+	_player_item_tex = player_item_tex
+	_npc_tex = npc_portrait_tex
+	_npc_accent = npc_accent
+	queue_redraw()
+
+
+func pulse_beat() -> void:
+	_beat_bump = 1.0
+	queue_redraw()
+
+
 func set_haggle(v: float) -> void:
 	value = clampf(v, 0.0, 1.0)
 	queue_redraw()
 
 
 func _process(delta: float) -> void:
-	if value <= 0.20:
-		danger_pulse += delta * 8.0
-		queue_redraw()
+	var dirty := false
+	if _beat_bump > 0.01:
+		_beat_bump = lerpf(_beat_bump, 0.0, clampf(delta * 12.0, 0.0, 1.0))
+		dirty = true
+	elif _beat_bump != 0.0:
+		_beat_bump = 0.0
+		dirty = true
+
+	if value <= 0.22:
+		danger_pulse += delta * 9.0
+		dirty = true
 	elif danger_pulse != 0.0:
 		danger_pulse = 0.0
+		dirty = true
+	if dirty:
 		queue_redraw()
 
 
@@ -51,7 +77,7 @@ func _draw() -> void:
 		var bar_rect := Rect2(0.0, bar_y, w, bar_h)
 
 		var bar_mod := Color.WHITE
-		if value <= 0.20:
+		if value <= 0.22:
 			var pulse := 0.5 + 0.5 * sin(danger_pulse)
 			bar_mod = Color(1.0, 1.0 - 0.16 * pulse, 1.0 - 0.16 * pulse, 1.0)
 		draw_texture_rect_region(_base_tex, bar_rect, BASE_REGION, bar_mod)
@@ -60,10 +86,46 @@ func _draw() -> void:
 		var pin_h := bar_h * (58.0 / 55.0)
 		var pin_w := pin_h * (19.0 / 58.0)
 		var pin_y := bar_y - (bar_h * (4.0 / 55.0))
-		# Keep pin cleanly inside the rounded capsule caps (3.5% .. 96.5% width)
 		var nx := lerpf(w * 0.035, w * 0.965, clampf(value, 0.0, 1.0))
 		var pin_rect := Rect2(nx - pin_w * 0.5, pin_y, pin_w, pin_h)
 		draw_texture_rect_region(_pin_tex, pin_rect, PIN_REGION, Color.WHITE)
+
+		# FNF-Style Bumping Duel Medallions flanking the needle!
+		var cy := bar_y + bar_h * 0.5
+		var tok_scale := 1.0 + _beat_bump * 0.22
+		var tok_r := 18.0 * tok_scale
+		var shake_x := (sin(danger_pulse * 3.5) * 3.0) if value <= 0.22 else 0.0
+
+		# Left Token (Player Item)
+		var p_cx := clampf(nx - 28.0, 26.0, w - 58.0) + shake_x
+		draw_circle(Vector2(p_cx, cy), tok_r + 2.0, Color("#241914"))
+		draw_circle(Vector2(p_cx, cy), tok_r, Color("#F6EFE2"))
+		if _player_item_tex != null:
+			var ir := tok_r * 0.78
+			draw_texture_rect(_player_item_tex, Rect2(p_cx - ir, cy - ir, ir * 2.0, ir * 2.0), false)
+		var p_ring := Color("#D94B4B") if value <= 0.22 else Color("#5E9E6B")
+		draw_arc(Vector2(p_cx, cy), tok_r, 0.0, TAU, 24, p_ring, 2.4)
+
+		# Right Token (NPC Head / Medallion)
+		var n_cx := clampf(nx + 28.0, 58.0, w - 26.0) - shake_x
+		draw_circle(Vector2(n_cx, cy), tok_r + 2.0, Color("#241914"))
+		draw_circle(Vector2(n_cx, cy), tok_r, _npc_accent.lightened(0.35))
+		if _npc_tex != null:
+			var nw := float(_npc_tex.get_width())
+			var nh := float(_npc_tex.get_height())
+			var sq := minf(nw, nh) * 0.56
+			var src_face := Rect2((nw - sq) * 0.5, nh * 0.08, sq, sq)
+			var nr := tok_r * 0.80
+			draw_texture_rect_region(_npc_tex, Rect2(n_cx - nr, cy - nr, nr * 2.0, nr * 2.0), src_face, Color.WHITE)
+		draw_arc(Vector2(n_cx, cy), tok_r, 0.0, TAU, 24, Color("#D8A63A"), 2.4)
+
+		# Crisp top pointer indicator above duel tokens so exact needle position is always clear
+		draw_line(Vector2(nx, bar_y - 3.0), Vector2(nx, bar_y + bar_h + 2.0), Color("#241914"), 2.5)
+		draw_polygon(PackedVector2Array([
+			Vector2(nx, bar_y + 4.0),
+			Vector2(nx - 7.0, bar_y - 7.0),
+			Vector2(nx + 7.0, bar_y - 7.0),
+		]), PackedColorArray([Color("#2B4478")]))
 		return
 
 	# Fallback wireframe if PNGs are missing

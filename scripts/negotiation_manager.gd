@@ -4,6 +4,7 @@ extends Node
 signal state_changed(phase: String, round_idx: int, total_rounds: int)
 signal npc_vocalized(sound_key: String, note_index: int)
 signal judgement_made(judgement: int, reason: String, sound_key: String, haggle: float, hearts: int, streak: int)
+signal sustain_tick(sound_key: String, haggle: float)
 signal npc_rejected(reject_line: String, next_bpm: float)
 signal last_stand_started(total_rounds: int, next_bpm: float)
 signal negotiation_finished(won: bool, quick_deal: bool)
@@ -32,6 +33,8 @@ var max_hearts: int = 3
 var no_deal_danger_time: float = 0.0
 var perfect_streak: int = 0
 var combo_count: int = 0
+var held_keys: Dictionary = {"A": false, "S": false, "D": false, "F": false}
+var _sustain_accum: float = 0.0
 
 # Current turn note instances with absolute target_time and beat_in_bar
 var npc_notes: Array = []
@@ -152,6 +155,9 @@ func _schedule_phase_rounds(round_list: Array, target_bpm: float) -> void:
 				"round_idx": r_idx,
 				"beat_in_bar": p_beat_in_bar,
 				"abs_beat": pl_abs,
+				"hold_beats": float(pn.get("hold_beats", 0.0)),
+				"holding": false,
+				"hold_done": false,
 				"target_time": pl_abs * sec_per_beat,
 				"sound": String(pn["sound"]),
 				"judged": false,
@@ -249,7 +255,33 @@ func _process(delta: float) -> void:
 		if phase == Phase.FINISHED:
 			return
 
-	# 2b. Track NO DEAL danger zone timer (replaces hearts system)
+	# 2b. Track active Hold Note sustain bonuses (push BAR NEGO while holding!)
+	var active_sustain_key := ""
+	for n in player_notes:
+		if bool(n.get("holding", false)):
+			var s_key := String(n["sound"])
+			var end_b := float(n["abs_beat"]) + float(n.get("hold_beats", 0.0))
+			if not bool(held_keys.get(s_key, false)) or beat >= end_b:
+				n["holding"] = false
+				n["hold_done"] = true
+			else:
+				active_sustain_key = s_key
+				var max_haggle := 1.0 if (is_last_stand or npc_data.get("last_stand_rounds", []).is_empty()) else 0.84
+				var rate := (0.042 if is_last_stand else 0.026) * (active_bpm / 90.0)
+				haggle = clampf(haggle + rate * delta, 0.0, max_haggle)
+				_sustain_accum += delta
+				if _sustain_accum >= 0.09:
+					_sustain_accum = 0.0
+					sustain_tick.emit(s_key, haggle)
+				if haggle >= 0.90 and (is_last_stand or npc_data.get("last_stand_rounds", []).is_empty()):
+					n["holding"] = false
+					n["hold_done"] = true
+					_finish(true, true)
+					return
+	if active_sustain_key == "":
+		_sustain_accum = 0.0
+
+	# 2c. Track NO DEAL danger zone timer (replaces hearts system)
 	if phase == Phase.NPC_TURN or phase == Phase.PLAYER_TURN:
 		if haggle <= NO_DEAL_THRESHOLD:
 			no_deal_danger_time += delta
@@ -278,16 +310,29 @@ func _process(delta: float) -> void:
 
 
 func handle_player_input(sound_key: String) -> void:
+	held_keys[sound_key] = true
 	if not can_accept_player_input():
 		return
 	var t := clock.get_song_time()
 	var res := InputEvaluator.evaluate_press(sound_key, t, player_notes)
 	var j: int = res["judgement"]
+	var n_idx: int = int(res.get("note_index", -1))
+	if j != InputEvaluator.Judgement.MISS and n_idx >= 0 and n_idx < player_notes.size():
+		if float(player_notes[n_idx].get("hold_beats", 0.0)) > 0.05:
+			player_notes[n_idx]["holding"] = true
 	if j == InputEvaluator.Judgement.MISS:
 		_play_wav(_voice_crack_wav)
 	else:
 		_play_wav(_player_wavs.get(sound_key, null))
 	_apply_judgement(j, String(res["reason"]), sound_key)
+
+
+func handle_player_release(sound_key: String) -> void:
+	held_keys[sound_key] = false
+	for n in player_notes:
+		if String(n.get("sound", "")) == sound_key and bool(n.get("holding", false)):
+			n["holding"] = false
+			n["hold_done"] = true
 
 
 func _begin_npc_turn(r_idx: int) -> void:

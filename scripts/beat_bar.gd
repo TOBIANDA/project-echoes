@@ -34,13 +34,41 @@ var _key_glow_timer: float = 0.0
 var _key_glow_duration: float = 0.34
 var _key_glow_key: String = "A"
 var _key_glow_quality: String = "HIT"
+var _splashes: Array[Dictionary] = []
+var _fever_time: float = 0.0
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	_rng.randomize()
 
 
 func trigger_key_glow(sound_key: String, quality: String = "HIT") -> void:
 	_key_glow_key = sound_key
 	_key_glow_quality = quality
 	_key_glow_timer = _key_glow_duration
+	if quality == "PERFECT":
+		spawn_splash(sound_key, 10)
+	elif quality == "SUSTAIN":
+		spawn_splash(sound_key, 3)
 	queue_redraw()
+
+
+func spawn_splash(sound_key: String, count: int = 8) -> void:
+	var col: Color = state.get_sound_color(sound_key) if state != null else Color("#FFE066")
+	for i in range(count):
+		var ang := (float(i) / float(maxi(count, 1))) * TAU + _rng.randf_range(-0.35, 0.35)
+		var spd := _rng.randf_range(95.0, 210.0)
+		_splashes.append({
+			"off": Vector2.ZERO,
+			"vel": Vector2(cos(ang), sin(ang)) * spd,
+			"t": 0.34,
+			"max_t": 0.34,
+			"sz": _rng.randf_range(4.5, 8.5),
+			"col": col.lerp(Color("#FFF5C0"), _rng.randf_range(0.15, 0.55)),
+		})
+	if _splashes.size() > 36:
+		_splashes = _splashes.slice(_splashes.size() - 36)
 
 
 static func _ensure_textures() -> void:
@@ -69,10 +97,27 @@ func setup(neg_manager: NegotiationManager, rhythm_clock: RhythmClock, market_st
 
 
 func _process(delta: float) -> void:
+	_fever_time += delta
 	if _key_glow_timer > 0.0:
 		_key_glow_timer = maxf(_key_glow_timer - delta, 0.0)
+	for i in range(_splashes.size() - 1, -1, -1):
+		var sp: Dictionary = _splashes[i]
+		sp["t"] = float(sp["t"]) - delta
+		sp["off"] = Vector2(sp["off"]) + Vector2(sp["vel"]) * delta
+		sp["vel"] = Vector2(sp["vel"]) * maxf(1.0 - delta * 4.5, 0.0)
+		if float(sp["t"]) <= 0.0:
+			_splashes.remove_at(i)
 	if visible:
 		queue_redraw()
+
+
+static func StateColorMatch(col: Color, key: String) -> bool:
+	match key:
+		"A": return col.is_equal_approx(Color("#8A8A45"))
+		"S": return col.is_equal_approx(Color("#7F8FA2"))
+		"D": return col.is_equal_approx(Color("#A34735"))
+		"F": return col.is_equal_approx(Color("#D89C0C"))
+	return false
 
 
 static func draw_sound_badge(canvas: CanvasItem, center: Vector2, radius: float, sound_key: String, fill_col: Color, outline_col: Color, unlocked: bool = true, tint: Color = Color.WHITE, pill_extra_w: float = 0.0) -> void:
@@ -84,6 +129,12 @@ static func draw_sound_badge(canvas: CanvasItem, center: Vector2, radius: float,
 			font = ctrl_font
 
 	var emblem_idx: int = int(KEY_TO_EMBLEM_IDX.get(sound_key, 1))
+	if sound_key == "":
+		emblem_idx = int(KEY_TO_EMBLEM_IDX.get("A", 1))
+		for k in ["A", "S", "D", "F"]:
+			if StateColorMatch(fill_col, k):
+				emblem_idx = int(KEY_TO_EMBLEM_IDX[k])
+				break
 	var tex_l: Texture2D = _emblem_left.get(emblem_idx, null) as Texture2D
 	var tex_m: Texture2D = _emblem_mid.get(emblem_idx, null) as Texture2D
 	var tex_r: Texture2D = _emblem_right.get(emblem_idx, null) as Texture2D
@@ -109,14 +160,15 @@ static func draw_sound_badge(canvas: CanvasItem, center: Vector2, radius: float,
 		canvas.draw_circle(center, radius, fcol)
 		canvas.draw_arc(center, radius, 0.0, TAU, 28, ocol, 2.5)
 
-	var badge_char := sound_key if unlocked else "?"
-	var font_size := int(clampf(radius * 0.92, 16.0, 28.0))
-	var text_col := Color.WHITE if unlocked else Color(0.95, 0.91, 0.86, 0.78)
-	var shadow_col := Color(0.12, 0.08, 0.05, 0.65 if unlocked else 0.35)
-	var text_box_w := radius * 2.2
-	var baseline_y := center.y + float(font_size) * 0.34
-	canvas.draw_string(font, Vector2(center.x - text_box_w * 0.5 + 1.5, baseline_y + 1.5), badge_char, HORIZONTAL_ALIGNMENT_CENTER, text_box_w, font_size, shadow_col)
-	canvas.draw_string(font, Vector2(center.x - text_box_w * 0.5, baseline_y), badge_char, HORIZONTAL_ALIGNMENT_CENTER, text_box_w, font_size, text_col)
+	var badge_char := "" if sound_key == "" else (sound_key if unlocked else "?")
+	if badge_char != "":
+		var font_size := int(clampf(radius * 0.92, 16.0, 28.0))
+		var text_col := Color.WHITE if unlocked else Color(0.95, 0.91, 0.86, 0.78)
+		var shadow_col := Color(0.12, 0.08, 0.05, 0.65 if unlocked else 0.35)
+		var text_box_w := radius * 2.2
+		var baseline_y := center.y + float(font_size) * 0.34
+		canvas.draw_string(font, Vector2(center.x - text_box_w * 0.5 + 1.5, baseline_y + 1.5), badge_char, HORIZONTAL_ALIGNMENT_CENTER, text_box_w, font_size, shadow_col)
+		canvas.draw_string(font, Vector2(center.x - text_box_w * 0.5, baseline_y), badge_char, HORIZONTAL_ALIGNMENT_CENTER, text_box_w, font_size, text_col)
 
 
 func _draw() -> void:
@@ -150,6 +202,11 @@ func _draw() -> void:
 		draw_rect(box_rect, Color("#D89E1C"), false, 3.0)
 		draw_line(Vector2(hit_x, lane_rect.position.y), Vector2(hit_x, lane_rect.end.y), Color("#241914"), 4.0)
 
+	# Fever glow border when COMBO >= 8
+	if manager != null and manager.combo_count >= 8:
+		var fv := 0.5 + 0.5 * sin(_fever_time * 10.0)
+		draw_rect(Rect2(box_rect.position - Vector2(2, 2), box_rect.size + Vector2(4, 4)), Color(1.0, 0.84, 0.30, 0.45 + 0.35 * fv), false, 4.0)
+
 	var font := get_theme_default_font()
 	if font == null:
 		font = ThemeDB.fallback_font
@@ -171,22 +228,41 @@ func _draw() -> void:
 			var line_col := Color(0.42, 0.34, 0.25, 0.36) if is_bar else Color(0.42, 0.34, 0.25, 0.18)
 			draw_line(Vector2(bx, lane_rect.position.y), Vector2(bx, lane_rect.end.y), line_col, 2.0 if is_bar else 1.2)
 
-	# Determine next upcoming PLAYER key for floating [KEY] hint badge above Hit Zone
+	# Determine next upcoming PLAYER key (or currently held sustain key) for floating [KEY] hint badge
 	var next_key := "A"
+	var active_hold_key := ""
 	for n in manager.player_notes:
+		if bool(n.get("holding", false)):
+			active_hold_key = String(n["sound"])
+			next_key = active_hold_key
+			break
 		if not n.get("judged", false):
 			next_key = String(n["sound"])
 			break
 
-	# Floating [KEY] badge right above the Hit Zone
-	var hint_rect := Rect2(hit_x - 24.0, 0.0, 48.0, 24.0)
-	var hint_bg := state.get_sound_color(next_key) if is_player_turn else Color("#694B33")
+	# Floating [KEY] / [TAHAN KEY!] badge right above the Hit Zone
+	var is_holding_now := (active_hold_key != "")
+	var badge_w := 92.0 if is_holding_now else 48.0
+	var hint_rect := Rect2(hit_x - badge_w * 0.5, 0.0, badge_w, 24.0)
+	var hint_bg := state.get_sound_color(next_key) if (is_player_turn or is_holding_now) else Color("#694B33")
 	draw_rect(hint_rect, hint_bg, true)
 	draw_rect(hint_rect, Color.WHITE, false, 1.5)
-	draw_string(font, Vector2(hit_x - 24.0, 17.0), "[%s]" % next_key, HORIZONTAL_ALIGNMENT_CENTER, 48.0, 14, Color.WHITE)
+	var hint_txt := ("TAHAN [%s]!" % next_key) if is_holding_now else ("[%s]" % next_key)
+	draw_string(font, Vector2(hint_rect.position.x, 17.0), hint_txt, HORIZONTAL_ALIGNMENT_CENTER, badge_w, 13 if is_holding_now else 14, Color.WHITE)
 
-	# 3. Draw ONLY Player notes on the rail using artist voice-emblem sprites
+	# 3. Draw ONLY Player notes on the rail using artist voice-emblem sprites (including FNF Hold Notes!)
 	var base_radius := clampf(lane_rect.size.y * 0.33, 24.0, 32.0)
+
+	# Interactive FNF Target Receptor Ring at hit_x (compresses when held)
+	var held_color := Color(0.95, 0.85, 0.52, 0.45)
+	var any_held := false
+	for hk in ["A", "S", "D", "F"]:
+		if bool(manager.held_keys.get(hk, false)):
+			any_held = true
+			held_color = state.get_sound_color(hk)
+			break
+	var rec_r := base_radius * (0.88 if any_held else 1.02)
+	draw_arc(Vector2(hit_x, track_cy), rec_r, 0.0, TAU, 32, Color(held_color.r, held_color.g, held_color.b, 0.72 if any_held else 0.32), 3.0 if any_held else 2.0)
 
 	# 2b. Textured glow effect at the Hit Zone whenever A/S/D/F is pressed!
 	if _key_glow_timer > 0.0:
@@ -235,9 +311,14 @@ func _draw() -> void:
 
 	for n in manager.player_notes:
 		var abs_beat := float(n["abs_beat"])
+		var hold_beats := float(n.get("hold_beats", 0.0))
+		var is_holding := bool(n.get("holding", false))
+		var hold_done := bool(n.get("hold_done", false))
+		var end_beat := abs_beat + hold_beats
 		var beat_diff := abs_beat - current_beat
 		var nx := hit_x + beat_diff * pixels_per_beat
-		if nx < lane_rect.position.x + 14.0 or nx > lane_rect.end.x - 14.0:
+		var tail_x := hit_x + (end_beat - current_beat) * pixels_per_beat
+		if tail_x < lane_rect.position.x + 14.0 or nx > lane_rect.end.x - 14.0:
 			continue
 
 		var sound_key := String(n["sound"])
@@ -254,14 +335,43 @@ func _draw() -> void:
 			tint = Color(0.62, 0.36, 0.36, 0.78)
 			radius = base_radius * 0.84
 
-		draw_sound_badge(self, Vector2(nx, track_cy), radius, sound_key, col, Color.WHITE, true, tint, 10.0)
+		if hold_beats > 0.05 and not hold_done:
+			var head_x := maxf(nx, hit_x) if is_holding else nx
+			var span_w := clampf(tail_x - head_x, 0.0, lane_rect.end.x - head_x - 14.0)
+			var mid_x := head_x + span_w * 0.5
+			var draw_tint := Color(1.38, 1.32, 1.08, 1.0) if is_holding else tint
+			# 1. Draw the sustain ribbon behind the leading head
+			draw_sound_badge(self, Vector2(mid_x, track_cy), radius * 0.86, "", col, Color.WHITE, true, Color(draw_tint.r, draw_tint.g, draw_tint.b, 0.82 * draw_tint.a), maxf(span_w + 6.0, 6.0))
+			# Keep the key emblem & letter anchored crisply at the leading head for instant sight-reading!
+			if head_x >= lane_rect.position.x + 14.0:
+				draw_sound_badge(self, Vector2(head_x, track_cy), radius, sound_key, col, Color.WHITE, true, draw_tint, 8.0)
+		else:
+			if nx >= lane_rect.position.x + 14.0:
+				draw_sound_badge(self, Vector2(nx, track_cy), radius, sound_key, col, Color.WHITE, true, tint, 10.0)
+
+	# 4. Crisp Paper-Cutout Diamond Starburst Splash on PERFECT hits!
+	for sp in _splashes:
+		var t_rem := float(sp["t"])
+		var t_max := maxf(float(sp["max_t"]), 0.01)
+		var p_a := clampf(t_rem / t_max, 0.0, 1.0)
+		var pos := Vector2(hit_x, track_cy) + Vector2(sp["off"])
+		var c: Color = sp["col"]
+		var sz := float(sp["sz"]) * (0.55 + 0.55 * p_a)
+		var d_poly := PackedVector2Array([
+			pos + Vector2(0.0, -sz * 1.25),
+			pos + Vector2(sz * 0.78, 0.0),
+			pos + Vector2(0.0, sz * 1.25),
+			pos + Vector2(-sz * 0.78, 0.0),
+		])
+		draw_polygon(d_poly, PackedColorArray([Color(c.r, c.g, c.b, 0.92 * p_a)]))
+		draw_polyline(PackedVector2Array([d_poly[0], d_poly[1], d_poly[2], d_poly[3], d_poly[0]]), Color(0.18, 0.12, 0.08, 0.65 * p_a), 1.3)
 
 	# Extra tutorial prompt on Elder Trader Round 1
 	if show_elder_hint and is_player_turn and manager.current_round_idx == 0:
 		var pulse := 0.72 + 0.28 * sin(Time.get_ticks_msec() * 0.01)
 		draw_string(
 			font,
-			Vector2(hit_x + 40.0, 20.0),
+			Vector2(hit_x + 56.0, 20.0),
 			"← TEKAN [%s] SAAT NOT MASUK GARIS!" % next_key,
 			HORIZONTAL_ALIGNMENT_LEFT,
 			-1,

@@ -72,9 +72,13 @@ var btn_risky: Button
 
 # Negotiation UI refs (Figma WIREFRAME-AR INGAME layout)
 var neg_stage: Control
+var neg_hud: Control
+var menu_btn: Button
+var bar_lbl: Label
 var haggle_widget: HaggleBarWidget
 var warning_pill: PanelContainer
 var warning_label: Label
+var shortcut_lbl: Label
 var carried_item_box: ItemSlotWidget
 var carried_item_name: Label
 var wanted_item_box: ItemSlotWidget
@@ -85,6 +89,7 @@ var sound_row: SoundRowWidget
 var turn_pill_label: Label
 var judgement_icon: TextureRect
 var judgement_label: Label
+var player_vocal_pop: Label
 var player_card_panel: PanelContainer
 var npc_frame_panel: PanelContainer
 var npc_shape: CharacterShape
@@ -104,6 +109,7 @@ var result_primary_btn: Button
 var result_secondary_btn: Button
 var _last_won_is_ending: bool = false
 var _spoken_pattern: Array[String] = []
+var _solo_blend: float = 0.0
 var judgement_font: Font = null
 var _feedback_tex: Dictionary = {}
 
@@ -137,6 +143,7 @@ func _ready() -> void:
 	manager.state_changed.connect(_on_neg_state_changed)
 	manager.npc_vocalized.connect(_on_npc_vocalized)
 	manager.judgement_made.connect(_on_judgement_made)
+	manager.sustain_tick.connect(_on_sustain_tick)
 	manager.npc_rejected.connect(_on_npc_rejected)
 	manager.last_stand_started.connect(_on_last_stand_started)
 	manager.negotiation_finished.connect(_on_neg_finished)
@@ -762,10 +769,17 @@ func _build_negotiation_screen() -> void:
 
 	neg_stage = Control.new()
 	neg_stage.set_anchors_preset(Control.PRESET_FULL_RECT)
+	neg_stage.pivot_offset = Vector2(930, 320)
 	neg_screen.add_child(neg_stage)
 
-	# Top-right MENU button (opens PAUSED overlay per Figma WIREFRAME-AR)
-	var menu_btn := Button.new()
+	neg_hud = Control.new()
+	neg_hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	neg_hud.mouse_filter = Control.MOUSE_FILTER_PASS
+	neg_hud.pivot_offset = Vector2(640, 360)
+	neg_screen.add_child(neg_hud)
+
+	# Top-right MENU button (pinned to neg_hud)
+	menu_btn = Button.new()
 	menu_btn.text = "MENU"
 	menu_btn.position = Vector2(1168, 14)
 	menu_btn.size = Vector2(96, 38)
@@ -775,16 +789,16 @@ func _build_negotiation_screen() -> void:
 		pause_overlay.visible = true
 		manager.set_paused(true)
 	)
-	neg_stage.add_child(menu_btn)
+	neg_hud.add_child(menu_btn)
 
-	# Top-center BAR NEGO + Warning Pill
-	var bar_lbl := Label.new()
+	# Top-center BAR NEGO + Warning Pill (pinned to neg_hud)
+	bar_lbl = Label.new()
 	bar_lbl.text = "BAR NEGO"
 	bar_lbl.position = Vector2(140, 26)
 	bar_lbl.size = Vector2(120, 22)
 	bar_lbl.add_theme_font_size_override("font_size", 14)
 	bar_lbl.add_theme_color_override("font_color", COL_CREAM)
-	neg_stage.add_child(bar_lbl)
+	neg_hud.add_child(bar_lbl)
 
 	warning_pill = PanelContainer.new()
 	warning_pill.position = Vector2(420, 12)
@@ -793,7 +807,7 @@ func _build_negotiation_screen() -> void:
 	wp_style.content_margin_top = 3
 	wp_style.content_margin_bottom = 3
 	warning_pill.add_theme_stylebox_override("panel", wp_style)
-	neg_stage.add_child(warning_pill)
+	neg_hud.add_child(warning_pill)
 
 	warning_label = Label.new()
 	warning_label.text = "Don't stay in NO DEAL area for too long !!!"
@@ -805,12 +819,12 @@ func _build_negotiation_screen() -> void:
 	haggle_widget = HaggleBarWidget.new()
 	haggle_widget.position = Vector2(140, 42)
 	haggle_widget.size = Vector2(1000, 62)
-	neg_stage.add_child(haggle_widget)
+	neg_hud.add_child(haggle_widget)
 
-	# LEFT PANEL: Widened PLAYER Card aligned cleanly with BAR NEGO & TMPT BEAT left edge (x=140)
+	# LEFT PANEL: Widened PLAYER Card aligned cleanly with BAR NEGO & TMPT BEAT left edge (x=136..488)
 	player_card_panel = PanelContainer.new()
-	player_card_panel.position = Vector2(140, 114)
-	player_card_panel.size = Vector2(374, 392)
+	player_card_panel.position = Vector2(136, 114)
+	player_card_panel.size = Vector2(352, 384)
 	player_card_panel.pivot_offset = player_card_panel.size * 0.5
 	player_card_panel.add_theme_stylebox_override("panel", _make_card_style(COL_CREAM, COL_UMBER, 14))
 	neg_stage.add_child(player_card_panel)
@@ -887,36 +901,38 @@ func _build_negotiation_screen() -> void:
 	sound_row.sound_clicked.connect(_on_sound_key)
 	pv.add_child(sound_row)
 
-	# FLOATING JUDGEMENT ARTWORK (1.5x larger artist PERFECT/GOOD/MISS PNGs) + subtext right above TMPT BEAT board
+	# FLOATING JUDGEMENT ARTWORK centered cleanly in open arena gap (x=488..756) above TMPT BEAT
 	judgement_icon = TextureRect.new()
-	judgement_icon.position = Vector2(512, 398)
-	judgement_icon.size = Vector2(354, 94)
+	judgement_icon.position = Vector2(490, 396)
+	judgement_icon.size = Vector2(264, 72)
+	judgement_icon.pivot_offset = judgement_icon.size * 0.5
 	judgement_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	judgement_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	judgement_icon.visible = false
-	neg_stage.add_child(judgement_icon)
+	neg_hud.add_child(judgement_icon)
 
 	judgement_label = Label.new()
-	judgement_label.position = Vector2(490, 424)
-	judgement_label.size = Vector2(400, 96)
+	judgement_label.position = Vector2(482, 434)
+	judgement_label.size = Vector2(280, 82)
+	judgement_label.pivot_offset = judgement_label.size * 0.5
 	judgement_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	judgement_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	if judgement_font != null:
 		judgement_label.add_theme_font_override("font", judgement_font)
-	judgement_label.add_theme_font_size_override("font_size", 42)
+	judgement_label.add_theme_font_size_override("font_size", 34)
 	judgement_label.add_theme_color_override("font_color", Color("#FFE066"))
 	judgement_label.add_theme_color_override("font_outline_color", Color("#241914"))
-	judgement_label.add_theme_constant_override("outline_size", 9)
+	judgement_label.add_theme_constant_override("outline_size", 8)
 	judgement_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.55))
 	judgement_label.add_theme_constant_override("shadow_offset_x", 3)
 	judgement_label.add_theme_constant_override("shadow_offset_y", 3)
 	judgement_label.text = "SIAP!"
-	neg_stage.add_child(judgement_label)
+	neg_hud.add_child(judgement_label)
 
-	# RIGHT-CENTER NPC SHOWCASE (no background card — character stands directly over the scene!)
+	# RIGHT-CENTER NPC SHOWCASE (no background card — positioned cleanly away from center gap)
 	npc_frame_panel = PanelContainer.new()
-	npc_frame_panel.position = Vector2(726, 110)
-	npc_frame_panel.size = Vector2(414, 384)
+	npc_frame_panel.position = Vector2(756, 122)
+	npc_frame_panel.size = Vector2(394, 376)
 	npc_frame_panel.pivot_offset = npc_frame_panel.size * 0.5
 	npc_frame_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	neg_stage.add_child(npc_frame_panel)
@@ -926,9 +942,23 @@ func _build_negotiation_screen() -> void:
 	npc_frame_panel.add_child(npc_inner)
 
 	npc_shape = CharacterShape.new()
-	npc_shape.position = Vector2(20, 14)
-	npc_shape.size = Vector2(366, 356)
+	npc_shape.position = Vector2(18, 22)
+	npc_shape.size = Vector2(356, 348)
 	npc_inner.add_child(npc_shape)
+
+	# Floating comic vocal pop near PLAYER card when hitting A/S/D/F
+	player_vocal_pop = Label.new()
+	player_vocal_pop.position = Vector2(436, 188)
+	player_vocal_pop.size = Vector2(120, 60)
+	player_vocal_pop.pivot_offset = Vector2(60, 30)
+	player_vocal_pop.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if judgement_font != null:
+		player_vocal_pop.add_theme_font_override("font", judgement_font)
+	player_vocal_pop.add_theme_font_size_override("font_size", 32)
+	player_vocal_pop.add_theme_color_override("font_outline_color", Color("#241914"))
+	player_vocal_pop.add_theme_constant_override("outline_size", 7)
+	player_vocal_pop.visible = false
+	neg_stage.add_child(player_vocal_pop)
 
 	# Mood pill top-right near NPC portrait ("Normal")
 	var mood_pill := PanelContainer.new()
@@ -949,7 +979,7 @@ func _build_negotiation_screen() -> void:
 
 	# Speech bubble coming from the NPC's mouth — ONLY for NPC spoken words/vocals
 	var bubble_wrap := Control.new()
-	bubble_wrap.position = Vector2(548, 174)
+	bubble_wrap.position = Vector2(562, 178)
 	bubble_wrap.size = Vector2(204, 108)
 	neg_stage.add_child(bubble_wrap)
 
@@ -993,33 +1023,33 @@ func _build_negotiation_screen() -> void:
 
 	# FNF-style 4 colored vocal circles right below NPC speech bubble that light up as NPC sings!
 	npc_receptors = NpcVocalReceptors.new()
-	npc_receptors.position = Vector2(542, 290)
+	npc_receptors.position = Vector2(556, 294)
 	npc_receptors.size = Vector2(218, 60)
 	npc_receptors.setup(state)
 	neg_stage.add_child(npc_receptors)
 
 	npc_name_label = Label.new()
-	npc_name_label.position = Vector2(726, 496)
-	npc_name_label.size = Vector2(414, 26)
+	npc_name_label.position = Vector2(756, 500)
+	npc_name_label.size = Vector2(394, 26)
 	npc_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	npc_name_label.add_theme_font_size_override("font_size", 18)
 	npc_name_label.add_theme_color_override("font_color", COL_CREAM)
 	neg_stage.add_child(npc_name_label)
 
-	# BOTTOM: TMPT BEAT (Scrolling BeatBar lifted slightly higher for comfortable focus)
+	# BOTTOM HUD: TMPT BEAT & shortcut hint (fade/slide cleanly away during NPC Solo Zoom!)
 	beat_bar = BeatBar.new()
-	beat_bar.position = Vector2(140, 524)
+	beat_bar.position = Vector2(140, 530)
 	beat_bar.size = Vector2(1000, 142)
 	beat_bar.setup(manager, clock, state)
-	neg_stage.add_child(beat_bar)
+	neg_hud.add_child(beat_bar)
 
-	var shortcut_lbl := Label.new()
-	shortcut_lbl.position = Vector2(140, 670)
-	shortcut_lbl.size = Vector2(500, 20)
+	shortcut_lbl = Label.new()
+	shortcut_lbl.position = Vector2(140, 676)
+	shortcut_lbl.size = Vector2(560, 20)
 	shortcut_lbl.text = "[A / S / D / F] Vokal   •   [R] Ulang Instan   •   [ESC] Menu"
 	shortcut_lbl.add_theme_font_size_override("font_size", 13)
 	shortcut_lbl.add_theme_color_override("font_color", Color("#E8DEC3"))
-	neg_stage.add_child(shortcut_lbl)
+	neg_hud.add_child(shortcut_lbl)
 
 	red_flash = ColorRect.new()
 	red_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -1027,7 +1057,7 @@ func _build_negotiation_screen() -> void:
 	red_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	neg_screen.add_child(red_flash)
 
-	juice.bind_targets(neg_stage, npc_shape, player_card_panel, red_flash)
+	juice.bind_targets(neg_stage, npc_shape, player_card_panel, red_flash, neg_hud)
 
 	# Result Popup Overlay (centered card with visual reward item showcase on win)
 	result_overlay = PanelContainer.new()
@@ -1279,19 +1309,52 @@ func _on_tutorial_continue() -> void:
 
 
 func _process(delta: float) -> void:
-	# Smooth FNF-style camera zoom/focus between NPC_TURN and PLAYER_TURN
-	if current_screen == Screen.NEGOTIATION and npc_frame_panel != null and player_card_panel != null:
-		var is_npc_singing := (manager.phase == NegotiationManager.Phase.NPC_TURN)
-		var is_player_singing := (manager.phase == NegotiationManager.Phase.PLAYER_TURN)
-		var target_npc_scale := Vector2(1.14, 1.14) if is_npc_singing else Vector2(1.0, 1.0)
-		var target_npc_x := 698.0 if is_npc_singing else 726.0
-		var target_pl_scale := Vector2(0.95, 0.95) if is_npc_singing else (Vector2(1.02, 1.02) if is_player_singing else Vector2(1.0, 1.0))
-		var target_pl_mod := Color(0.84, 0.82, 0.80, 1.0) if is_npc_singing else Color.WHITE
-		var k := clampf(delta * 7.5, 0.0, 1.0)
-		npc_frame_panel.scale = npc_frame_panel.scale.lerp(target_npc_scale, k)
-		npc_frame_panel.position.x = lerpf(npc_frame_panel.position.x, target_npc_x, k)
-		player_card_panel.scale = player_card_panel.scale.lerp(target_pl_scale, k)
-		player_card_panel.modulate = player_card_panel.modulate.lerp(target_pl_mod, k)
+	# Cinematic FNF NPC Solo Camera + HUD Reveal
+	if current_screen == Screen.NEGOTIATION and neg_stage != null:
+		var want_solo: bool = (not is_tutorial_mode) and (manager.phase == NegotiationManager.Phase.NPC_TURN)
+		var target_solo := 1.0 if want_solo else 0.0
+		var speed := 7.0 if want_solo else 13.0
+		_solo_blend = lerpf(_solo_blend, target_solo, clampf(delta * speed, 0.0, 1.0))
+		if absf(_solo_blend - target_solo) < 0.004:
+			_solo_blend = target_solo
+
+		var s := _solo_blend
+		var cam_z := lerpf(1.0, 1.18, s)
+		var cam_pan_x := lerpf(0.0, -210.0, s)
+		var cam_pan_y := lerpf(0.0, 28.0, s)
+		neg_stage.pivot_offset = Vector2(930.0, 110.0)
+		neg_stage.scale = Vector2(cam_z, cam_z)
+		neg_stage.position.x = cam_pan_x
+		neg_stage.position.y = cam_pan_y
+		backdrop.set_stage_camera(cam_z, Vector2(930.0, 110.0), Vector2(930.0 + cam_pan_x, 110.0 + cam_pan_y))
+
+		# Hide Player Card, TMPT BEAT, Shortcut & warning banner during NPC Solo Zoom so only BAR NEGO + NPC remain!
+		var ui_alpha := clampf(1.0 - s * 1.65, 0.0, 1.0)
+		if player_card_panel != null:
+			player_card_panel.modulate.a = ui_alpha
+			player_card_panel.position.x = lerpf(136.0, 18.0, s)
+			player_card_panel.visible = (ui_alpha > 0.02)
+		if beat_bar != null:
+			beat_bar.modulate.a = ui_alpha
+			beat_bar.position.y = lerpf(530.0, 628.0, s)
+			beat_bar.visible = (ui_alpha > 0.02)
+		if shortcut_lbl != null:
+			shortcut_lbl.modulate.a = ui_alpha
+			shortcut_lbl.visible = (ui_alpha > 0.02)
+		if warning_pill != null:
+			warning_pill.modulate.a = ui_alpha
+		if bar_lbl != null:
+			bar_lbl.modulate.a = ui_alpha
+		if menu_btn != null:
+			menu_btn.modulate.a = lerpf(1.0, 0.30, s)
+		if s > 0.15 and judgement_icon != null and judgement_label != null:
+			judgement_icon.modulate.a = ui_alpha
+			judgement_label.modulate.a = ui_alpha
+		else:
+			if judgement_icon != null:
+				judgement_icon.modulate.a = 1.0
+			if judgement_label != null:
+				judgement_label.modulate.a = 1.0
 
 	if not is_tutorial_mode or current_screen != Screen.NEGOTIATION or manager.is_paused:
 		return
@@ -1307,7 +1370,7 @@ func _process(delta: float) -> void:
 				"TUTORIAL LANGSUNG  •  TAHAP 3 / 6",
 				"STOP! Tekan Tombol [A] Sekarang",
 				"Lihat lingkaran oranye [A] sudah tepat di garis target zona kuning (PERFECT)!\nTekan tombol [A] di keyboardmu sekarang!",
-				Rect2(138, 548, 310, 154),
+				Rect2(138, 520, 310, 148),
 				Vector2(476, 330),
 				"",
 				true,
@@ -1323,7 +1386,7 @@ func _process(delta: float) -> void:
 				"TUTORIAL LANGSUNG  •  TAHAP 3 / 6",
 				"Bagus! Coba Tekan [A] Sekali Lagi",
 				"Tepat seperti tadi — saat lingkaran [A] masuk zona kuning, tekan [A]! Setelah ini coba 2 ketukan sisanya tanpa berhenti.",
-				Rect2(138, 548, 310, 154),
+				Rect2(138, 520, 310, 148),
 				Vector2(476, 330),
 				"",
 				true,
@@ -1339,7 +1402,7 @@ func _process(delta: float) -> void:
 				"TUTORIAL LANGSUNG  •  TAHAP 6 / 6",
 				"STOP! Ini Suara Baru [S] (UU)",
 				"Kotak biru [S] sudah tepat di garis target!\nTekan tombol [S] di keyboardmu sekarang!",
-				Rect2(138, 548, 310, 154),
+				Rect2(138, 520, 310, 148),
 				Vector2(476, 330),
 				"",
 				true,
@@ -1360,7 +1423,10 @@ func _switch_screen(target: Screen) -> void:
 
 	if target == Screen.MARKETPLACE:
 		manager.stop_negotiation()
+		backdrop.reset_stage_camera()
 		_refresh_marketplace(0)
+	elif target != Screen.NEGOTIATION:
+		backdrop.reset_stage_camera()
 
 
 func _refresh_marketplace(slide_dir: int = 0) -> void:
@@ -1501,7 +1567,14 @@ func _start_negotiation(npc: Dictionary, risky: bool) -> void:
 	npc_name_label.text = String(npc["display_name"]).to_upper()
 	npc_name_label.add_theme_color_override("font_color", Color("#FFE082") if is_boss else COL_CREAM)
 	npc_frame_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	_solo_blend = 0.0
+	backdrop.reset_stage_camera()
 	backdrop.set_boss_atmosphere(is_boss, 0.72)
+	haggle_widget.set_duel_icons(
+		state.get_item_texture(req_id),
+		npc_shape._get_active_texture(),
+		Color.from_string(String(npc.get("accent_color", "#8E8C62")), Color.WHITE)
+	)
 	beat_bar.show_elder_hint = (String(npc["npc_id"]) == "elder_trader")
 
 	_update_hud(0.50, 3)
@@ -1529,6 +1602,11 @@ func _on_beat_tick(_beat_index: int, beat_in_bar: int) -> void:
 	if current_screen != Screen.NEGOTIATION:
 		return
 	juice.pulse_beat()
+	haggle_widget.pulse_beat()
+	var is_strong := (beat_in_bar == 0 or beat_in_bar == 2 or manager.is_last_stand)
+	backdrop.pulse_beat_bop(0.028 if is_strong else 0.012, 1.0 if is_strong else 0.55)
+	if is_strong:
+		juice.hud_bop(0.016 if manager.is_last_stand else 0.010)
 	if manager.phase == NegotiationManager.Phase.COUNT_IN:
 		judgement_label.text = "SIAP... %d!" % (beat_in_bar + 1)
 		judgement_label.add_theme_color_override("font_color", COL_CREAM)
@@ -1576,13 +1654,11 @@ func _on_neg_state_changed(phase_name: String, round_idx: int, total_rounds: int
 
 
 func _on_npc_vocalized(sound_key: String, _note_index: int) -> void:
-	juice.vocal_tilt(true)
-	npc_shape.trigger_vocal(state.get_sound_vowel(sound_key), state.get_sound_color(sound_key))
+	juice.vocal_tilt(true, sound_key)
+	var s_col := state.get_sound_color(sound_key)
+	npc_shape.trigger_vocal(state.get_sound_vowel(sound_key), s_col, sound_key, 0.28, true)
 	if npc_receptors != null:
 		npc_receptors.trigger_vocal(sound_key)
-	# Quick FNF-style vocal pop pulse on NPC frame
-	if npc_frame_panel != null:
-		npc_frame_panel.scale = Vector2(1.19, 1.19)
 	_spoken_pattern.append(state.get_sound_vowel(sound_key))
 	npc_speech_label.text = " · ".join(_spoken_pattern)
 
@@ -1596,9 +1672,43 @@ func _on_sound_key(sound_key: String) -> void:
 	sound_row.trigger_key_glow(sound_key)
 	beat_bar.trigger_key_glow(sound_key, "HIT")
 	if not manager.can_accept_player_input():
+		manager.held_keys[sound_key] = true
 		return
-	juice.vocal_tilt(false)
+	juice.vocal_tilt(false, sound_key)
 	manager.handle_player_input(sound_key)
+
+
+func _on_sustain_tick(sound_key: String, haggle_val: float) -> void:
+	_update_hud(haggle_val, manager.hearts)
+	beat_bar.trigger_key_glow(sound_key, "SUSTAIN")
+	sound_row.trigger_key_glow(sound_key)
+
+
+func _show_player_vocal_pop(sound_key: String) -> void:
+	if player_vocal_pop == null:
+		return
+	player_vocal_pop.text = state.get_sound_vowel(sound_key) + "!"
+	player_vocal_pop.add_theme_color_override("font_color", state.get_sound_color(sound_key).lightened(0.25))
+	player_vocal_pop.position = Vector2(436.0, 198.0)
+	player_vocal_pop.scale = Vector2(1.28, 1.28)
+	player_vocal_pop.modulate.a = 1.0
+	player_vocal_pop.visible = true
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(player_vocal_pop, "position:y", 168.0, 0.36).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(player_vocal_pop, "scale", Vector2.ONE, 0.16)
+	tw.tween_property(player_vocal_pop, "modulate:a", 0.0, 0.38).set_delay(0.10)
+
+
+func _pop_judgement() -> void:
+	if judgement_icon != null and judgement_icon.visible:
+		judgement_icon.scale = Vector2(1.26, 1.26)
+		var tw := create_tween()
+		tw.tween_property(judgement_icon, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if judgement_label != null and judgement_label.text != "":
+		judgement_label.scale = Vector2(1.20, 1.20)
+		var tw2 := create_tween()
+		tw2.tween_property(judgement_label, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _on_judgement_made(j: int, reason: String, sound_key: String, haggle_val: float, hearts_val: int, combo: int) -> void:
@@ -1611,22 +1721,26 @@ func _on_judgement_made(j: int, reason: String, sound_key: String, haggle_val: f
 	match j:
 		InputEvaluator.Judgement.PERFECT:
 			beat_bar.trigger_key_glow(sound_key, "PERFECT")
+			_show_player_vocal_pop(sound_key)
 			var p_tex: Texture2D = _feedback_tex.get("PERFECT", null) as Texture2D
 			judgement_icon.texture = p_tex
 			judgement_icon.visible = (p_tex != null)
 			judgement_label.text = ("COMBO x%d" % combo) if combo >= 2 else ("" if p_tex != null else "PERFECT!")
 			judgement_label.add_theme_color_override("font_color", Color("#FFE066"))
+			_pop_judgement()
 			juice.trigger_perfect_feedback()
 			if haggle_val > 0.18 and haggle_val < 0.82:
 				npc_shape.set_mood("normal")
 				npc_mood_label.text = "Normal"
 		InputEvaluator.Judgement.GOOD:
 			beat_bar.trigger_key_glow(sound_key, "GOOD")
+			_show_player_vocal_pop(sound_key)
 			var g_tex: Texture2D = _feedback_tex.get("GOOD", null) as Texture2D
 			judgement_icon.texture = g_tex
 			judgement_icon.visible = (g_tex != null)
 			judgement_label.text = "" if g_tex != null else "GOOD"
 			judgement_label.add_theme_color_override("font_color", Color("#7ED6A7"))
+			_pop_judgement()
 			if haggle_val > 0.18 and haggle_val < 0.82:
 				npc_shape.set_mood("normal")
 				npc_mood_label.text = "Normal"
@@ -1650,6 +1764,7 @@ func _on_judgement_made(j: int, reason: String, sound_key: String, haggle_val: f
 					sub = "TERLEWAT"
 			judgement_label.text = sub if m_tex != null else ("MISS!\n(%s)" % sub)
 			judgement_label.add_theme_color_override("font_color", Color("#FF6B6B"))
+			_pop_judgement()
 			juice.trigger_miss_feedback()
 			if haggle_val > 0.18:
 				npc_mood_label.text = "Bingung ?"
@@ -1668,6 +1783,7 @@ func _on_npc_rejected(reject_line: String, next_bpm: float) -> void:
 
 
 func _on_last_stand_started(total_rounds: int, next_bpm: float) -> void:
+	backdrop.last_stand_fx = true
 	round_label.text = "LAST 1/%d  (%d BPM)" % [total_rounds, int(next_bpm)]
 	judgement_icon.visible = false
 	judgement_label.text = "TAWARAN TERAKHIR!"
@@ -1747,7 +1863,18 @@ func _on_neg_finished(won: bool, quick_deal: bool) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey) or not event.pressed or event.echo:
+	if not (event is InputEventKey) or event.echo:
+		return
+	if not event.pressed:
+		if current_screen == Screen.NEGOTIATION:
+			if event.keycode == KEY_A:
+				manager.handle_player_release("A")
+			elif event.keycode == KEY_S:
+				manager.handle_player_release("S")
+			elif event.keycode == KEY_D:
+				manager.handle_player_release("D")
+			elif event.keycode == KEY_F:
+				manager.handle_player_release("F")
 		return
 
 	if pause_overlay.visible:

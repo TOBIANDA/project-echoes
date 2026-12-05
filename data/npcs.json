@@ -73,37 +73,40 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
-            },
-            {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "A"
+              "beat": 3.0,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -113,37 +116,40 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
-            },
-            {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "A"
+              "beat": 3.0,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -153,41 +159,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
-            },
-            {
-              "beat": 1.5,
-              "sound": "A"
+              "beat": 2.0,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -197,41 +207,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
-            },
-            {
-              "beat": 1.5,
-              "sound": "A"
+              "beat": 2.0,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -241,41 +255,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
-            },
-            {
-              "beat": 2.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "A"
+              "beat": 3.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -285,41 +303,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
-            },
-            {
-              "beat": 2.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "A"
+              "beat": 3.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -329,49 +351,50 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "A"
-            },
-            {
-              "beat": 2.0,
-              "sound": "A"
+              "beat": 2.5,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
-            },
-            {
-              "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.75
             }
           ]
         }
@@ -383,49 +406,50 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "A"
-            },
-            {
-              "beat": 2.5,
-              "sound": "A"
+              "beat": 2.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
-            },
-            {
-              "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -435,49 +459,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "A"
+              "beat": 2.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "A"
+              "beat": 2.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "A"
+              "beat": 3.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "A"
-            },
-            {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 3.75,
+              "sound": "A",
+              "hold_beats": 0.65
             }
           ]
         }
@@ -503,37 +533,40 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
-            },
-            {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 3.0,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 3.5,
+              "sound": "S",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -543,37 +576,40 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
-            },
-            {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 3.0,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 3.5,
+              "sound": "S",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -583,37 +619,40 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
-            },
-            {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 3.0,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 3.5,
+              "sound": "S",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -623,37 +662,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 2.0,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.5,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "S"
+              "beat": 3.5,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 4.25,
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -663,37 +710,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 2.0,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.5,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "S"
+              "beat": 3.5,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 4.25,
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -703,37 +758,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 2.0,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.5,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "S"
+              "beat": 3.5,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 4.25,
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -743,41 +806,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
-            },
-            {
-              "beat": 1.5,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "S"
+              "beat": 3.25,
+              "sound": "S",
+              "hold_beats": 0.75
             },
             {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 4.25,
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -787,41 +854,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
-            },
-            {
-              "beat": 1.5,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "S"
+              "beat": 3.25,
+              "sound": "S",
+              "hold_beats": 0.75
             },
             {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 4.25,
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -831,41 +902,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
-            },
-            {
-              "beat": 1.5,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "S"
+              "beat": 3.25,
+              "sound": "S",
+              "hold_beats": 0.75
             },
             {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 4.25,
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -875,41 +950,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 3.0,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
-            },
-            {
-              "beat": 4.0,
-              "sound": "S"
+              "sound": "A",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -919,41 +998,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 3.0,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
-            },
-            {
-              "beat": 4.0,
-              "sound": "S"
+              "sound": "A",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -963,41 +1046,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 3.0,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
-            },
-            {
-              "beat": 4.0,
-              "sound": "S"
+              "sound": "A",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -1007,49 +1094,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "A"
-            },
-            {
-              "beat": 3.0,
-              "sound": "A"
+              "beat": 2.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -1059,49 +1152,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "A"
-            },
-            {
-              "beat": 3.0,
-              "sound": "A"
+              "beat": 2.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -1111,49 +1210,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "A"
-            },
-            {
-              "beat": 3.0,
-              "sound": "A"
+              "beat": 2.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -1163,49 +1268,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "A"
+              "beat": 3.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "S"
+              "beat": 3.75,
+              "sound": "S",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -1215,49 +1326,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "A"
+              "beat": 3.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "S"
+              "beat": 3.75,
+              "sound": "S",
+              "hold_beats": 0.65
             }
           ]
         }
@@ -1269,49 +1386,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "A"
+              "beat": 2.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 3.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "A"
-            },
-            {
-              "beat": 4.0,
-              "sound": "S"
+              "beat": 3.75,
+              "sound": "A",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -1321,53 +1444,60 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "A"
+              "beat": 2.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 3.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "S"
+              "beat": 3.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "A"
-            },
-            {
-              "beat": 4.0,
-              "sound": "S"
+              "beat": 4.25,
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -1377,57 +1507,60 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "A"
+              "beat": 2.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "A"
+              "beat": 3.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "A"
-            },
-            {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 3.75,
+              "sound": "S",
+              "hold_beats": 0.65
             }
           ]
         }
@@ -1453,37 +1586,40 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
-            },
-            {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "A"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.5,
+              "sound": "A",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -1493,37 +1629,40 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
-            },
-            {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "A"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.5,
+              "sound": "A",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -1533,37 +1672,40 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
-            },
-            {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "A"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.5,
+              "sound": "A",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -1573,37 +1715,40 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
-            },
-            {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "A"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.5,
+              "sound": "A",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -1613,37 +1758,40 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
-            },
-            {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "A"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.5,
+              "sound": "A",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -1653,41 +1801,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
-            },
-            {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "D"
+              "beat": 3.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 3.75,
+              "sound": "D",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -1697,41 +1849,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
-            },
-            {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "D"
+              "beat": 3.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 3.75,
+              "sound": "D",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -1741,41 +1897,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
-            },
-            {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "D"
+              "beat": 3.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 3.75,
+              "sound": "D",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -1785,41 +1945,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
-            },
-            {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "D"
+              "beat": 3.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 3.75,
+              "sound": "D",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -1829,41 +1993,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "A"
-            },
-            {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.5,
+              "sound": "D",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -1873,41 +2041,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "A"
-            },
-            {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.5,
+              "sound": "D",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -1917,41 +2089,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "A"
-            },
-            {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.5,
+              "sound": "D",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -1961,41 +2137,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "A"
-            },
-            {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.5,
+              "sound": "D",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -2005,49 +2185,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "A"
+              "beat": 2.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "D"
-            },
-            {
-              "beat": 3.0,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "D"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -2057,49 +2243,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "A"
+              "beat": 2.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "D"
-            },
-            {
-              "beat": 3.0,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "D"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -2109,49 +2301,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "A"
+              "beat": 2.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "D"
-            },
-            {
-              "beat": 3.0,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "D"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -2161,49 +2359,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "A"
+              "beat": 2.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "D"
-            },
-            {
-              "beat": 3.0,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "D"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -2213,49 +2417,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "A"
+              "beat": 2.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "D"
-            },
-            {
-              "beat": 3.0,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "D"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -2265,49 +2475,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "A"
+              "beat": 3.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.75,
+              "sound": "D",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -2317,49 +2533,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "A"
+              "beat": 3.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.75,
+              "sound": "D",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -2369,49 +2591,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "A"
+              "beat": 3.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.75,
+              "sound": "D",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -2421,49 +2649,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "A"
+              "beat": 3.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.75,
+              "sound": "D",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -2473,53 +2707,65 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "D"
+              "beat": 3.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "A"
+              "beat": 3.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "S"
+              "beat": 4.25,
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -2529,53 +2775,65 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "D"
+              "beat": 3.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "A"
+              "beat": 3.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "S"
+              "beat": 4.25,
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -2585,53 +2843,65 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "D"
+              "beat": 3.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "A"
+              "beat": 3.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "S"
+              "beat": 4.25,
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -2641,53 +2911,65 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "D"
+              "beat": 3.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "A"
+              "beat": 3.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "S"
+              "beat": 4.25,
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -2697,57 +2979,60 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 2.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "D"
+              "beat": 3.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "A"
-            },
-            {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.75,
+              "sound": "S",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -2757,57 +3042,60 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 2.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "D"
+              "beat": 3.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "A"
-            },
-            {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.75,
+              "sound": "S",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -2817,57 +3105,60 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 2.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "D"
+              "beat": 3.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "A"
-            },
-            {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.75,
+              "sound": "S",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -2877,57 +3168,60 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 2.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "D"
+              "beat": 3.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "A"
-            },
-            {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.75,
+              "sound": "S",
+              "hold_beats": 0.65
             }
           ]
         }
@@ -2939,57 +3233,65 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "A"
+              "beat": 2.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "D"
+              "beat": 3.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "S"
+              "beat": 3.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "D"
-            },
-            {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 4.25,
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -2999,57 +3301,60 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "D"
+              "beat": 3.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "S"
-            },
-            {
-              "beat": 3.5,
-              "sound": "A"
-            },
-            {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.75,
+              "sound": "D",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -3059,57 +3364,65 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "A"
+              "beat": 3.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "D"
+              "beat": 3.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 4.25,
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -3119,57 +3432,60 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 2.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "D"
+              "beat": 3.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "D"
-            },
-            {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.75,
+              "sound": "D",
+              "hold_beats": 0.7
             }
           ]
         }
@@ -3195,37 +3511,40 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "F"
-            },
-            {
               "beat": 2.0,
-              "sound": "D"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 3.5,
+              "sound": "S",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -3235,37 +3554,40 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "F"
-            },
-            {
               "beat": 2.0,
-              "sound": "D"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 3.5,
+              "sound": "S",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -3275,37 +3597,40 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "F"
-            },
-            {
               "beat": 2.0,
-              "sound": "D"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 3.5,
+              "sound": "S",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -3315,37 +3640,40 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "F"
-            },
-            {
               "beat": 2.0,
-              "sound": "D"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 3.5,
+              "sound": "S",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -3355,41 +3683,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
-            },
-            {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "F"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "S"
+              "beat": 3.25,
+              "sound": "F",
+              "hold_beats": 0.75
             },
             {
-              "beat": 4.0,
-              "sound": "F"
+              "beat": 4.25,
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -3399,41 +3731,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
-            },
-            {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "F"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "S"
+              "beat": 3.25,
+              "sound": "F",
+              "hold_beats": 0.75
             },
             {
-              "beat": 4.0,
-              "sound": "F"
+              "beat": 4.25,
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -3443,41 +3779,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
-            },
-            {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "F"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "S"
+              "beat": 3.25,
+              "sound": "F",
+              "hold_beats": 0.75
             },
             {
-              "beat": 4.0,
-              "sound": "F"
+              "beat": 4.25,
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -3487,41 +3827,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
-            },
-            {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "F"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "S"
+              "beat": 3.25,
+              "sound": "F",
+              "hold_beats": 0.75
             },
             {
-              "beat": 4.0,
-              "sound": "F"
+              "beat": 4.25,
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -3531,41 +3875,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "F"
-            },
-            {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "F"
+              "beat": 3.75,
+              "sound": "F",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -3575,41 +3923,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "F"
-            },
-            {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "F"
+              "beat": 3.75,
+              "sound": "F",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -3619,41 +3971,45 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "F"
-            },
-            {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 4.0,
-              "sound": "F"
+              "beat": 3.75,
+              "sound": "F",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -3663,49 +4019,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 2.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "F"
-            },
-            {
-              "beat": 3.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -3715,49 +4077,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 2.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "F"
-            },
-            {
-              "beat": 3.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -3767,49 +4135,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 2.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "F"
-            },
-            {
-              "beat": 3.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -3819,49 +4193,55 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 2.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "F"
-            },
-            {
-              "beat": 3.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -3871,49 +4251,50 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 2.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "S"
-            },
-            {
-              "beat": 2.5,
-              "sound": "F"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "D"
-            },
-            {
-              "beat": 4.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -3923,49 +4304,50 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 2.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "S"
-            },
-            {
-              "beat": 2.5,
-              "sound": "F"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "D"
-            },
-            {
-              "beat": 4.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -3975,49 +4357,50 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 2.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "S"
-            },
-            {
-              "beat": 2.5,
-              "sound": "F"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "D"
-            },
-            {
-              "beat": 4.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -4027,49 +4410,50 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 2.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "S"
-            },
-            {
-              "beat": 2.5,
-              "sound": "F"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "D"
-            },
-            {
-              "beat": 4.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.75
             }
           ]
         },
@@ -4079,57 +4463,65 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "F"
+              "beat": 1.75,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "A"
+              "beat": 3.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "F"
+              "beat": 3.75,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "D"
-            },
-            {
-              "beat": 4.0,
-              "sound": "S"
+              "beat": 4.25,
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -4139,57 +4531,65 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "F"
+              "beat": 1.75,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "A"
+              "beat": 3.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "F"
+              "beat": 3.75,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "D"
-            },
-            {
-              "beat": 4.0,
-              "sound": "S"
+              "beat": 4.25,
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -4199,57 +4599,65 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "F"
+              "beat": 1.75,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "A"
+              "beat": 3.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "F"
+              "beat": 3.75,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "D"
-            },
-            {
-              "beat": 4.0,
-              "sound": "S"
+              "beat": 4.25,
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -4259,57 +4667,60 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "F"
+              "beat": 3.25,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "D"
-            },
-            {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "F"
+              "beat": 3.75,
+              "sound": "D",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -4319,57 +4730,60 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "F"
+              "beat": 3.25,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "D"
-            },
-            {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "F"
+              "beat": 3.75,
+              "sound": "D",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -4379,57 +4793,60 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "F"
+              "beat": 3.25,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "D"
-            },
-            {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "F"
+              "beat": 3.75,
+              "sound": "D",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -4439,57 +4856,60 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "F"
+              "beat": 3.25,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "D"
-            },
-            {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "F"
+              "beat": 3.75,
+              "sound": "D",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -4499,57 +4919,65 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "F"
+              "beat": 1.75,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 2.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "F"
+              "beat": 2.75,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 3.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "A"
+              "beat": 3.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "D"
-            },
-            {
-              "beat": 4.0,
-              "sound": "F"
+              "beat": 4.25,
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -4559,57 +4987,65 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "F"
+              "beat": 1.75,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 2.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "F"
+              "beat": 2.75,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 3.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "A"
+              "beat": 3.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "D"
-            },
-            {
-              "beat": 4.0,
-              "sound": "F"
+              "beat": 4.25,
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -4619,57 +5055,65 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "F"
+              "beat": 1.75,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 2.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "F"
+              "beat": 2.75,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 3.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "A"
+              "beat": 3.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "D"
-            },
-            {
-              "beat": 4.0,
-              "sound": "F"
+              "beat": 4.25,
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ]
         }
@@ -4681,57 +5125,60 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "F"
+              "beat": 2.25,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 3.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "F"
-            },
-            {
-              "beat": 3.5,
-              "sound": "D"
-            },
-            {
-              "beat": 4.0,
-              "sound": "A"
+              "beat": 3.75,
+              "sound": "F",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -4741,57 +5188,65 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "F"
+              "beat": 1.75,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "D"
+              "beat": 2.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "S"
+              "beat": 2.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "A"
+              "beat": 3.25,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "S"
+              "beat": 3.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "D"
-            },
-            {
-              "beat": 4.0,
-              "sound": "F"
+              "beat": 4.25,
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -4801,57 +5256,60 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "S"
+              "beat": 1.75,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "F"
+              "beat": 2.25,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "A"
+              "beat": 2.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "D"
+              "beat": 3.25,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "F"
-            },
-            {
-              "beat": 3.5,
-              "sound": "S"
-            },
-            {
-              "beat": 4.0,
-              "sound": "D"
+              "beat": 3.75,
+              "sound": "F",
+              "hold_beats": 0.65
             }
           ]
         },
@@ -4861,57 +5319,65 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "D"
+              "beat": 1.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "F"
+              "beat": 2.25,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "S"
+              "beat": 3.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "A"
+              "beat": 3.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.5,
-              "sound": "F"
-            },
-            {
-              "beat": 4.0,
-              "sound": "F"
+              "beat": 4.25,
+              "sound": "F",
+              "hold_beats": 0.0
             }
           ]
         },
@@ -4921,57 +5387,60 @@
           "npc_notes": [
             {
               "beat": 1.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
               "beat": 1.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 2.5,
-              "sound": "F"
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.0,
-              "sound": "A"
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
               "beat": 3.5,
-              "sound": "D"
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
               "beat": 4.0,
-              "sound": "S"
+              "sound": "S",
+              "hold_beats": 0.0
             }
           ],
           "player_notes": [
             {
-              "beat": 1.0,
-              "sound": "A"
+              "beat": 1.75,
+              "sound": "A",
+              "hold_beats": 0.0
             },
             {
-              "beat": 1.5,
-              "sound": "S"
+              "beat": 2.25,
+              "sound": "S",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.0,
-              "sound": "D"
+              "beat": 2.75,
+              "sound": "D",
+              "hold_beats": 0.0
             },
             {
-              "beat": 2.5,
-              "sound": "F"
+              "beat": 3.25,
+              "sound": "F",
+              "hold_beats": 0.0
             },
             {
-              "beat": 3.0,
-              "sound": "D"
-            },
-            {
-              "beat": 3.5,
-              "sound": "F"
-            },
-            {
-              "beat": 4.0,
-              "sound": "F"
+              "beat": 3.75,
+              "sound": "D",
+              "hold_beats": 0.65
             }
           ]
         }

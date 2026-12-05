@@ -50,6 +50,13 @@ var enable_card_fx: bool = true
 
 var _idle_time: float = 0.0
 var _slide_offset_x: float = 0.0
+var _pose_timer: float = 0.0
+var _pose_duration: float = 0.26
+var _pose_rot: float = 0.0
+var _pose_offset: Vector2 = Vector2.ZERO
+var _pose_scale: Vector2 = Vector2.ONE
+var _afterimages: Array[Dictionary] = []
+var _last_pose_ms: int = 0
 var _textures: Dictionary = {}
 var _crop_center: bool = false
 var _scale_boost: float = 1.0
@@ -104,7 +111,44 @@ func set_mood(new_mood: String) -> void:
 		queue_redraw()
 
 
-func trigger_vocal(_text: String, _color: Color) -> void:
+func trigger_vocal(_text: String, color: Color, sound_key: String = "A", hold_sec: float = 0.26, leave_afterimage: bool = true) -> void:
+	_pose_duration = maxf(hold_sec, 0.22)
+	_pose_timer = _pose_duration
+	match sound_key:
+		"A": # Left lean (Olive)
+			_pose_rot = deg_to_rad(-8.5)
+			_pose_offset = Vector2(-20.0, 2.0)
+			_pose_scale = Vector2(1.06, 0.95)
+		"S": # Down crouch (Slate Blue)
+			_pose_rot = deg_to_rad(-1.5)
+			_pose_offset = Vector2(0.0, 15.0)
+			_pose_scale = Vector2(1.10, 0.87)
+		"D": # Up stretch (Terracotta)
+			_pose_rot = deg_to_rad(1.5)
+			_pose_offset = Vector2(0.0, -18.0)
+			_pose_scale = Vector2(0.91, 1.12)
+		"F": # Right lean (Ochre Gold)
+			_pose_rot = deg_to_rad(8.5)
+			_pose_offset = Vector2(20.0, -2.0)
+			_pose_scale = Vector2(1.05, 0.98)
+		_:
+			_pose_rot = deg_to_rad(-5.0)
+			_pose_offset = Vector2(-10.0, 0.0)
+			_pose_scale = Vector2(1.04, 0.96)
+
+	var now := Time.get_ticks_msec()
+	if leave_afterimage and (now - _last_pose_ms) < 900:
+		_afterimages.append({
+			"t": 0.24,
+			"max_t": 0.24,
+			"rot": _pose_rot * 1.15,
+			"off": _pose_offset * 1.35,
+			"scl": _pose_scale,
+			"col": color,
+		})
+		if _afterimages.size() > 3:
+			_afterimages.pop_front()
+	_last_pose_ms = now
 	queue_redraw()
 
 
@@ -126,6 +170,12 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_idle_time += delta
+	if _pose_timer > 0.0:
+		_pose_timer = maxf(_pose_timer - delta, 0.0)
+	for i in range(_afterimages.size() - 1, -1, -1):
+		_afterimages[i]["t"] = float(_afterimages[i]["t"]) - delta
+		if float(_afterimages[i]["t"]) <= 0.0:
+			_afterimages.remove_at(i)
 	if reject_drama_timer > 0.0:
 		reject_drama_timer = maxf(reject_drama_timer - delta, 0.0)
 	if absf(_slide_offset_x) > 0.4:
@@ -188,13 +238,15 @@ func _draw() -> void:
 		var draw_w := src.size.x * scale_f
 		var draw_h := src.size.y * scale_f
 
-		# Subtle alive idle motion (gentle breathing + micro-sway + float)
+		# Subtle alive idle motion + FNF 4-Direction Singing Pose blend
 		var breath := sin(_idle_time * 1.85)
 		var sway := sin(_idle_time * 1.15)
-		var idle_scale := Vector2(1.0 - 0.006 * breath, 1.0 + 0.015 * breath)
-		var idle_rot := deg_to_rad(0.85 * sway)
+		var pose_t := clampf(_pose_timer / maxf(_pose_duration, 0.01), 0.0, 1.0)
+		var pose_ease := sin(pose_t * PI * 0.5) if pose_t > 0.0 else 0.0
+		var idle_scale := Vector2(1.0 - 0.006 * breath, 1.0 + 0.015 * breath).lerp(_pose_scale, pose_ease)
+		var idle_rot := lerpf(deg_to_rad(0.85 * sway), _pose_rot, pose_ease)
 		var idle_bob_y := -2.5 * breath
-		var pivot := Vector2(w * 0.5 + shake_x + _slide_offset_x, top_pad + avail_h)
+		var pivot := Vector2(w * 0.5 + shake_x + _slide_offset_x, top_pad + avail_h) + _pose_offset * pose_ease
 
 		# Soft eerie mist/smoke ONLY around Tribal Leader (Frog Boss)
 		if character_id == "tribal_leader" and not dimmed:
@@ -224,8 +276,22 @@ func _draw() -> void:
 				var scol := Color(0.14, 0.20, 0.19, 0.24 * fade) if (i % 3 != 0) else Color(0.26, 0.34, 0.29, 0.20 * fade)
 				draw_texture_rect(_smoke_tex, Rect2(sx - sw * 0.5, sy - sh * 0.5, sw, sh), false, scol)
 
-		draw_set_transform(pivot + Vector2(0.0, idle_bob_y), idle_rot, idle_scale)
 		var local_dst := Rect2(-draw_w * 0.5, -draw_h, draw_w, draw_h)
+
+		# FNF Paper-Cutout Afterimage Ghost Trails during energetic vocal runs
+		for gh in _afterimages:
+			var gt := clampf(float(gh["t"]) / maxf(float(gh["max_t"]), 0.01), 0.0, 1.0)
+			var g_col: Color = gh["col"]
+			var g_piv := Vector2(w * 0.5 + shake_x + _slide_offset_x, top_pad + avail_h) + Vector2(gh["off"])
+			draw_set_transform(g_piv, float(gh["rot"]), Vector2(gh["scl"]))
+			draw_texture_rect_region(tex, local_dst, src, Color(g_col.r, g_col.g, g_col.b, 0.34 * gt))
+
+		# 2.5D Paper Diorama Drop Shadow behind character cutout
+		if not dimmed:
+			draw_set_transform(pivot + Vector2(8.0, 10.0 + idle_bob_y), idle_rot, idle_scale)
+			draw_texture_rect_region(tex, local_dst, src, Color(0.08, 0.05, 0.04, 0.26))
+
+		draw_set_transform(pivot + Vector2(0.0, idle_bob_y), idle_rot, idle_scale)
 		draw_texture_rect_region(tex, local_dst, src, tint)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
