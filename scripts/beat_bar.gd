@@ -216,7 +216,7 @@ func _draw() -> void:
 		return
 
 	var current_beat := clock.get_current_beat()
-	var is_player_turn := (manager.phase == NegotiationManager.Phase.PLAYER_TURN)
+	var is_player_turn := (manager.phase == NegotiationManager.Phase.PLAYER_TURN or manager.phase == NegotiationManager.Phase.TURN_GAP)
 	var track_cy := box_rect.position.y + box_rect.size.y * 0.5
 
 	# 2. Subtle scrolling beat gridlines inside the paper track

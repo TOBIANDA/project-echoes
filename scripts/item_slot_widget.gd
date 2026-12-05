@@ -2,6 +2,8 @@ class_name ItemSlotWidget
 extends Control
 
 var item_texture: Texture2D = null
+var card_bg_texture: Texture2D = null
+var icon_offset_x: float = 0.0
 var accent_color: Color = Color("#D8A63A")
 var is_featured: bool = false # Stronger golden glow & sparkles for Offered / Reward items
 var _time: float = 0.0
@@ -40,6 +42,12 @@ func set_item(tex: Texture2D, accent: Color = Color("#D8A63A"), featured: bool =
 	queue_redraw()
 
 
+func set_card_bg(tex: Texture2D, x_shift: float = 0.0) -> void:
+	card_bg_texture = tex
+	icon_offset_x = x_shift
+	queue_redraw()
+
+
 func _process(delta: float) -> void:
 	if not visible:
 		return
@@ -57,9 +65,12 @@ func _draw() -> void:
 	var cy := h * 0.5
 	var pulse := 0.5 + 0.5 * sin(_time * 2.4)
 
-	# 1. Warm parchment slot background + subtle golden inner highlight on hover/featured
-	var bg_col := Color("#EFE7DA").lerp(Color("#FAF3E4"), _hover_blend * 0.65 + (0.25 if is_featured else 0.0))
-	draw_rect(Rect2(0.0, 0.0, w, h), bg_col, true)
+	# 1. Artist paper card texture (our-item-card / rival-item-card) or warm parchment fallback
+	if card_bg_texture != null:
+		draw_texture_rect(card_bg_texture, Rect2(0.0, 0.0, w, h), false, Color(1.0, 1.0, 1.0, 0.96 + 0.04 * _hover_blend))
+	else:
+		var bg_col := Color("#EFE7DA").lerp(Color("#FAF3E4"), _hover_blend * 0.65 + (0.25 if is_featured else 0.0))
+		draw_rect(Rect2(0.0, 0.0, w, h), bg_col, true)
 
 	# 2. Soft breathing radial aura behind the item
 	var aura_col := accent_color.lerp(Color("#FFE48A"), 0.55)
@@ -76,8 +87,8 @@ func _draw() -> void:
 	if item_texture != null:
 		var tw := float(item_texture.get_width())
 		var th := float(item_texture.get_height())
-		var pad := 10.0
-		var avail_w := maxf(w - pad * 2.0, 16.0)
+		var pad := 12.0
+		var avail_w := maxf(w - pad * 2.0 - absf(icon_offset_x) * 1.4, 16.0)
 		var avail_h := maxf(h - pad * 2.0, 16.0)
 		var base_scale := minf(avail_w / maxf(tw, 1.0), avail_h / maxf(th, 1.0))
 		var hover_scale := 1.0 + 0.09 * _hover_blend + (0.02 * sin(_time * 2.2) if is_featured else 0.0)
@@ -86,7 +97,7 @@ func _draw() -> void:
 		var bob_y := sin(_time * 2.4 + (1.2 if is_featured else 0.0)) * (3.2 if is_featured else 2.2)
 		var tilt := deg_to_rad(sin(_time * 1.5) * 1.6 + 3.2 * _hover_blend)
 
-		draw_set_transform(Vector2(cx, cy + bob_y), tilt, Vector2.ONE)
+		draw_set_transform(Vector2(cx + icon_offset_x, cy + bob_y), tilt, Vector2.ONE)
 		draw_texture_rect(item_texture, Rect2(-draw_w * 0.5, -draw_h * 0.5, draw_w, draw_h), false, Color.WHITE)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	else:
@@ -121,8 +132,9 @@ func _draw() -> void:
 				draw_line(pt - Vector2(0.0, r), pt + Vector2(0.0, r), sc, 1.8)
 				draw_circle(pt, 1.6 * sp_strength, Color(1.0, 1.0, 0.92, sc.a))
 
-	# 6. Crisp animated border glow on hover / featured
-	var brd_col := Color("#694B33").lerp(Color("#DF6B35"), _hover_blend)
-	if is_featured and _hover_blend < 0.2:
-		brd_col = Color("#694B33").lerp(Color("#D8A63A"), 0.45 + 0.35 * pulse)
-	draw_rect(Rect2(1.5, 1.5, w - 3.0, h - 3.0), brd_col, false, 2.5 + 1.5 * _hover_blend)
+	# 6. Crisp animated border glow only when using fallback parchment rect (not cutout cards)
+	if card_bg_texture == null:
+		var brd_col := Color("#694B33").lerp(Color("#DF6B35"), _hover_blend)
+		if is_featured and _hover_blend < 0.2:
+			brd_col = Color("#694B33").lerp(Color("#D8A63A"), 0.45 + 0.35 * pulse)
+		draw_rect(Rect2(1.5, 1.5, w - 3.0, h - 3.0), brd_col, false, 2.5 + 1.5 * _hover_blend)

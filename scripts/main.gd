@@ -1,6 +1,6 @@
 extends Control
 
-enum Screen { TITLE, MARKETPLACE, NEGOTIATION, ENDING }
+enum Screen { TITLE, MARKETPLACE, NEGOTIATION, ENDING, INTRO }
 
 const COL_INK := Color("#3B281E")
 const COL_CREAM := Color("#F6EFE2")
@@ -22,12 +22,14 @@ var last_risky_played: bool = false
 
 var backdrop: BackdropShape
 var title_screen: Control
+var intro_screen: Control
 var market_screen: Control
 var neg_screen: Control
 var ending_screen: Control
 var pause_overlay: Control
 var settings_overlay: Control
 var howto_overlay: Control
+var inventory_overlay: Control
 var tutorial_spotlight: TutorialSpotlight
 
 enum TutStage {
@@ -112,6 +114,26 @@ var _spoken_pattern: Array[String] = []
 var _solo_blend: float = 0.0
 var judgement_font: Font = null
 var _feedback_tex: Dictionary = {}
+var _ui_tex: Dictionary = {}
+var _mb_tex: Dictionary = {}
+var _comic_tex: Array[Texture2D] = []
+var _comic_bg_tex: Texture2D = null
+
+# Audio & Music players for Title / Intro / Marketplace / UI SFX
+var _market_bgm_player: AudioStreamPlayer
+var _ui_sfx_player: AudioStreamPlayer
+var _ui_click_wav: AudioStream = null
+var _locked_sfx_wav: AudioStream = null
+var _comic_fade_wavs: Array[AudioStream] = []
+
+# Intro Comic Strip & Inventory refs
+var _intro_panels: Array[TextureRect] = []
+var _intro_step: int = 0
+var _intro_timer: float = 0.0
+var _intro_played: bool = false
+var _intro_next_btn: Button = null
+var _intro_hint_lbl: Label = null
+var _inv_list_label: Label = null
 
 
 func _ready() -> void:
@@ -130,6 +152,31 @@ func _ready() -> void:
 		var fb_p := "res://assets/drive/ASSET/feedback-beat/%s.png" % fb_k
 		if ResourceLoader.exists(fb_p):
 			_feedback_tex[fb_k] = load(fb_p) as Texture2D
+	for ui_k in [
+		"BACK", "CLOSE", "MENU_CARD", "button-menu-in-game", "button-primer",
+		"button-sekunder", "inventory-in-game", "our-item-card", "rival-item-card",
+		"SLIDE_BAR-base", "SLIDE_BAR-bullet", "SLIDE_BAR-top", "text_block"
+	]:
+		var ui_p := "res://assets/drive/ASSET/UI/%s.png" % ui_k
+		if ResourceLoader.exists(ui_p):
+			_ui_tex[ui_k] = load(ui_p) as Texture2D
+	for mb_k in [
+		"wood_frame_panel", "rolled_scroll", "wax_seal", "parchment_banner",
+		"square_parchment", "wood_plank_beam", "wood_board_npc", "arrow_left", "arrow_right",
+		"btn_wood_close", "btn_wood_help", "ribbon_red", "ribbon_teal",
+		"ribbon_olive", "pennant_purple", "pennant_teal", "pennant_olive",
+		"pennant_red", "pennant_gold", "hex_brown", "hex_red", "hex_olive",
+		"hex_slate", "hex_blue", "slot_wood", "map_route_strip", "wood_board_npc"
+	]:
+		var mb_p := "res://assets/moodboard/ui/%s.png" % mb_k
+		if ResourceLoader.exists(mb_p):
+			_mb_tex[mb_k] = load(mb_p) as Texture2D
+	var comic_bg_p := "res://assets/drive/ASSET/komikStripIntro/backgroundnya.png"
+	if ResourceLoader.exists(comic_bg_p):
+		_comic_bg_tex = load(comic_bg_p) as Texture2D
+	for ci in range(1, 5):
+		var cp := "res://assets/drive/ASSET/komikStripIntro/%d.png" % ci
+		_comic_tex.append((load(cp) as Texture2D) if ResourceLoader.exists(cp) else null)
 	state.load_data("res://data/npcs.json")
 
 	clock = RhythmClock.new()
@@ -138,6 +185,33 @@ func _ready() -> void:
 	add_child(manager)
 	juice = JuiceController.new()
 	add_child(juice)
+
+	_market_bgm_player = AudioStreamPlayer.new()
+	_market_bgm_player.bus = "Music"
+	add_child(_market_bgm_player)
+	var m_bgm_p := "res://assets/audio/bgm/marketplace_how2play.wav"
+	if ResourceLoader.exists(m_bgm_p):
+		var m_loaded := load(m_bgm_p)
+		if m_loaded is AudioStreamWAV:
+			var m_wav: AudioStreamWAV = m_loaded.duplicate()
+			m_wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			m_wav.loop_begin = 0
+			m_wav.loop_end = int(round(m_wav.get_length() * float(m_wav.mix_rate)))
+			_market_bgm_player.stream = m_wav
+		else:
+			_market_bgm_player.stream = m_loaded
+
+	_ui_sfx_player = AudioStreamPlayer.new()
+	_ui_sfx_player.bus = "SFX"
+	add_child(_ui_sfx_player)
+	if ResourceLoader.exists("res://assets/audio/sfx/ui_click.wav"):
+		_ui_click_wav = load("res://assets/audio/sfx/ui_click.wav") as AudioStream
+	if ResourceLoader.exists("res://assets/audio/sfx/bold_haggle_locked.wav"):
+		_locked_sfx_wav = load("res://assets/audio/sfx/bold_haggle_locked.wav") as AudioStream
+	for cf_i in range(1, 4):
+		var cf_p := "res://assets/audio/sfx/comic_fade_%d.wav" % cf_i
+		if ResourceLoader.exists(cf_p):
+			_comic_fade_wavs.append(load(cf_p) as AudioStream)
 
 	clock.beat_tick.connect(_on_beat_tick)
 	manager.state_changed.connect(_on_neg_state_changed)
@@ -150,17 +224,161 @@ func _ready() -> void:
 
 	_build_background()
 	_build_title_screen()
+	_build_intro_screen()
 	_build_marketplace_screen()
 	_build_negotiation_screen()
 	_build_ending_screen()
 	_build_pause_overlay()
 	_build_settings_overlay()
 	_build_howto_overlay()
+	_build_inventory_overlay()
 	_build_tutorial_spotlight()
 
 	_apply_bus_volume("Music", 0.80)
 	_apply_bus_volume("SFX", 0.80)
 	_switch_screen(Screen.TITLE)
+
+
+func _play_ui_click() -> void:
+	if _ui_sfx_player != null and _ui_click_wav != null:
+		_ui_sfx_player.stream = _ui_click_wav
+		_ui_sfx_player.play()
+
+
+func _play_locked_sfx() -> void:
+	if _ui_sfx_player != null and _locked_sfx_wav != null:
+		_ui_sfx_player.stream = _locked_sfx_wav
+		_ui_sfx_player.play()
+
+
+func _play_comic_fade(idx: int) -> void:
+	if _ui_sfx_player != null and not _comic_fade_wavs.is_empty():
+		_ui_sfx_player.stream = _comic_fade_wavs[idx % _comic_fade_wavs.size()]
+		_ui_sfx_player.play()
+
+
+func _attach_click_sfx(btn: BaseButton) -> void:
+	if not btn.has_meta("_has_click_sfx"):
+		btn.set_meta("_has_click_sfx", true)
+		btn.pressed.connect(func():
+			if not btn.get_meta("skip_click_sfx", false):
+				_play_ui_click()
+		)
+
+
+func _make_tex_style(tex_key: String, m_l: float = 24.0, m_t: float = 18.0, m_r: float = 24.0, m_b: float = 18.0, mod_col: Color = Color.WHITE) -> StyleBox:
+	var tex: Texture2D = _ui_tex.get(tex_key, null)
+	if tex == null:
+		return _make_card_style(COL_CREAM, COL_UMBER, 16)
+	var sb := StyleBoxTexture.new()
+	sb.texture = tex
+	sb.texture_margin_left = m_l
+	sb.texture_margin_top = m_t
+	sb.texture_margin_right = m_r
+	sb.texture_margin_bottom = m_b
+	sb.content_margin_left = 22.0
+	sb.content_margin_right = 22.0
+	sb.content_margin_top = 14.0
+	sb.content_margin_bottom = 14.0
+	sb.modulate_color = mod_col
+	return sb
+
+
+func _make_mb_style(mb_key: String, m_l: float = 28.0, m_t: float = 24.0, m_r: float = 28.0, m_b: float = 24.0, mod_col: Color = Color.WHITE) -> StyleBox:
+	var tex: Texture2D = _mb_tex.get(mb_key, null)
+	if tex == null:
+		return _make_card_style(COL_CREAM, COL_UMBER, 16)
+	var sb := StyleBoxTexture.new()
+	sb.texture = tex
+	sb.texture_margin_left = m_l
+	sb.texture_margin_top = m_t
+	sb.texture_margin_right = m_r
+	sb.texture_margin_bottom = m_b
+	sb.content_margin_left = 26.0
+	sb.content_margin_right = 26.0
+	sb.content_margin_top = 18.0
+	sb.content_margin_bottom = 18.0
+	sb.modulate_color = mod_col
+	return sb
+
+
+func _add_mb_decal(parent: Node, mb_key: String, pos: Vector2, sz: Vector2, alpha: float = 1.0) -> TextureRect:
+	var tr := TextureRect.new()
+	tr.position = pos
+	tr.size = sz
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tr.modulate = Color(1.0, 1.0, 1.0, alpha)
+	if _mb_tex.has(mb_key):
+		tr.texture = _mb_tex[mb_key]
+	parent.add_child(tr)
+	return tr
+
+
+func _style_hex_dot(btn: Button, hex_key: String) -> void:
+	_attach_click_sfx(btn)
+	var h_tex: Texture2D = _mb_tex.get(hex_key, null)
+	if h_tex == null:
+		_style_button(btn, COL_ORANGE, COL_ORANGE_HOVER)
+		return
+	var norm := StyleBoxTexture.new()
+	norm.texture = h_tex
+	var hov := StyleBoxTexture.new()
+	hov.texture = h_tex
+	hov.modulate_color = Color(1.15, 1.12, 1.08)
+	var prs := StyleBoxTexture.new()
+	prs.texture = h_tex
+	prs.modulate_color = Color(0.85, 0.82, 0.80)
+	btn.add_theme_stylebox_override("normal", norm)
+	btn.add_theme_stylebox_override("hover", hov)
+	btn.add_theme_stylebox_override("pressed", prs)
+	btn.add_theme_color_override("font_color", Color("#FFF6E5"))
+	btn.add_theme_color_override("font_hover_color", Color.WHITE)
+	btn.add_theme_color_override("font_pressed_color", Color("#FFE082"))
+
+
+func _make_corner_close_btn(on_close: Callable) -> TextureButton:
+	var btn := TextureButton.new()
+	btn.custom_minimum_size = Vector2(36, 36)
+	btn.size = Vector2(36, 36)
+	btn.ignore_texture_size = true
+	btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	if _ui_tex.has("CLOSE"):
+		btn.texture_normal = _ui_tex["CLOSE"]
+	btn.mouse_entered.connect(func(): btn.modulate = Color(1.15, 1.10, 1.10))
+	btn.mouse_exited.connect(func(): btn.modulate = Color.WHITE)
+	btn.pressed.connect(func():
+		_play_ui_click()
+		on_close.call()
+	)
+	return btn
+
+
+func _style_slider(sl: HSlider) -> void:
+	if _ui_tex.has("SLIDE_BAR-bullet"):
+		var bul: Texture2D = _ui_tex["SLIDE_BAR-bullet"]
+		sl.add_theme_icon_override("grabber", bul)
+		sl.add_theme_icon_override("grabber_highlight", bul)
+	if _ui_tex.has("SLIDE_BAR-base"):
+		var s_base := StyleBoxTexture.new()
+		s_base.texture = _ui_tex["SLIDE_BAR-base"]
+		s_base.texture_margin_left = 12
+		s_base.texture_margin_right = 12
+		s_base.texture_margin_top = 4
+		s_base.texture_margin_bottom = 4
+		s_base.content_margin_top = 10
+		s_base.content_margin_bottom = 10
+		sl.add_theme_stylebox_override("slider", s_base)
+	if _ui_tex.has("SLIDE_BAR-top"):
+		var s_top := StyleBoxTexture.new()
+		s_top.texture = _ui_tex["SLIDE_BAR-top"]
+		s_top.texture_margin_left = 10
+		s_top.texture_margin_right = 10
+		s_top.texture_margin_top = 4
+		s_top.texture_margin_bottom = 4
+		sl.add_theme_stylebox_override("grabber_area", s_top)
+		sl.add_theme_stylebox_override("grabber_area_highlight", s_top)
 
 
 func _apply_bus_volume(bus_name: String, linear_val: float) -> void:
@@ -183,22 +401,47 @@ func _make_card_style(bg_col: Color = COL_CREAM, border_col: Color = COL_UMBER, 
 
 
 func _style_button(btn: Button, base_col: Color = COL_ORANGE, hover_col: Color = COL_ORANGE_HOVER) -> void:
-	var normal := _make_card_style(base_col, COL_UMBER, 12)
-	normal.content_margin_top = 8
-	normal.content_margin_bottom = 8
-	var hover := _make_card_style(hover_col, COL_UMBER, 12)
-	hover.content_margin_top = 8
-	hover.content_margin_bottom = 8
-	var pressed := _make_card_style(base_col.darkened(0.18), COL_UMBER, 12)
-	pressed.content_margin_top = 8
-	pressed.content_margin_bottom = 8
-	var disabled := _make_card_style(Color("#9A8F82"), Color("#6E655C"), 12)
-	disabled.content_margin_top = 8
-	disabled.content_margin_bottom = 8
-	btn.add_theme_stylebox_override("normal", normal)
-	btn.add_theme_stylebox_override("hover", hover)
-	btn.add_theme_stylebox_override("pressed", pressed)
-	btn.add_theme_stylebox_override("disabled", disabled)
+	_attach_click_sfx(btn)
+	var use_ribbon := (btn.custom_minimum_size.x >= 160.0 and _ui_tex.has("button-primer") and _ui_tex.has("button-sekunder"))
+	if use_ribbon:
+		var is_teal := (base_col.is_equal_approx(COL_TEAL))
+		var tex_k := "button-sekunder" if is_teal else "button-primer"
+		var tint := Color.WHITE
+		if not is_teal and not base_col.is_equal_approx(COL_ORANGE):
+			tint = base_col.lerp(Color.WHITE, 0.55)
+		var normal := _make_tex_style(tex_k, 26, 16, 36, 16, tint)
+		normal.content_margin_top = 8
+		normal.content_margin_bottom = 8
+		var hover := _make_tex_style(tex_k, 26, 16, 36, 16, tint * Color(1.12, 1.09, 1.05))
+		hover.content_margin_top = 8
+		hover.content_margin_bottom = 8
+		var pressed := _make_tex_style(tex_k, 26, 16, 36, 16, tint * Color(0.84, 0.80, 0.78))
+		pressed.content_margin_top = 8
+		pressed.content_margin_bottom = 8
+		var disabled := _make_tex_style(tex_k, 26, 16, 36, 16, Color(0.62, 0.58, 0.54, 0.82))
+		disabled.content_margin_top = 8
+		disabled.content_margin_bottom = 8
+		btn.add_theme_stylebox_override("normal", normal)
+		btn.add_theme_stylebox_override("hover", hover)
+		btn.add_theme_stylebox_override("pressed", pressed)
+		btn.add_theme_stylebox_override("disabled", disabled)
+	else:
+		var normal := _make_card_style(base_col, COL_UMBER, 12)
+		normal.content_margin_top = 8
+		normal.content_margin_bottom = 8
+		var hover := _make_card_style(hover_col, COL_UMBER, 12)
+		hover.content_margin_top = 8
+		hover.content_margin_bottom = 8
+		var pressed := _make_card_style(base_col.darkened(0.18), COL_UMBER, 12)
+		pressed.content_margin_top = 8
+		pressed.content_margin_bottom = 8
+		var disabled := _make_card_style(Color("#9A8F82"), Color("#6E655C"), 12)
+		disabled.content_margin_top = 8
+		disabled.content_margin_bottom = 8
+		btn.add_theme_stylebox_override("normal", normal)
+		btn.add_theme_stylebox_override("hover", hover)
+		btn.add_theme_stylebox_override("pressed", pressed)
+		btn.add_theme_stylebox_override("disabled", disabled)
 	btn.add_theme_color_override("font_color", Color.WHITE)
 	btn.add_theme_color_override("font_hover_color", Color.WHITE)
 	btn.add_theme_color_override("font_pressed_color", Color.WHITE)
@@ -212,84 +455,249 @@ func _build_background() -> void:
 
 
 func _build_title_screen() -> void:
-	# Matches Figma wireframe "tiscren": Top LOGO box + centered card with PLAY / SETTINGS / QUIT
+	# Spark-inspired asymmetric Home Page:
+	# Left column = bold Title + left-aligned ribbon menu stack; Right side = Main Character Silhouette + Vocal Echo Orbs
 	title_screen = Control.new()
 	title_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(title_screen)
 
-	# Top-center LOGO card
-	var logo_card := PanelContainer.new()
-	logo_card.position = Vector2(340, 74)
-	logo_card.size = Vector2(600, 185)
-	logo_card.add_theme_stylebox_override("panel", _make_card_style(COL_CREAM, COL_UMBER, 18))
-	title_screen.add_child(logo_card)
+	# Right-side Main Character paper-cutout Silhouette + orbiting vocal orbs
+	var hero_art := HomeSilhouette.new()
+	hero_art.size = Vector2(1280, 720)
+	title_screen.add_child(hero_art)
 
-	var lv := VBoxContainer.new()
-	lv.alignment = BoxContainer.ALIGNMENT_CENTER
-	lv.add_theme_constant_override("separation", 8)
-	logo_card.add_child(lv)
+	# Left-side high-contrast stacked Title Lockup over soft left atmospheric gradient
+	var title_box := VBoxContainer.new()
+	title_box.position = Vector2(76, 72)
+	title_box.size = Vector2(540, 210)
+	title_box.add_theme_constant_override("separation", 4)
+	title_screen.add_child(title_box)
+
+	var eyebrow := Label.new()
+	eyebrow.text = "PROJECT"
+	eyebrow.add_theme_font_size_override("font_size", 22)
+	eyebrow.add_theme_color_override("font_color", Color("#FFD584"))
+	eyebrow.add_theme_color_override("font_outline_color", Color("#2B1B12"))
+	eyebrow.add_theme_constant_override("outline_size", 5)
+	eyebrow.add_theme_color_override("font_shadow_color", Color(0.12, 0.07, 0.04, 0.65))
+	eyebrow.add_theme_constant_override("shadow_offset_x", 2)
+	eyebrow.add_theme_constant_override("shadow_offset_y", 3)
+	title_box.add_child(eyebrow)
 
 	var title := Label.new()
-	title.text = "PROJECT: ECHOES"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 48)
-	title.add_theme_color_override("font_color", COL_UMBER)
-	lv.add_child(title)
+	title.text = "ECHOES"
+	title.add_theme_font_size_override("font_size", 92)
+	title.add_theme_color_override("font_color", Color("#FFF8EC"))
+	title.add_theme_color_override("font_outline_color", Color("#2D1C13"))
+	title.add_theme_constant_override("outline_size", 10)
+	title.add_theme_color_override("font_shadow_color", Color(0.12, 0.07, 0.04, 0.72))
+	title.add_theme_constant_override("shadow_offset_x", 5)
+	title.add_theme_constant_override("shadow_offset_y", 7)
+	title_box.add_child(title)
+
+	var accent_rule := ColorRect.new()
+	accent_rule.custom_minimum_size = Vector2(196, 3)
+	accent_rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	accent_rule.color = Color("#E58C4A")
+	title_box.add_child(accent_rule)
+
+	var sub_pad := Control.new()
+	sub_pad.custom_minimum_size = Vector2(0, 4)
+	title_box.add_child(sub_pad)
 
 	var subtitle := Label.new()
-	subtitle.text = "Back to Basic  •  Rhythm-Based Negotiation"
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_font_size_override("font_size", 17)
-	subtitle.add_theme_color_override("font_color", COL_INK)
-	lv.add_child(subtitle)
+	subtitle.text = "BACK TO BASIC  •  RHYTHM NEGOTIATION"
+	subtitle.add_theme_font_size_override("font_size", 15)
+	subtitle.add_theme_color_override("font_color", Color("#F5E8D3"))
+	subtitle.add_theme_color_override("font_shadow_color", Color(0.12, 0.07, 0.04, 0.72))
+	subtitle.add_theme_constant_override("shadow_offset_x", 1)
+	subtitle.add_theme_constant_override("shadow_offset_y", 2)
+	title_box.add_child(subtitle)
 
-	# Centered 4-button menu card (PLAY / TUTORIAL / SETTINGS / QUIT)
-	var menu_card := PanelContainer.new()
-	menu_card.position = Vector2(440, 286)
-	menu_card.size = Vector2(400, 368)
-	menu_card.add_theme_stylebox_override("panel", _make_card_style(COL_CREAM, COL_UMBER, 18))
-	title_screen.add_child(menu_card)
-
+	# Left-aligned vertical stack of folded ribbon menu buttons (Spark layout + Artist UI ribbons)
 	var mv := VBoxContainer.new()
-	mv.alignment = BoxContainer.ALIGNMENT_CENTER
+	mv.position = Vector2(76, 312)
+	mv.size = Vector2(340, 310)
 	mv.add_theme_constant_override("separation", 16)
-	menu_card.add_child(mv)
+	title_screen.add_child(mv)
 
-	var play_btn := Button.new()
-	play_btn.text = "PLAY"
-	play_btn.custom_minimum_size = Vector2(300, 58)
-	play_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	play_btn.add_theme_font_size_override("font_size", 24)
-	_style_button(play_btn, COL_ORANGE, COL_ORANGE_HOVER)
-	play_btn.pressed.connect(func(): _switch_screen(Screen.MARKETPLACE))
-	mv.add_child(play_btn)
+	var add_home_btn := func(label_txt: String, col_a: Color, col_b: Color, fsz: int, cb: Callable) -> Button:
+		var holder := Control.new()
+		holder.custom_minimum_size = Vector2(340, 58)
+		mv.add_child(holder)
 
-	var tutorial_btn := Button.new()
-	tutorial_btn.text = "TUTORIAL"
-	tutorial_btn.custom_minimum_size = Vector2(300, 58)
-	tutorial_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	tutorial_btn.add_theme_font_size_override("font_size", 22)
-	_style_button(tutorial_btn, Color("#C68B3C"), Color("#D99D4E"))
-	tutorial_btn.pressed.connect(func(): _start_playable_tutorial())
-	mv.add_child(tutorial_btn)
+		var btn := Button.new()
+		btn.text = "   " + label_txt
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.position = Vector2.ZERO
+		btn.custom_minimum_size = Vector2(322, 58)
+		btn.size = Vector2(322, 58)
+		btn.add_theme_font_size_override("font_size", fsz)
+		_style_button(btn, col_a, col_b)
+		btn.mouse_entered.connect(func():
+			var tw := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+			tw.tween_property(btn, "position:x", 12.0, 0.12)
+		)
+		btn.mouse_exited.connect(func():
+			var tw := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+			tw.tween_property(btn, "position:x", 0.0, 0.14)
+		)
+		btn.focus_entered.connect(func():
+			var tw := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+			tw.tween_property(btn, "position:x", 12.0, 0.12)
+		)
+		btn.focus_exited.connect(func():
+			var tw := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+			tw.tween_property(btn, "position:x", 0.0, 0.14)
+		)
+		btn.pressed.connect(cb)
+		holder.add_child(btn)
+		return btn
 
-	var settings_btn := Button.new()
-	settings_btn.text = "SETTINGS"
-	settings_btn.custom_minimum_size = Vector2(300, 58)
-	settings_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	settings_btn.add_theme_font_size_override("font_size", 22)
-	_style_button(settings_btn, COL_TEAL, COL_TEAL_HOVER)
-	settings_btn.pressed.connect(func(): _open_settings(false))
-	mv.add_child(settings_btn)
+	add_home_btn.call("PLAY", COL_ORANGE, COL_ORANGE_HOVER, 24, func():
+		if not _intro_played:
+			_start_comic_intro()
+		else:
+			_switch_screen(Screen.MARKETPLACE)
+	)
+	add_home_btn.call("TUTORIAL", Color("#C68B3C"), Color("#D99D4E"), 22, func(): _start_playable_tutorial())
+	add_home_btn.call("SETTINGS", COL_TEAL, COL_TEAL_HOVER, 22, func(): _open_settings(false))
+	add_home_btn.call("QUIT", Color("#8E5A4B"), Color("#A66B5A"), 22, func(): get_tree().quit())
 
-	var quit_btn := Button.new()
-	quit_btn.text = "QUIT"
-	quit_btn.custom_minimum_size = Vector2(300, 58)
-	quit_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	quit_btn.add_theme_font_size_override("font_size", 22)
-	_style_button(quit_btn, Color("#8E5A4B"), Color("#A66B5A"))
-	quit_btn.pressed.connect(func(): get_tree().quit())
-	mv.add_child(quit_btn)
+	# Bottom-left subtle keyboard hint (Spark footer)
+	var footer := Label.new()
+	footer.text = "↑ ↓ / Tab  pilih     •     Enter  buka"
+	footer.position = Vector2(76, 668)
+	footer.add_theme_font_size_override("font_size", 14)
+	footer.add_theme_color_override("font_color", Color("#F2E5CF"))
+	footer.add_theme_color_override("font_shadow_color", Color(0.12, 0.07, 0.04, 0.72))
+	footer.add_theme_constant_override("shadow_offset_x", 1)
+	footer.add_theme_constant_override("shadow_offset_y", 2)
+	title_screen.add_child(footer)
+
+
+func _build_intro_screen() -> void:
+	intro_screen = Control.new()
+	intro_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	intro_screen.visible = false
+	add_child(intro_screen)
+
+	var bg := TextureRect.new()
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_SCALE
+	if _comic_bg_tex != null:
+		bg.texture = _comic_bg_tex
+	intro_screen.add_child(bg)
+
+	_intro_panels.clear()
+	for i in range(4):
+		var tr := TextureRect.new()
+		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if i < _comic_tex.size() and _comic_tex[i] != null:
+			tr.texture = _comic_tex[i]
+		tr.visible = false
+		tr.modulate.a = 0.0
+		intro_screen.add_child(tr)
+		_intro_panels.append(tr)
+
+	var cap_pill := PanelContainer.new()
+	cap_pill.position = Vector2(48, 622)
+	cap_pill.size = Vector2(694, 56)
+	var cap_sb := _make_card_style(Color(0.08, 0.06, 0.05, 0.88), Color("#694B33"), 12)
+	cap_sb.set_border_width_all(2)
+	cap_sb.content_margin_top = 6
+	cap_sb.content_margin_bottom = 6
+	cap_pill.add_theme_stylebox_override("panel", cap_sb)
+	intro_screen.add_child(cap_pill)
+
+	_intro_hint_lbl = Label.new()
+	_intro_hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_intro_hint_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_intro_hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_intro_hint_lbl.add_theme_font_size_override("font_size", 19)
+	_intro_hint_lbl.add_theme_color_override("font_color", COL_CREAM)
+	_intro_hint_lbl.text = "Bungkam oleh waktu, pasar purba menanti suara pertamamu..."
+	cap_pill.add_child(_intro_hint_lbl)
+
+	var click_catch := Control.new()
+	click_catch.set_anchors_preset(Control.PRESET_FULL_RECT)
+	click_catch.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			_advance_comic_intro()
+	)
+	intro_screen.add_child(click_catch)
+
+	_intro_next_btn = Button.new()
+	_intro_next_btn.text = "LANJUT ▶"
+	_intro_next_btn.position = Vector2(960, 622)
+	_intro_next_btn.custom_minimum_size = Vector2(260, 58)
+	_intro_next_btn.size = Vector2(260, 58)
+	_intro_next_btn.add_theme_font_size_override("font_size", 20)
+	_style_button(_intro_next_btn, COL_ORANGE, COL_ORANGE_HOVER)
+	_intro_next_btn.pressed.connect(_advance_comic_intro)
+	intro_screen.add_child(_intro_next_btn)
+
+	var skip_btn := Button.new()
+	skip_btn.text = "SKIP"
+	skip_btn.position = Vector2(760, 626)
+	skip_btn.custom_minimum_size = Vector2(180, 52)
+	skip_btn.size = Vector2(180, 52)
+	skip_btn.add_theme_font_size_override("font_size", 18)
+	_style_button(skip_btn, COL_TEAL, COL_TEAL_HOVER)
+	skip_btn.pressed.connect(func():
+		_intro_played = true
+		_switch_screen(Screen.MARKETPLACE)
+	)
+	intro_screen.add_child(skip_btn)
+
+
+func _start_comic_intro() -> void:
+	_intro_step = 0
+	_intro_timer = 0.0
+	for p in _intro_panels:
+		p.visible = false
+		p.modulate.a = 0.0
+		p.position = Vector2(0, 14)
+	_switch_screen(Screen.INTRO)
+	_reveal_comic_panel(0)
+
+
+func _reveal_comic_panel(idx: int) -> void:
+	if idx < 0 or idx >= _intro_panels.size():
+		return
+	var p := _intro_panels[idx]
+	p.visible = true
+	p.modulate.a = 0.0
+	p.position = Vector2(0, 16)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(p, "modulate:a", 1.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(p, "position:y", 0.0, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_play_comic_fade(idx)
+	var captions := [
+		"Kota runtuh menjadi abu — keluar dari bungker menuju pasar terbuka...",
+		"Di balik debu reruntuhan, kehidupan masih bergemuruh.",
+		"Para pedagang hanya percaya pada irama dan gema vokal!",
+		"Ambil bekalmu. Saatnya menawar demi menemukan Suara Pertama!"
+	]
+	if _intro_hint_lbl != null and idx < captions.size():
+		_intro_hint_lbl.text = captions[idx]
+	if _intro_next_btn != null:
+		_intro_next_btn.text = "MASUK PASAR ▶" if idx >= 3 else "LANJUT ▶"
+
+
+func _advance_comic_intro() -> void:
+	if _intro_step < 3:
+		_intro_step += 1
+		_intro_timer = 0.0
+		_reveal_comic_panel(_intro_step)
+	else:
+		_intro_played = true
+		_switch_screen(Screen.MARKETPLACE)
 
 
 func _build_settings_overlay() -> void:
@@ -306,11 +714,16 @@ func _build_settings_overlay() -> void:
 
 	var card := PanelContainer.new()
 	card.set_anchors_preset(Control.PRESET_CENTER)
-	card.offset_left = -240
-	card.offset_right = 240
-	card.offset_top = -225
-	card.offset_bottom = 225
-	card.add_theme_stylebox_override("panel", _make_card_style(COL_CREAM, COL_UMBER, 18))
+	card.offset_left = -245
+	card.offset_right = 245
+	card.offset_top = -235
+	card.offset_bottom = 235
+	var s_sb := _make_tex_style("MENU_CARD", 36, 32, 36, 32)
+	s_sb.content_margin_left = 34
+	s_sb.content_margin_right = 34
+	s_sb.content_margin_top = 24
+	s_sb.content_margin_bottom = 24
+	card.add_theme_stylebox_override("panel", s_sb)
 	settings_overlay.add_child(card)
 
 	var vbox := VBoxContainer.new()
@@ -328,7 +741,7 @@ func _build_settings_overlay() -> void:
 	var div := ColorRect.new()
 	div.custom_minimum_size = Vector2(160, 3)
 	div.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	div.color = COL_UMBER
+	div.color = Color(0.41, 0.29, 0.20, 0.45)
 	vbox.add_child(div)
 
 	# MUSIC VOLUME
@@ -347,7 +760,9 @@ func _build_settings_overlay() -> void:
 	m_slider.max_value = 100.0
 	m_slider.step = 1.0
 	m_slider.value = 80.0
+	m_slider.custom_minimum_size = Vector2(0, 36)
 	m_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_style_slider(m_slider)
 	m_row.add_child(m_slider)
 
 	music_val_label = Label.new()
@@ -378,7 +793,9 @@ func _build_settings_overlay() -> void:
 	s_slider.max_value = 100.0
 	s_slider.step = 1.0
 	s_slider.value = 80.0
+	s_slider.custom_minimum_size = Vector2(0, 36)
 	s_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_style_slider(s_slider)
 	s_row.add_child(s_slider)
 
 	sfx_val_label = Label.new()
@@ -418,6 +835,18 @@ func _build_settings_overlay() -> void:
 	)
 	vbox.add_child(back_btn)
 
+	var s_close := _make_corner_close_btn(func():
+		settings_overlay.visible = false
+		if current_screen == Screen.NEGOTIATION:
+			manager.set_paused(false)
+	)
+	s_close.set_anchors_preset(Control.PRESET_CENTER)
+	s_close.offset_left = 194
+	s_close.offset_right = 232
+	s_close.offset_top = -222
+	s_close.offset_bottom = -184
+	settings_overlay.add_child(s_close)
+
 
 func _build_pause_overlay() -> void:
 	# Matches Figma WIREFRAME-AR "NEGOITATION MENU": PAUSED card with SETTINGS / MAIN MENU / BACK
@@ -433,11 +862,16 @@ func _build_pause_overlay() -> void:
 
 	var card := PanelContainer.new()
 	card.set_anchors_preset(Control.PRESET_CENTER)
-	card.offset_left = -240
-	card.offset_right = 240
-	card.offset_top = -220
-	card.offset_bottom = 220
-	card.add_theme_stylebox_override("panel", _make_card_style(COL_CREAM, COL_UMBER, 18))
+	card.offset_left = -245
+	card.offset_right = 245
+	card.offset_top = -225
+	card.offset_bottom = 225
+	var p_sb := _make_tex_style("MENU_CARD", 36, 32, 36, 32)
+	p_sb.content_margin_left = 34
+	p_sb.content_margin_right = 34
+	p_sb.content_margin_top = 24
+	p_sb.content_margin_bottom = 24
+	card.add_theme_stylebox_override("panel", p_sb)
 	pause_overlay.add_child(card)
 
 	var vbox := VBoxContainer.new()
@@ -445,18 +879,18 @@ func _build_pause_overlay() -> void:
 	vbox.add_theme_constant_override("separation", 20)
 	card.add_child(vbox)
 
-	var header := Label.new()
-	header.text = "PAUSED"
-	header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	header.add_theme_font_size_override("font_size", 34)
-	header.add_theme_color_override("font_color", COL_UMBER)
-	vbox.add_child(header)
+	var p_hdr := Label.new()
+	p_hdr.text = "PAUSED"
+	p_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	p_hdr.add_theme_font_size_override("font_size", 34)
+	p_hdr.add_theme_color_override("font_color", COL_UMBER)
+	vbox.add_child(p_hdr)
 
-	var div := ColorRect.new()
-	div.custom_minimum_size = Vector2(160, 3)
-	div.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	div.color = COL_UMBER
-	vbox.add_child(div)
+	var p_div := ColorRect.new()
+	p_div.custom_minimum_size = Vector2(150, 3)
+	p_div.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	p_div.color = Color(0.41, 0.29, 0.20, 0.45)
+	vbox.add_child(p_div)
 
 	var btn_set := Button.new()
 	btn_set.text = "SETTINGS"
@@ -495,6 +929,90 @@ func _build_pause_overlay() -> void:
 	)
 	vbox.add_child(btn_back)
 
+	var p_close := _make_corner_close_btn(func():
+		pause_overlay.visible = false
+		manager.set_paused(false)
+	)
+	p_close.set_anchors_preset(Control.PRESET_CENTER)
+	p_close.offset_left = 194
+	p_close.offset_right = 232
+	p_close.offset_top = -212
+	p_close.offset_bottom = -174
+	pause_overlay.add_child(p_close)
+
+
+func _build_inventory_overlay() -> void:
+	inventory_overlay = Control.new()
+	inventory_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	inventory_overlay.visible = false
+	add_child(inventory_overlay)
+
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.11, 0.16, 0.18, 0.68)
+	inventory_overlay.add_child(dim)
+
+	var card := PanelContainer.new()
+	card.set_anchors_preset(Control.PRESET_CENTER)
+	card.offset_left = -255
+	card.offset_right = 255
+	card.offset_top = -205
+	card.offset_bottom = 205
+	card.add_theme_stylebox_override("panel", _make_tex_style("MENU_CARD", 36, 32, 36, 32))
+	inventory_overlay.add_child(card)
+
+	var vbox := VBoxContainer.new()
+	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	vbox.add_theme_constant_override("separation", 14)
+	card.add_child(vbox)
+
+	var hdr := Label.new()
+	hdr.text = "TAS BARTER & SUARA"
+	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hdr.add_theme_font_size_override("font_size", 28)
+	hdr.add_theme_color_override("font_color", COL_UMBER)
+	vbox.add_child(hdr)
+
+	_inv_list_label = Label.new()
+	_inv_list_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_inv_list_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_inv_list_label.custom_minimum_size = Vector2(410, 175)
+	_inv_list_label.add_theme_font_size_override("font_size", 17)
+	_inv_list_label.add_theme_color_override("font_color", COL_INK)
+	vbox.add_child(_inv_list_label)
+
+	var close_btn := Button.new()
+	close_btn.text = "TUTUP"
+	close_btn.custom_minimum_size = Vector2(220, 48)
+	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	close_btn.add_theme_font_size_override("font_size", 18)
+	_style_button(close_btn, COL_ORANGE, COL_ORANGE_HOVER)
+	close_btn.pressed.connect(func(): inventory_overlay.visible = false)
+	vbox.add_child(close_btn)
+
+	var i_close := _make_corner_close_btn(func(): inventory_overlay.visible = false)
+	i_close.set_anchors_preset(Control.PRESET_CENTER)
+	i_close.offset_left = 204
+	i_close.offset_right = 242
+	i_close.offset_top = -194
+	i_close.offset_bottom = -156
+	inventory_overlay.add_child(i_close)
+
+
+func _open_inventory() -> void:
+	if _inv_list_label != null:
+		var lines := PackedStringArray()
+		lines.append("Barang Dibawa: %s" % state.get_item_name(state.current_item_id))
+		lines.append("")
+		lines.append("Vokal Terbuka (%d / 4):" % state.unlocked_sounds.size())
+		for k in ["A", "S", "D", "F"]:
+			if state.unlocked_sounds.has(k):
+				lines.append("  ✓ [%s] \"%s\"" % [k, state.get_sound_vowel(k)])
+			else:
+				lines.append("  🔒 [%s] Terkunci" % k)
+		_inv_list_label.text = "\n".join(lines)
+	inventory_overlay.visible = true
+
 
 func _open_settings(from_ingame: bool) -> void:
 	settings_to_market_btn.visible = from_ingame
@@ -507,13 +1025,15 @@ func _build_marketplace_screen() -> void:
 	market_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(market_screen)
 
-	# TOP HUD BAR (compact, breathing room for panoramic BG)
+	# TOP HUD BAR (Artist UI/text_block.png + BACK icon + clean page dots + ? Help)
 	var hud_card := PanelContainer.new()
-	hud_card.position = Vector2(28, 18)
-	hud_card.size = Vector2(1224, 58)
-	var hud_style := _make_card_style(Color(0.965, 0.937, 0.886, 0.94), COL_UMBER, 14)
-	hud_style.content_margin_top = 8
-	hud_style.content_margin_bottom = 8
+	hud_card.position = Vector2(28, 16)
+	hud_card.size = Vector2(1224, 62)
+	var hud_style := _make_tex_style("text_block", 36, 18, 36, 18)
+	hud_style.content_margin_left = 22
+	hud_style.content_margin_right = 22
+	hud_style.content_margin_top = 6
+	hud_style.content_margin_bottom = 6
 	hud_card.add_theme_stylebox_override("panel", hud_style)
 	market_screen.add_child(hud_card)
 
@@ -521,11 +1041,17 @@ func _build_marketplace_screen() -> void:
 	top_bar.add_theme_constant_override("separation", 16)
 	hud_card.add_child(top_bar)
 
-	var back_menu_btn := Button.new()
-	back_menu_btn.text = "◀ MENU"
-	back_menu_btn.custom_minimum_size = Vector2(96, 34)
-	back_menu_btn.add_theme_font_size_override("font_size", 14)
-	_style_button(back_menu_btn, Color("#8E5A4B"), Color("#A66B5A"))
+	var back_menu_btn := TextureButton.new()
+	back_menu_btn.custom_minimum_size = Vector2(46, 40)
+	back_menu_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	back_menu_btn.ignore_texture_size = true
+	back_menu_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	back_menu_btn.tooltip_text = "Kembali ke Menu Utama"
+	if _ui_tex.has("BACK"):
+		back_menu_btn.texture_normal = _ui_tex["BACK"]
+	back_menu_btn.mouse_entered.connect(func(): back_menu_btn.modulate = Color(1.16, 1.12, 1.06))
+	back_menu_btn.mouse_exited.connect(func(): back_menu_btn.modulate = Color.WHITE)
+	_attach_click_sfx(back_menu_btn)
 	back_menu_btn.pressed.connect(func(): _switch_screen(Screen.TITLE))
 	top_bar.add_child(back_menu_btn)
 
@@ -567,8 +1093,10 @@ func _build_marketplace_screen() -> void:
 		market_page_dots.append(dot)
 
 	var help_btn := Button.new()
-	help_btn.text = "?"
 	help_btn.custom_minimum_size = Vector2(38, 34)
+	help_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	help_btn.text = "?"
+	help_btn.tooltip_text = "Mulai Tutorial Interaktif"
 	help_btn.add_theme_font_size_override("font_size", 17)
 	_style_button(help_btn, COL_TEAL, COL_TEAL_HOVER)
 	help_btn.pressed.connect(func(): _start_playable_tutorial())
@@ -576,9 +1104,9 @@ func _build_marketplace_screen() -> void:
 
 	# LEFT / RIGHT PAGE ARROWS
 	var prev_btn := Button.new()
-	prev_btn.text = "◀"
 	prev_btn.position = Vector2(24, 326)
-	prev_btn.size = Vector2(54, 72)
+	prev_btn.size = Vector2(48, 64)
+	prev_btn.text = "◀"
 	prev_btn.add_theme_font_size_override("font_size", 24)
 	_style_button(prev_btn, Color(0.23, 0.16, 0.12, 0.88), COL_ORANGE)
 	prev_btn.pressed.connect(func():
@@ -588,9 +1116,9 @@ func _build_marketplace_screen() -> void:
 	market_screen.add_child(prev_btn)
 
 	var next_btn := Button.new()
+	next_btn.position = Vector2(1208, 326)
+	next_btn.size = Vector2(48, 64)
 	next_btn.text = "▶"
-	next_btn.position = Vector2(1202, 326)
-	next_btn.size = Vector2(54, 72)
 	next_btn.add_theme_font_size_override("font_size", 24)
 	_style_button(next_btn, Color(0.23, 0.16, 0.12, 0.88), COL_ORANGE)
 	next_btn.pressed.connect(func():
@@ -630,21 +1158,36 @@ func _build_marketplace_screen() -> void:
 	market_hero_status.add_theme_font_size_override("font_size", 14)
 	np_v.add_child(market_hero_status)
 
-	# RIGHT SIDE INFO & ACTION CARD (Rule of Thirds focal balance — enlarged for bigger item showcases)
+	# Bottom-left quick Inventory notebook button (UI/inventory-in-game.png)
+	var inv_btn := TextureButton.new()
+	inv_btn.position = Vector2(26, 618)
+	inv_btn.size = Vector2(126, 64)
+	inv_btn.ignore_texture_size = true
+	inv_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	inv_btn.tooltip_text = "Lihat Tas Barter & Vokal"
+	if _ui_tex.has("inventory-in-game"):
+		inv_btn.texture_normal = _ui_tex["inventory-in-game"]
+	inv_btn.mouse_entered.connect(func(): inv_btn.modulate = Color(1.10, 1.07, 1.0))
+	inv_btn.mouse_exited.connect(func(): inv_btn.modulate = Color.WHITE)
+	_attach_click_sfx(inv_btn)
+	inv_btn.pressed.connect(_open_inventory)
+	market_screen.add_child(inv_btn)
+
+	# RIGHT SIDE INFO & ACTION CARD (UI/MENU_CARD.png)
 	var panel := PanelContainer.new()
-	panel.position = Vector2(652, 128)
-	panel.size = Vector2(524, 484)
-	var p_style := _make_card_style(Color(0.965, 0.937, 0.886, 0.95), COL_UMBER, 18)
-	p_style.content_margin_left = 26
-	p_style.content_margin_right = 26
-	p_style.content_margin_top = 22
+	panel.position = Vector2(640, 122)
+	panel.size = Vector2(536, 506)
+	var p_style := _make_tex_style("MENU_CARD", 34, 30, 34, 30)
+	p_style.content_margin_left = 30
+	p_style.content_margin_right = 30
+	p_style.content_margin_top = 24
 	p_style.content_margin_bottom = 22
 	panel.add_theme_stylebox_override("panel", p_style)
 	market_screen.add_child(panel)
 
 	var p_vbox := VBoxContainer.new()
 	p_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	p_vbox.add_theme_constant_override("separation", 14)
+	p_vbox.add_theme_constant_override("separation", 12)
 	panel.add_child(p_vbox)
 
 	market_stage_label = Label.new()
@@ -684,14 +1227,12 @@ func _build_marketplace_screen() -> void:
 	ask_col.add_child(ask_hdr)
 
 	var ask_frame := PanelContainer.new()
-	ask_frame.custom_minimum_size = Vector2(136, 122)
-	var af_style := _make_card_style(Color("#EFE7DA"), COL_UMBER, 10)
-	af_style.set_border_width_all(2)
-	af_style.set_content_margin_all(2)
-	ask_frame.add_theme_stylebox_override("panel", af_style)
+	ask_frame.custom_minimum_size = Vector2(142, 122)
+	ask_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	ask_col.add_child(ask_frame)
 
 	market_ask_box = ItemSlotWidget.new()
+	market_ask_box.set_card_bg(_ui_tex.get("our-item-card", null), -10.0)
 	market_ask_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	market_ask_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	ask_frame.add_child(market_ask_box)
@@ -721,11 +1262,12 @@ func _build_marketplace_screen() -> void:
 	off_col.add_child(off_hdr)
 
 	var off_frame := PanelContainer.new()
-	off_frame.custom_minimum_size = Vector2(136, 122)
-	off_frame.add_theme_stylebox_override("panel", af_style.duplicate())
+	off_frame.custom_minimum_size = Vector2(124, 122)
+	off_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	off_col.add_child(off_frame)
 
 	market_offer_box = ItemSlotWidget.new()
+	market_offer_box.set_card_bg(_ui_tex.get("rival-item-card", null), 8.0)
 	market_offer_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	market_offer_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	off_frame.add_child(market_offer_box)
@@ -778,13 +1320,28 @@ func _build_negotiation_screen() -> void:
 	neg_hud.pivot_offset = Vector2(640, 360)
 	neg_screen.add_child(neg_hud)
 
-	# Top-right MENU button (pinned to neg_hud)
+	# Top-right MENU button (pinned to neg_hud, styled with cream paper tag button-menu-in-game)
 	menu_btn = Button.new()
 	menu_btn.text = "MENU"
-	menu_btn.position = Vector2(1168, 14)
-	menu_btn.size = Vector2(96, 38)
-	menu_btn.add_theme_font_size_override("font_size", 15)
-	_style_button(menu_btn, COL_TEAL, COL_TEAL_HOVER)
+	menu_btn.position = Vector2(1126, 8)
+	menu_btn.size = Vector2(142, 52)
+	menu_btn.add_theme_font_size_override("font_size", 16)
+	_attach_click_sfx(menu_btn)
+	var m_norm := _make_tex_style("button-menu-in-game", 16, 12, 34, 12)
+	m_norm.content_margin_left = 10
+	m_norm.content_margin_right = 34
+	var m_hov := _make_tex_style("button-menu-in-game", 16, 12, 34, 12, Color(1.08, 1.04, 0.98))
+	m_hov.content_margin_left = 10
+	m_hov.content_margin_right = 34
+	var m_prs := _make_tex_style("button-menu-in-game", 16, 12, 34, 12, Color(0.86, 0.82, 0.78))
+	m_prs.content_margin_left = 10
+	m_prs.content_margin_right = 34
+	menu_btn.add_theme_stylebox_override("normal", m_norm)
+	menu_btn.add_theme_stylebox_override("hover", m_hov)
+	menu_btn.add_theme_stylebox_override("pressed", m_prs)
+	menu_btn.add_theme_color_override("font_color", COL_UMBER)
+	menu_btn.add_theme_color_override("font_hover_color", COL_ORANGE)
+	menu_btn.add_theme_color_override("font_pressed_color", COL_INK)
 	menu_btn.pressed.connect(func():
 		pause_overlay.visible = true
 		manager.set_paused(true)
@@ -826,7 +1383,10 @@ func _build_negotiation_screen() -> void:
 	player_card_panel.position = Vector2(136, 114)
 	player_card_panel.size = Vector2(352, 384)
 	player_card_panel.pivot_offset = player_card_panel.size * 0.5
-	player_card_panel.add_theme_stylebox_override("panel", _make_card_style(COL_CREAM, COL_UMBER, 14))
+	var pc_sb := _make_tex_style("MENU_CARD", 30, 26, 30, 26)
+	pc_sb.content_margin_left = 34
+	pc_sb.content_margin_right = 24
+	player_card_panel.add_theme_stylebox_override("panel", pc_sb)
 	neg_stage.add_child(player_card_panel)
 
 	var pv := VBoxContainer.new()
@@ -854,7 +1414,8 @@ func _build_negotiation_screen() -> void:
 	c_lbl.add_theme_color_override("font_color", COL_INK)
 	c_col.add_child(c_lbl)
 	carried_item_box = ItemSlotWidget.new()
-	carried_item_box.custom_minimum_size = Vector2(144, 118)
+	carried_item_box.set_card_bg(_ui_tex.get("our-item-card", null), -10.0)
+	carried_item_box.custom_minimum_size = Vector2(142, 118)
 	carried_item_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	c_col.add_child(carried_item_box)
 	carried_item_name = Label.new()
@@ -874,7 +1435,8 @@ func _build_negotiation_screen() -> void:
 	w_lbl.add_theme_color_override("font_color", COL_INK)
 	w_col.add_child(w_lbl)
 	wanted_item_box = ItemSlotWidget.new()
-	wanted_item_box.custom_minimum_size = Vector2(144, 118)
+	wanted_item_box.set_card_bg(_ui_tex.get("rival-item-card", null), 8.0)
+	wanted_item_box.custom_minimum_size = Vector2(124, 118)
 	wanted_item_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	w_col.add_child(wanted_item_box)
 	wanted_item_name = Label.new()
@@ -1059,12 +1621,12 @@ func _build_negotiation_screen() -> void:
 
 	juice.bind_targets(neg_stage, npc_shape, player_card_panel, red_flash, neg_hud)
 
-	# Result Popup Overlay (centered card with visual reward item showcase on win)
+	# Result Popup Overlay (UI/MENU_CARD.png)
 	result_overlay = PanelContainer.new()
 	result_overlay.position = Vector2(360, 140)
-	result_overlay.size = Vector2(560, 395)
+	result_overlay.size = Vector2(560, 404)
 	result_overlay.visible = false
-	result_overlay.add_theme_stylebox_override("panel", _make_card_style())
+	result_overlay.add_theme_stylebox_override("panel", _make_tex_style("MENU_CARD", 36, 30, 36, 30))
 	neg_screen.add_child(result_overlay)
 
 	var rv := VBoxContainer.new()
@@ -1091,15 +1653,13 @@ func _build_negotiation_screen() -> void:
 	result_reward_wrap.add_child(rew_hdr)
 
 	var rew_frame := PanelContainer.new()
-	rew_frame.custom_minimum_size = Vector2(140, 126)
+	rew_frame.custom_minimum_size = Vector2(128, 126)
 	rew_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var rf_style := _make_card_style(Color("#EFE7DA"), COL_UMBER, 10)
-	rf_style.set_border_width_all(3)
-	rf_style.set_content_margin_all(2)
-	rew_frame.add_theme_stylebox_override("panel", rf_style)
+	rew_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	result_reward_wrap.add_child(rew_frame)
 
 	result_reward_box = ItemSlotWidget.new()
+	result_reward_box.set_card_bg(_ui_tex.get("rival-item-card", null), 8.0)
 	result_reward_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	result_reward_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rew_frame.add_child(result_reward_box)
@@ -1141,11 +1701,11 @@ func _build_ending_screen() -> void:
 
 	var card := PanelContainer.new()
 	card.set_anchors_preset(Control.PRESET_CENTER)
-	card.offset_left = -350
-	card.offset_right = 350
-	card.offset_top = -180
-	card.offset_bottom = 180
-	card.add_theme_stylebox_override("panel", _make_card_style())
+	card.offset_left = -360
+	card.offset_right = 360
+	card.offset_top = -190
+	card.offset_bottom = 190
+	card.add_theme_stylebox_override("panel", _make_tex_style("MENU_CARD", 38, 32, 38, 32))
 	ending_screen.add_child(card)
 
 	var vbox := VBoxContainer.new()
@@ -1309,11 +1869,21 @@ func _on_tutorial_continue() -> void:
 
 
 func _process(delta: float) -> void:
+	if current_screen == Screen.INTRO and intro_screen != null and intro_screen.visible:
+		_intro_timer += delta
+		if _intro_step < 3 and _intro_timer >= 2.2:
+			_intro_timer = 0.0
+			_intro_step += 1
+			_reveal_comic_panel(_intro_step)
+
 	# Cinematic FNF NPC Solo Camera + HUD Reveal
 	if current_screen == Screen.NEGOTIATION and neg_stage != null:
-		var want_solo: bool = (not is_tutorial_mode) and (manager.phase == NegotiationManager.Phase.NPC_TURN)
+		var cur_beat := clock.get_current_beat() if clock != null else 0.0
+		var want_solo: bool = (not is_tutorial_mode) and manager.is_npc_camera_focus(cur_beat)
+		if npc_receptors != null:
+			npc_receptors.set_npc_turn_active(want_solo)
 		var target_solo := 1.0 if want_solo else 0.0
-		var speed := 7.0 if want_solo else 13.0
+		var speed := 11.5 if want_solo else 15.0
 		_solo_blend = lerpf(_solo_blend, target_solo, clampf(delta * speed, 0.0, 1.0))
 		if absf(_solo_blend - target_solo) < 0.004:
 			_solo_blend = target_solo
@@ -1413,13 +1983,23 @@ func _process(delta: float) -> void:
 func _switch_screen(target: Screen) -> void:
 	current_screen = target
 	title_screen.visible = (target == Screen.TITLE)
+	if intro_screen != null:
+		intro_screen.visible = (target == Screen.INTRO)
 	market_screen.visible = (target == Screen.MARKETPLACE)
 	neg_screen.visible = (target == Screen.NEGOTIATION)
 	ending_screen.visible = (target == Screen.ENDING)
 	backdrop.set_darkened(target == Screen.NEGOTIATION)
 	backdrop.set_show_crowd(target == Screen.NEGOTIATION)
-	if target == Screen.TITLE or target == Screen.ENDING:
+	if target == Screen.TITLE or target == Screen.ENDING or target == Screen.INTRO:
 		backdrop.set_boss_atmosphere(false)
+
+	# Marketplace / How2Play / Title / Intro / Ending BGM vs Negotiation BPM-locked BGM
+	if target == Screen.NEGOTIATION:
+		if _market_bgm_player != null and _market_bgm_player.playing:
+			_market_bgm_player.stop()
+	else:
+		if _market_bgm_player != null and _market_bgm_player.stream != null and not _market_bgm_player.playing:
+			_market_bgm_player.play()
 
 	if target == Screen.MARKETPLACE:
 		manager.stop_negotiation()
@@ -1445,7 +2025,7 @@ func _refresh_marketplace(slide_dir: int = 0) -> void:
 		lbl.add_theme_color_override("font_color", state.get_sound_color(k) if unlocked else Color(0.55, 0.50, 0.45))
 		market_sounds_box.add_child(lbl)
 
-	# Update top-right page indicator buttons (1..4)
+	# Update top-right page indicator dots (1..4)
 	for i in range(market_page_dots.size()):
 		var dot := market_page_dots[i]
 		var npc_i: Dictionary = state.npcs[i]
@@ -1454,7 +2034,7 @@ func _refresh_marketplace(slide_dir: int = 0) -> void:
 		if is_cur:
 			_style_button(dot, COL_ORANGE, COL_ORANGE_HOVER)
 		elif is_done:
-			_style_button(dot, Color("#5E9E6B"), Color("#6EB37B"))
+			_style_button(dot, Color("#5E9E6B"), Color("#70B47E"))
 		else:
 			_style_button(dot, Color("#8E8072"), Color("#A19385"))
 
@@ -1466,11 +2046,10 @@ func _refresh_marketplace(slide_dir: int = 0) -> void:
 	var is_boss := (npc_id == "tribal_leader")
 	backdrop.set_boss_atmosphere(is_boss, 0.28)
 	var np_style := _make_card_style(
-		Color(0.05, 0.10, 0.08, 0.94) if is_boss else Color(0.18, 0.13, 0.10, 0.90),
-		Color("#D8A63A") if is_boss else COL_UMBER,
+		Color(0.12, 0.22, 0.19, 0.94) if is_boss else Color(0.18, 0.13, 0.10, 0.90),
+		Color("#26887D") if is_boss else COL_UMBER,
 		14
 	)
-	np_style.set_border_width_all(4 if is_boss else 3)
 	np_style.content_margin_top = 6
 	np_style.content_margin_bottom = 6
 	market_name_plate.add_theme_stylebox_override("panel", np_style)
@@ -1506,10 +2085,9 @@ func _refresh_marketplace(slide_dir: int = 0) -> void:
 		market_hero_status.add_theme_color_override("font_color", Color("#D2C4B4"))
 
 	# Right side trade card
-	market_stage_label.text = "PEDAGANG %d / %d  •  %s  •  %d BPM" % [
+	market_stage_label.text = "PEDAGANG %d / %d  •  %d BPM" % [
 		state.selected_npc_index + 1,
 		state.npcs.size(),
-		String(sel.get("stage", "")).to_upper(),
 		base_bpm
 	]
 	panel_npc_title.text = String(sel["display_name"])
@@ -1524,13 +2102,28 @@ func _refresh_marketplace(slide_dir: int = 0) -> void:
 
 	if state.has_reached_ending:
 		btn_risky.disabled = not can_trade
+		btn_risky.set_meta("skip_click_sfx", false)
+		btn_risky.modulate = Color.WHITE if can_trade else Color(0.85, 0.85, 0.85, 0.8)
 		btn_risky.text = "BOLD HAGGLE  (%d BPM, %d Ronde, +Bonus)" % [base_bpm + bonus_bpm, maxi(round_count - 1, 1)]
 	else:
-		btn_risky.disabled = true
+		btn_risky.disabled = false
+		btn_risky.set_meta("skip_click_sfx", true)
+		btn_risky.modulate = Color(0.76, 0.72, 0.68, 0.90)
 		btn_risky.text = "🔒 BOLD HAGGLE  (Tamatkan game dulu)"
 
 
 func _begin_selected_negotiation(risky: bool) -> void:
+	if risky and not state.has_reached_ending:
+		_play_locked_sfx()
+		if market_hero_status != null:
+			market_hero_status.text = "🔒 Tamatkan semua pedagang dulu untuk buka BOLD HAGGLE!"
+			market_hero_status.add_theme_color_override("font_color", Color("#FF9E80"))
+		var base_x := btn_risky.position.x
+		var tw := create_tween()
+		tw.tween_property(btn_risky, "position:x", base_x - 7.0, 0.04)
+		tw.tween_property(btn_risky, "position:x", base_x + 7.0, 0.05)
+		tw.tween_property(btn_risky, "position:x", base_x, 0.04)
+		return
 	var sel := state.get_selected_npc()
 	if sel.is_empty() or not state.can_negotiate_with(sel):
 		return
@@ -1646,11 +2239,25 @@ func _on_neg_state_changed(phase_name: String, round_idx: int, total_rounds: int
 					false,
 					false
 				)
+		"TURN_GAP":
+			if npc_receptors != null:
+				npc_receptors.set_npc_turn_active(false)
+			if not is_tutorial_mode and not manager.is_last_stand:
+				judgement_label.text = "BERSIAP!"
+				judgement_label.add_theme_color_override("font_color", Color("#FFE082"))
+				judgement_icon.visible = false
+			if manager.haggle < 0.82 and manager.haggle > 0.18:
+				npc_mood_label.text = "Giliranmu..."
 		"PLAYER_TURN":
 			if npc_receptors != null:
 				npc_receptors.set_npc_turn_active(false)
+			if not is_tutorial_mode and judgement_label.text == "BERSIAP!":
+				judgement_label.text = ""
 			if manager.haggle < 0.82 and manager.haggle > 0.18:
 				npc_mood_label.text = "Mendengar"
+		"PRE_NPC_GAP":
+			if npc_receptors != null:
+				npc_receptors.set_npc_turn_active(false)
 
 
 func _on_npc_vocalized(sound_key: String, _note_index: int) -> void:
@@ -1942,6 +2549,22 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_ESCAPE:
 			_exit_tutorial_mode(true)
 			return
+		return
+
+	if inventory_overlay != null and inventory_overlay.visible:
+		if event.keycode == KEY_ESCAPE:
+			inventory_overlay.visible = false
+			_play_ui_click()
+		return
+
+	if current_screen == Screen.INTRO:
+		if event.keycode == KEY_ESCAPE:
+			_intro_played = true
+			_play_ui_click()
+			_switch_screen(Screen.MARKETPLACE)
+		elif event.keycode == KEY_ENTER or event.keycode == KEY_SPACE:
+			_play_ui_click()
+			_advance_comic_intro()
 		return
 
 	if howto_overlay.visible:

@@ -7,6 +7,7 @@ const BG_PATHS := [
 	"res://assets/drive/ASSET/BG/bg_3.jpg",
 	"res://assets/drive/ASSET/BG/bg_4.jpg",
 ]
+const BUILDING_PATH := "res://assets/drive/ASSET/BG/building.png"
 
 const CROWD_LAYERS := [
 	{ "path": "res://assets/drive/ASSET/Crowd-BG/crowd-back.png", "speed": -18.0, "y_ratio": 0.43, "h_ratio": 0.42, "alpha": 0.62, "parallax": 0.35, "offset": 0.15, "bob_freq": 1.6, "bob_amp": 7.0 },
@@ -31,6 +32,7 @@ var _bop_zoom: float = 0.0
 var _crowd_bop: float = 0.0
 
 var _bg_textures: Array[Texture2D] = []
+var _building_tex: Texture2D = null
 var _crowd_textures: Array[Texture2D] = []
 var _smoke_tex: Texture2D = null
 var _crowd_time: float = 0.0
@@ -43,6 +45,8 @@ func _ready() -> void:
 			_bg_textures.append(load(p) as Texture2D)
 		else:
 			_bg_textures.append(null)
+	if ResourceLoader.exists(BUILDING_PATH):
+		_building_tex = load(BUILDING_PATH) as Texture2D
 	for cfg in CROWD_LAYERS:
 		var cp := String(cfg["path"])
 		if ResourceLoader.exists(cp):
@@ -183,6 +187,18 @@ func _draw() -> void:
 			var right_end := base_offset_x + float(last_idx + 1) * w
 			if right_end < w * 1.6:
 				draw_texture_rect(_bg_textures[last_idx], Rect2(right_end - 1.0, 0.0, w, h), false)
+
+		# 1b. Parallax ruined-city skyline silhouette layer (BG/building.png)
+		if _building_tex != null:
+			var b_alpha := 0.36 if darkened else 0.56
+			var b_x := -pan_pos * w * 0.65
+			draw_texture_rect_region(
+				_building_tex,
+				Rect2(b_x, h * 0.02, w * 4.0, h * 0.92),
+				Rect2(0.0, 0.0, 7680.0, 1000.0),
+				Color(1.0, 0.96, 0.90, b_alpha),
+				false
+			)
 
 		# 2. Living Crowd-BG walking silhouettes + FNF BPM Beat Bop — ONLY during Negotiation
 		if show_crowd:

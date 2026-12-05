@@ -9,7 +9,13 @@ signal npc_rejected(reject_line: String, next_bpm: float)
 signal last_stand_started(total_rounds: int, next_bpm: float)
 signal negotiation_finished(won: bool, quick_deal: bool)
 
-enum Phase { IDLE, COUNT_IN, NPC_TURN, PLAYER_TURN, NPC_REJECT, FINISHED }
+enum Phase { IDLE, COUNT_IN, NPC_TURN, TURN_GAP, PLAYER_TURN, PRE_NPC_GAP, NPC_REJECT, FINISHED }
+
+const NPC_TURN_BEATS := 4.0
+const TURN_GAP_BEATS := 2.0
+const PLAYER_TURN_BEATS := 4.0
+const PRE_NPC_GAP_BEATS := 2.0
+const ROUND_STRIDE_BEATS := 12.0 # 4 (NPC) + 2 (Gap) + 4 (Player) + 2 (Pre-NPC)
 
 var clock: RhythmClock
 var phase: Phase = Phase.IDLE
@@ -47,6 +53,7 @@ var _npc_voice_banks: Dictionary = {} # npc_id -> { "A": AudioStream, ... }
 var _player_wavs: Dictionary = {}
 var _voice_crack_wav: AudioStream
 var _perfect_ting_wav: AudioStream
+var _beat_tap_wav: AudioStream
 var _fanfare_wav: AudioStream
 var _fail_wav: AudioStream
 
@@ -91,6 +98,7 @@ func _ready() -> void:
 		_npc_voice_banks[npc_id] = bank
 	_voice_crack_wav = _load_audio_or_fallback("res://assets/audio/sfx/voice_crack.wav", SynthAudio.create_voice_crack())
 	_perfect_ting_wav = _load_audio_or_fallback("res://assets/audio/sfx/perfect_ting.wav", null)
+	_beat_tap_wav = _load_audio_or_fallback("res://assets/audio/sfx/beat_tap.wav", null)
 	_fanfare_wav = _load_audio_or_fallback("res://assets/audio/sfx/barter_fanfare.wav", null)
 	_fail_wav = _load_audio_or_fallback("res://assets/audio/sfx/fail.wav", null)
 
@@ -132,8 +140,8 @@ func _schedule_phase_rounds(round_list: Array, target_bpm: float) -> void:
 	var sec_per_beat := 60.0 / active_bpm
 	for r_idx in range(rounds.size()):
 		var r_data: Dictionary = rounds[r_idx]
-		var npc_bar_start := 4.0 + float(r_idx) * 8.0
-		var player_bar_start := npc_bar_start + 4.0
+		var npc_bar_start := 4.0 + float(r_idx) * ROUND_STRIDE_BEATS
+		var player_bar_start := npc_bar_start + NPC_TURN_BEATS + TURN_GAP_BEATS
 		var r_npc_notes: Array = r_data.get("npc_notes", r_data.get("notes", []))
 		var r_player_notes: Array = r_data.get("player_notes", r_data.get("notes", []))
 		for n in r_npc_notes:
@@ -211,6 +219,16 @@ func set_paused(paused: bool) -> void:
 		clock.set_paused(paused)
 
 
+func is_npc_camera_focus(beat: float) -> bool:
+	if phase == Phase.NPC_TURN:
+		return true
+	if phase == Phase.COUNT_IN and beat >= 2.75:
+		return true
+	if phase == Phase.PRE_NPC_GAP and beat >= (current_turn_start_beat + PRE_NPC_GAP_BEATS - 1.25):
+		return true
+	return false
+
+
 func can_accept_player_input() -> bool:
 	if is_paused or phase == Phase.IDLE or phase == Phase.NPC_REJECT or phase == Phase.FINISHED or clock == null:
 		return false
@@ -237,7 +255,30 @@ func _process(delta: float) -> void:
 	var beat := clock.get_current_beat()
 	var t := clock.get_song_time()
 
-	# 1. Trigger NPC vocals on exact beat using that NPC's personality voice bank
+	# 1. Advance phase & round transitions FIRST so camera & state match exact note beats
+	match phase:
+		Phase.COUNT_IN:
+			if beat >= 4.0:
+				_begin_npc_turn(0)
+		Phase.NPC_TURN:
+			if beat >= current_turn_start_beat + NPC_TURN_BEATS:
+				_begin_turn_gap(current_round_idx)
+		Phase.TURN_GAP:
+			if beat >= current_turn_start_beat + TURN_GAP_BEATS:
+				_begin_player_turn(current_round_idx)
+		Phase.PLAYER_TURN:
+			if beat >= current_turn_start_beat + PLAYER_TURN_BEATS:
+				if current_round_idx + 1 < rounds.size():
+					_begin_pre_npc_gap(current_round_idx)
+				elif not is_last_stand and npc_data.get("last_stand_rounds", []).size() > 0:
+					_trigger_npc_rejection()
+				else:
+					_finish(true, false)
+		Phase.PRE_NPC_GAP:
+			if beat >= current_turn_start_beat + PRE_NPC_GAP_BEATS:
+				_begin_npc_turn(current_round_idx + 1)
+
+	# 2. Trigger NPC vocals on exact beat using that NPC's personality voice bank
 	var active_npc_id := String(npc_data.get("npc_id", ""))
 	var active_bank: Dictionary = _npc_voice_banks.get(active_npc_id, _npc_wavs)
 	for i in range(npc_notes.size()):
@@ -247,7 +288,7 @@ func _process(delta: float) -> void:
 			_play_wav(active_bank.get(n["sound"], _npc_wavs.get(n["sound"], null)))
 			npc_vocalized.emit(String(n["sound"]), i)
 
-	# 2. Collect expired player misses across all pre-scheduled player notes
+	# 3. Collect expired player misses across all pre-scheduled player notes
 	var expired := InputEvaluator.collect_expired_misses(t, player_notes)
 	for idx in expired:
 		var missed_sound: String = String(player_notes[idx]["sound"])
@@ -255,7 +296,7 @@ func _process(delta: float) -> void:
 		if phase == Phase.FINISHED:
 			return
 
-	# 2b. Track active Hold Note sustain bonuses (push BAR NEGO while holding!)
+	# 3b. Track active Hold Note sustain bonuses (push BAR NEGO while holding!)
 	var active_sustain_key := ""
 	for n in player_notes:
 		if bool(n.get("holding", false)):
@@ -281,7 +322,7 @@ func _process(delta: float) -> void:
 	if active_sustain_key == "":
 		_sustain_accum = 0.0
 
-	# 2c. Track NO DEAL danger zone timer (replaces hearts system)
+	# 3c. Track NO DEAL danger zone timer (active singing turns only)
 	if phase == Phase.NPC_TURN or phase == Phase.PLAYER_TURN:
 		if haggle <= NO_DEAL_THRESHOLD:
 			no_deal_danger_time += delta
@@ -290,23 +331,6 @@ func _process(delta: float) -> void:
 				return
 		else:
 			no_deal_danger_time = maxf(no_deal_danger_time - delta * 1.5, 0.0)
-
-	# 3. Advance phase & round indicator cleanly on 4-beat bar boundaries
-	match phase:
-		Phase.COUNT_IN:
-			if beat >= 4.0:
-				_begin_npc_turn(0)
-		Phase.NPC_TURN:
-			if beat >= current_turn_start_beat + 4.0:
-				_begin_player_turn(current_round_idx)
-		Phase.PLAYER_TURN:
-			if beat >= current_turn_start_beat + 4.0:
-				if current_round_idx + 1 < rounds.size():
-					_begin_npc_turn(current_round_idx + 1)
-				elif not is_last_stand and npc_data.get("last_stand_rounds", []).size() > 0:
-					_trigger_npc_rejection()
-				else:
-					_finish(true, false)
 
 
 func handle_player_input(sound_key: String) -> void:
@@ -324,6 +348,7 @@ func handle_player_input(sound_key: String) -> void:
 		_play_wav(_voice_crack_wav)
 	else:
 		_play_wav(_player_wavs.get(sound_key, null))
+		_play_wav(_beat_tap_wav)
 	_apply_judgement(j, String(res["reason"]), sound_key)
 
 
@@ -338,14 +363,26 @@ func handle_player_release(sound_key: String) -> void:
 func _begin_npc_turn(r_idx: int) -> void:
 	current_round_idx = r_idx
 	phase = Phase.NPC_TURN
-	current_turn_start_beat = 4.0 + float(r_idx) * 8.0
+	current_turn_start_beat = 4.0 + float(r_idx) * ROUND_STRIDE_BEATS
 	state_changed.emit("NPC_TURN", current_round_idx, rounds.size())
+
+
+func _begin_turn_gap(r_idx: int) -> void:
+	phase = Phase.TURN_GAP
+	current_turn_start_beat = 4.0 + float(r_idx) * ROUND_STRIDE_BEATS + NPC_TURN_BEATS
+	state_changed.emit("TURN_GAP", current_round_idx, rounds.size())
 
 
 func _begin_player_turn(r_idx: int) -> void:
 	phase = Phase.PLAYER_TURN
-	current_turn_start_beat = 4.0 + float(r_idx) * 8.0 + 4.0
+	current_turn_start_beat = 4.0 + float(r_idx) * ROUND_STRIDE_BEATS + NPC_TURN_BEATS + TURN_GAP_BEATS
 	state_changed.emit("PLAYER_TURN", current_round_idx, rounds.size())
+
+
+func _begin_pre_npc_gap(r_idx: int) -> void:
+	phase = Phase.PRE_NPC_GAP
+	current_turn_start_beat = 4.0 + float(r_idx) * ROUND_STRIDE_BEATS + NPC_TURN_BEATS + TURN_GAP_BEATS + PLAYER_TURN_BEATS
+	state_changed.emit("PRE_NPC_GAP", current_round_idx, rounds.size())
 
 
 func _apply_judgement(j: int, reason: String, sound_key: String) -> void:

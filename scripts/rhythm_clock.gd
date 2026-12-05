@@ -14,6 +14,7 @@ var current_beat: float = 0.0
 
 var _player: AudioStreamPlayer
 var _loop_count: int = 0
+var _loop_duration: float = 4.0 * (60.0 / 90.0)
 var _last_raw_pos: float = 0.0
 var _last_emitted_beat: int = -1
 var _use_fallback_clock: bool = false
@@ -40,6 +41,7 @@ func start(target_bpm: float) -> void:
 	bar_duration = sec_per_beat * 4.0
 
 	_loop_count = 0
+	_loop_duration = bar_duration
 	_last_raw_pos = 0.0
 	_last_emitted_beat = -1
 	song_time = 0.0
@@ -51,7 +53,10 @@ func start(target_bpm: float) -> void:
 
 	_player.stop()
 	_player.stream_paused = false
-	var loop_path := "res://assets/audio/loops/tifa_%d.wav" % int(round(bpm))
+	var target_i := int(round(bpm))
+	var bgm_path := "res://assets/audio/loops/bgm_neg_%d.wav" % target_i
+	var tifa_path := "res://assets/audio/loops/tifa_%d.wav" % target_i
+	var loop_path := bgm_path if ResourceLoader.exists(bgm_path) else tifa_path
 	if ResourceLoader.exists(loop_path):
 		var loaded := load(loop_path)
 		if loaded is AudioStreamWAV:
@@ -59,6 +64,7 @@ func start(target_bpm: float) -> void:
 			wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 			wav.loop_begin = 0
 			wav.loop_end = int(round(wav.get_length() * float(wav.mix_rate)))
+			_loop_duration = maxf(wav.get_length(), bar_duration)
 			_player.stream = wav
 		else:
 			_player.stream = loaded
@@ -109,12 +115,12 @@ func get_song_time() -> float:
 	var mix_delta := AudioServer.get_time_since_last_mix()
 	var latency := AudioServer.get_output_latency()
 
-	# Detect looping wrap-around on the 1-bar AudioStreamWAV
-	if raw_pos < _last_raw_pos - (bar_duration * 0.5):
+	# Detect looping wrap-around on the AudioStreamWAV
+	if raw_pos < _last_raw_pos - (_loop_duration * 0.5):
 		_loop_count += 1
 	_last_raw_pos = raw_pos
 
-	var dsp_time := (_loop_count * bar_duration) + raw_pos + mix_delta - latency
+	var dsp_time := (_loop_count * _loop_duration) + raw_pos + mix_delta - latency
 	# Gently phase-lock smooth monotonic wall clock to DSP clock to eliminate buffer-chunk jumps
 	var err := dsp_time - (wall + _dsp_offset)
 	if absf(err) < 0.15:
