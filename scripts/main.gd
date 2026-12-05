@@ -22,6 +22,7 @@ var last_risky_played: bool = false
 
 var backdrop: BackdropShape
 var title_screen: Control
+var title_logo: TitleLogo
 var intro_screen: Control
 var market_screen: Control
 var neg_screen: Control
@@ -121,18 +122,37 @@ var _comic_bg_tex: Texture2D = null
 
 # Audio & Music players for Title / Intro / Marketplace / UI SFX
 var _market_bgm_player: AudioStreamPlayer
+var _title_bgm_wav: AudioStream = null
+var _intro_bgm_wav: AudioStream = null
+var _market_bgm_wav: AudioStream = null
 var _ui_sfx_player: AudioStreamPlayer
+var _panel_sfx_player: AudioStreamPlayer
 var _ui_click_wav: AudioStream = null
 var _locked_sfx_wav: AudioStream = null
 var _comic_fade_wavs: Array[AudioStream] = []
+var _intro_typing_wav: AudioStream = null
+var _intro_panel_sfx: Dictionary = {}
+var _outro_panel_sfx: Dictionary = {}
 
-# Intro Comic Strip & Inventory refs
+# Intro & Outro Comic Strip + Inventory refs
 var _intro_panels: Array[TextureRect] = []
+var _intro_caption_labels: Array[Label] = []
+var _intro_type_tween: Tween = null
 var _intro_step: int = 0
 var _intro_timer: float = 0.0
 var _intro_played: bool = false
 var _intro_next_btn: Button = null
 var _intro_hint_lbl: Label = null
+var _outro_container: Control = null
+var _outro_card: Control = null
+var _outro_steps: Array[Dictionary] = []
+var _outro_step: int = 0
+var _outro_timer: float = 0.0
+var _ending_title_tag: Label = null
+var _ending_badge: Label = null
+var _ending_desc: Label = null
+var _ending_btn: Button = null
+var _current_level_keys: Array[String] = ["A", "S", "D", "F"]
 var _inv_list_label: Label = null
 
 
@@ -153,7 +173,7 @@ func _ready() -> void:
 		if ResourceLoader.exists(fb_p):
 			_feedback_tex[fb_k] = load(fb_p) as Texture2D
 	for ui_k in [
-		"BACK", "CLOSE", "MENU_CARD", "button-menu-in-game", "button-primer",
+		"BACK", "CLOSE", "MENU_CARD", "card", "balon", "button-menu-in-game", "button-primer",
 		"button-sekunder", "inventory-in-game", "our-item-card", "rival-item-card",
 		"SLIDE_BAR-base", "SLIDE_BAR-bullet", "SLIDE_BAR-top", "text_block"
 	]:
@@ -189,21 +209,20 @@ func _ready() -> void:
 	_market_bgm_player = AudioStreamPlayer.new()
 	_market_bgm_player.bus = "Music"
 	add_child(_market_bgm_player)
-	var m_bgm_p := "res://assets/audio/bgm/marketplace_how2play.wav"
-	if ResourceLoader.exists(m_bgm_p):
-		var m_loaded := load(m_bgm_p)
-		if m_loaded is AudioStreamWAV:
-			var m_wav: AudioStreamWAV = m_loaded.duplicate()
-			m_wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
-			m_wav.loop_begin = 0
-			m_wav.loop_end = int(round(m_wav.get_length() * float(m_wav.mix_rate)))
-			_market_bgm_player.stream = m_wav
-		else:
-			_market_bgm_player.stream = m_loaded
+	_title_bgm_wav = _load_looping_bgm("res://assets/audio/bgm/title_screen.wav")
+	_intro_bgm_wav = _load_looping_bgm("res://assets/audio/bgm/intro_comic.wav")
+	_market_bgm_wav = _load_looping_bgm("res://assets/audio/bgm/marketplace_how2play.wav")
+	if _title_bgm_wav != null:
+		_market_bgm_player.stream = _title_bgm_wav
+	elif _market_bgm_wav != null:
+		_market_bgm_player.stream = _market_bgm_wav
 
 	_ui_sfx_player = AudioStreamPlayer.new()
 	_ui_sfx_player.bus = "SFX"
 	add_child(_ui_sfx_player)
+	_panel_sfx_player = AudioStreamPlayer.new()
+	_panel_sfx_player.bus = "SFX"
+	add_child(_panel_sfx_player)
 	if ResourceLoader.exists("res://assets/audio/sfx/ui_click.wav"):
 		_ui_click_wav = load("res://assets/audio/sfx/ui_click.wav") as AudioStream
 	if ResourceLoader.exists("res://assets/audio/sfx/bold_haggle_locked.wav"):
@@ -212,6 +231,16 @@ func _ready() -> void:
 		var cf_p := "res://assets/audio/sfx/comic_fade_%d.wav" % cf_i
 		if ResourceLoader.exists(cf_p):
 			_comic_fade_wavs.append(load(cf_p) as AudioStream)
+	if ResourceLoader.exists("res://assets/audio/sfx/intro_typing.wav"):
+		_intro_typing_wav = load("res://assets/audio/sfx/intro_typing.wav") as AudioStream
+	for ip_k in [1, 3, 4]:
+		var ip_p := "res://assets/audio/sfx/intro_panel_%d.wav" % ip_k
+		if ResourceLoader.exists(ip_p):
+			_intro_panel_sfx[ip_k] = load(ip_p) as AudioStream
+	for op_k in [1, 2, 3, 4]:
+		var op_p := "res://assets/audio/sfx/outro_panel_%d.wav" % op_k
+		if ResourceLoader.exists(op_p):
+			_outro_panel_sfx[op_k] = load(op_p) as AudioStream
 
 	clock.beat_tick.connect(_on_beat_tick)
 	manager.state_changed.connect(_on_neg_state_changed)
@@ -455,125 +484,84 @@ func _build_background() -> void:
 
 
 func _build_title_screen() -> void:
-	# Spark-inspired asymmetric Home Page:
-	# Left column = bold Title + left-aligned ribbon menu stack; Right side = Main Character Silhouette + Vocal Echo Orbs
+	# Original centered Main Menu layout: Layered Artist LOGO (base + decor1..4 + FX) at top-center + MENU_CARD.png
 	title_screen = Control.new()
 	title_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(title_screen)
 
-	# Right-side Main Character paper-cutout Silhouette + orbiting vocal orbs
-	var hero_art := HomeSilhouette.new()
-	hero_art.size = Vector2(1280, 720)
-	title_screen.add_child(hero_art)
+	# Top-center Frameless Layered Official Artist Logo (torn-paper cutout + floating decor1..4 + FX)
+	title_logo = TitleLogo.new()
+	title_logo.position = Vector2(288, 36)
+	title_logo.size = Vector2(660, 209)
+	title_screen.add_child(title_logo)
 
-	# Left-side high-contrast stacked Title Lockup over soft left atmospheric gradient
-	var title_box := VBoxContainer.new()
-	title_box.position = Vector2(76, 72)
-	title_box.size = Vector2(540, 210)
-	title_box.add_theme_constant_override("separation", 4)
-	title_screen.add_child(title_box)
+	# Centered 4-button menu card (UI/MENU_CARD.png)
+	var menu_card := PanelContainer.new()
+	menu_card.position = Vector2(435, 278)
+	menu_card.size = Vector2(410, 384)
+	var mc_sb := _make_tex_style("MENU_CARD", 34, 30, 34, 30)
+	mc_sb.content_margin_left = 36
+	mc_sb.content_margin_right = 36
+	mc_sb.content_margin_top = 28
+	mc_sb.content_margin_bottom = 28
+	menu_card.add_theme_stylebox_override("panel", mc_sb)
+	title_screen.add_child(menu_card)
 
-	var eyebrow := Label.new()
-	eyebrow.text = "PROJECT"
-	eyebrow.add_theme_font_size_override("font_size", 22)
-	eyebrow.add_theme_color_override("font_color", Color("#FFD584"))
-	eyebrow.add_theme_color_override("font_outline_color", Color("#2B1B12"))
-	eyebrow.add_theme_constant_override("outline_size", 5)
-	eyebrow.add_theme_color_override("font_shadow_color", Color(0.12, 0.07, 0.04, 0.65))
-	eyebrow.add_theme_constant_override("shadow_offset_x", 2)
-	eyebrow.add_theme_constant_override("shadow_offset_y", 3)
-	title_box.add_child(eyebrow)
-
-	var title := Label.new()
-	title.text = "ECHOES"
-	title.add_theme_font_size_override("font_size", 92)
-	title.add_theme_color_override("font_color", Color("#FFF8EC"))
-	title.add_theme_color_override("font_outline_color", Color("#2D1C13"))
-	title.add_theme_constant_override("outline_size", 10)
-	title.add_theme_color_override("font_shadow_color", Color(0.12, 0.07, 0.04, 0.72))
-	title.add_theme_constant_override("shadow_offset_x", 5)
-	title.add_theme_constant_override("shadow_offset_y", 7)
-	title_box.add_child(title)
-
-	var accent_rule := ColorRect.new()
-	accent_rule.custom_minimum_size = Vector2(196, 3)
-	accent_rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	accent_rule.color = Color("#E58C4A")
-	title_box.add_child(accent_rule)
-
-	var sub_pad := Control.new()
-	sub_pad.custom_minimum_size = Vector2(0, 4)
-	title_box.add_child(sub_pad)
-
-	var subtitle := Label.new()
-	subtitle.text = "BACK TO BASIC  •  RHYTHM NEGOTIATION"
-	subtitle.add_theme_font_size_override("font_size", 15)
-	subtitle.add_theme_color_override("font_color", Color("#F5E8D3"))
-	subtitle.add_theme_color_override("font_shadow_color", Color(0.12, 0.07, 0.04, 0.72))
-	subtitle.add_theme_constant_override("shadow_offset_x", 1)
-	subtitle.add_theme_constant_override("shadow_offset_y", 2)
-	title_box.add_child(subtitle)
-
-	# Left-aligned vertical stack of folded ribbon menu buttons (Spark layout + Artist UI ribbons)
 	var mv := VBoxContainer.new()
-	mv.position = Vector2(76, 312)
-	mv.size = Vector2(340, 310)
+	mv.alignment = BoxContainer.ALIGNMENT_CENTER
 	mv.add_theme_constant_override("separation", 16)
-	title_screen.add_child(mv)
+	menu_card.add_child(mv)
 
-	var add_home_btn := func(label_txt: String, col_a: Color, col_b: Color, fsz: int, cb: Callable) -> Button:
-		var holder := Control.new()
-		holder.custom_minimum_size = Vector2(340, 58)
-		mv.add_child(holder)
-
-		var btn := Button.new()
-		btn.text = "   " + label_txt
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.position = Vector2.ZERO
-		btn.custom_minimum_size = Vector2(322, 58)
-		btn.size = Vector2(322, 58)
-		btn.add_theme_font_size_override("font_size", fsz)
-		_style_button(btn, col_a, col_b)
-		btn.mouse_entered.connect(func():
-			var tw := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-			tw.tween_property(btn, "position:x", 12.0, 0.12)
-		)
-		btn.mouse_exited.connect(func():
-			var tw := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-			tw.tween_property(btn, "position:x", 0.0, 0.14)
-		)
-		btn.focus_entered.connect(func():
-			var tw := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-			tw.tween_property(btn, "position:x", 12.0, 0.12)
-		)
-		btn.focus_exited.connect(func():
-			var tw := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-			tw.tween_property(btn, "position:x", 0.0, 0.14)
-		)
-		btn.pressed.connect(cb)
-		holder.add_child(btn)
-		return btn
-
-	add_home_btn.call("PLAY", COL_ORANGE, COL_ORANGE_HOVER, 24, func():
+	var play_btn := Button.new()
+	play_btn.text = "PLAY"
+	play_btn.custom_minimum_size = Vector2(300, 58)
+	play_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	play_btn.add_theme_font_size_override("font_size", 24)
+	_style_button(play_btn, COL_ORANGE, COL_ORANGE_HOVER)
+	play_btn.pressed.connect(func():
 		if not _intro_played:
 			_start_comic_intro()
 		else:
 			_switch_screen(Screen.MARKETPLACE)
 	)
-	add_home_btn.call("TUTORIAL", Color("#C68B3C"), Color("#D99D4E"), 22, func(): _start_playable_tutorial())
-	add_home_btn.call("SETTINGS", COL_TEAL, COL_TEAL_HOVER, 22, func(): _open_settings(false))
-	add_home_btn.call("QUIT", Color("#8E5A4B"), Color("#A66B5A"), 22, func(): get_tree().quit())
+	mv.add_child(play_btn)
 
-	# Bottom-left subtle keyboard hint (Spark footer)
-	var footer := Label.new()
-	footer.text = "↑ ↓ / Tab  pilih     •     Enter  buka"
-	footer.position = Vector2(76, 668)
-	footer.add_theme_font_size_override("font_size", 14)
-	footer.add_theme_color_override("font_color", Color("#F2E5CF"))
-	footer.add_theme_color_override("font_shadow_color", Color(0.12, 0.07, 0.04, 0.72))
-	footer.add_theme_constant_override("shadow_offset_x", 1)
-	footer.add_theme_constant_override("shadow_offset_y", 2)
-	title_screen.add_child(footer)
+	var tutorial_btn := Button.new()
+	tutorial_btn.text = "TUTORIAL"
+	tutorial_btn.custom_minimum_size = Vector2(300, 58)
+	tutorial_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	tutorial_btn.add_theme_font_size_override("font_size", 22)
+	_style_button(tutorial_btn, Color("#C68B3C"), Color("#D99D4E"))
+	tutorial_btn.pressed.connect(func(): _start_playable_tutorial())
+	mv.add_child(tutorial_btn)
+
+	var settings_btn := Button.new()
+	settings_btn.text = "SETTINGS"
+	settings_btn.custom_minimum_size = Vector2(300, 58)
+	settings_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	settings_btn.add_theme_font_size_override("font_size", 22)
+	_style_button(settings_btn, COL_TEAL, COL_TEAL_HOVER)
+	settings_btn.pressed.connect(func(): _open_settings(false))
+	mv.add_child(settings_btn)
+
+	var quit_btn := Button.new()
+	quit_btn.text = "QUIT"
+	quit_btn.custom_minimum_size = Vector2(300, 58)
+	quit_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	quit_btn.add_theme_font_size_override("font_size", 22)
+	_style_button(quit_btn, Color("#8E5A4B"), Color("#A66B5A"))
+	quit_btn.pressed.connect(func(): get_tree().quit())
+	mv.add_child(quit_btn)
+
+	# Developer quick button to preview Outro Comic Strip
+	var dev_outro_btn := Button.new()
+	dev_outro_btn.text = "DEV: OUTRO"
+	dev_outro_btn.position = Vector2(1134, 672)
+	dev_outro_btn.size = Vector2(126, 34)
+	dev_outro_btn.add_theme_font_size_override("font_size", 13)
+	_style_button(dev_outro_btn, Color(0.18, 0.14, 0.11, 0.86), COL_ORANGE)
+	dev_outro_btn.pressed.connect(func(): _switch_screen(Screen.ENDING))
+	title_screen.add_child(dev_outro_btn)
 
 
 func _build_intro_screen() -> void:
@@ -590,7 +578,15 @@ func _build_intro_screen() -> void:
 		bg.texture = _comic_bg_tex
 	intro_screen.add_child(bg)
 
+	var panel_captions := [
+		{ "pos": Vector2(968, 54), "text": "The bunker hatch creaks open..." },
+		{ "pos": Vector2(46, 278), "text": "Nothing left outside but dust and ruins." },
+		{ "pos": Vector2(856, 618), "text": "In this bazaar, voice is currency." },
+		{ "pos": Vector2(46, 386), "text": "One last item to trade — time to haggle." },
+	]
+
 	_intro_panels.clear()
+	_intro_caption_labels.clear()
 	for i in range(4):
 		var tr := TextureRect.new()
 		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -602,52 +598,64 @@ func _build_intro_screen() -> void:
 		tr.visible = false
 		tr.modulate.a = 0.0
 		intro_screen.add_child(tr)
+
+		# Classic comic-book narration caption box placed at varied positions per panel
+		var cap_cfg: Dictionary = panel_captions[i]
+		var cap_box := PanelContainer.new()
+		cap_box.position = cap_cfg["pos"]
+		cap_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var cb_sb := StyleBoxFlat.new()
+		cb_sb.bg_color = Color("#F7EED8")
+		cb_sb.border_color = Color("#241B16")
+		cb_sb.set_border_width_all(2)
+		cb_sb.set_corner_radius_all(2)
+		cb_sb.shadow_color = Color(0.10, 0.07, 0.05, 0.72)
+		cb_sb.shadow_size = 1
+		cb_sb.shadow_offset = Vector2(3, 3)
+		cb_sb.content_margin_left = 12
+		cb_sb.content_margin_right = 12
+		cb_sb.content_margin_top = 6
+		cb_sb.content_margin_bottom = 6
+		cap_box.add_theme_stylebox_override("panel", cb_sb)
+		tr.add_child(cap_box)
+
+		var cap_lbl := Label.new()
+		cap_lbl.text = String(cap_cfg["text"])
+		cap_lbl.visible_characters = 0
+		cap_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cap_lbl.add_theme_font_size_override("font_size", 16)
+		cap_lbl.add_theme_color_override("font_color", Color("#241B16"))
+		cap_box.add_child(cap_lbl)
+
 		_intro_panels.append(tr)
+		_intro_caption_labels.append(cap_lbl)
 
-	var cap_pill := PanelContainer.new()
-	cap_pill.position = Vector2(48, 622)
-	cap_pill.size = Vector2(694, 56)
-	var cap_sb := _make_card_style(Color(0.08, 0.06, 0.05, 0.88), Color("#694B33"), 12)
-	cap_sb.set_border_width_all(2)
-	cap_sb.content_margin_top = 6
-	cap_sb.content_margin_bottom = 6
-	cap_pill.add_theme_stylebox_override("panel", cap_sb)
-	intro_screen.add_child(cap_pill)
-
-	_intro_hint_lbl = Label.new()
-	_intro_hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_intro_hint_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_intro_hint_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_intro_hint_lbl.add_theme_font_size_override("font_size", 19)
-	_intro_hint_lbl.add_theme_color_override("font_color", COL_CREAM)
-	_intro_hint_lbl.text = "Bungkam oleh waktu, pasar purba menanti suara pertamamu..."
-	cap_pill.add_child(_intro_hint_lbl)
-
+	# Click anywhere on any panel to reveal the next panel (or enter Marketplace on last panel)
 	var click_catch := Control.new()
 	click_catch.set_anchors_preset(Control.PRESET_FULL_RECT)
+	click_catch.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	click_catch.gui_input.connect(func(ev: InputEvent):
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 			_advance_comic_intro()
 	)
 	intro_screen.add_child(click_catch)
 
-	_intro_next_btn = Button.new()
-	_intro_next_btn.text = "LANJUT ▶"
-	_intro_next_btn.position = Vector2(960, 622)
-	_intro_next_btn.custom_minimum_size = Vector2(260, 58)
-	_intro_next_btn.size = Vector2(260, 58)
-	_intro_next_btn.add_theme_font_size_override("font_size", 20)
-	_style_button(_intro_next_btn, COL_ORANGE, COL_ORANGE_HOVER)
-	_intro_next_btn.pressed.connect(_advance_comic_intro)
-	intro_screen.add_child(_intro_next_btn)
-
+	# Frameless text-only "Lewati" button (no background box) in top-right corner
 	var skip_btn := Button.new()
-	skip_btn.text = "SKIP"
-	skip_btn.position = Vector2(760, 626)
-	skip_btn.custom_minimum_size = Vector2(180, 52)
-	skip_btn.size = Vector2(180, 52)
-	skip_btn.add_theme_font_size_override("font_size", 18)
-	_style_button(skip_btn, COL_TEAL, COL_TEAL_HOVER)
+	skip_btn.text = "Skip »"
+	skip_btn.flat = true
+	skip_btn.position = Vector2(1148, 4)
+	skip_btn.size = Vector2(118, 30)
+	skip_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	skip_btn.add_theme_font_size_override("font_size", 16)
+	skip_btn.add_theme_color_override("font_color", Color("#F6EFE2"))
+	skip_btn.add_theme_color_override("font_hover_color", Color("#FFE082"))
+	skip_btn.add_theme_color_override("font_pressed_color", Color("#DF6B35"))
+	skip_btn.add_theme_color_override("font_outline_color", Color("#1A130F"))
+	skip_btn.add_theme_constant_override("outline_size", 4)
+	for sb_name in ["normal", "hover", "pressed", "focus"]:
+		skip_btn.add_theme_stylebox_override(sb_name, StyleBoxEmpty.new())
+	_attach_click_sfx(skip_btn)
 	skip_btn.pressed.connect(func():
 		_intro_played = true
 		_switch_screen(Screen.MARKETPLACE)
@@ -658,10 +666,15 @@ func _build_intro_screen() -> void:
 func _start_comic_intro() -> void:
 	_intro_step = 0
 	_intro_timer = 0.0
-	for p in _intro_panels:
+	if _intro_type_tween != null and _intro_type_tween.is_valid():
+		_intro_type_tween.kill()
+	for i in range(_intro_panels.size()):
+		var p := _intro_panels[i]
 		p.visible = false
 		p.modulate.a = 0.0
 		p.position = Vector2(0, 14)
+		if i < _intro_caption_labels.size():
+			_intro_caption_labels[i].visible_characters = 0
 	_switch_screen(Screen.INTRO)
 	_reveal_comic_panel(0)
 
@@ -669,6 +682,13 @@ func _start_comic_intro() -> void:
 func _reveal_comic_panel(idx: int) -> void:
 	if idx < 0 or idx >= _intro_panels.size():
 		return
+	# Ensure any previously revealed panel finishes its typewriter cleanly
+	if _intro_type_tween != null and _intro_type_tween.is_valid():
+		_intro_type_tween.kill()
+	for prev_i in range(idx):
+		if prev_i < _intro_caption_labels.size():
+			_intro_caption_labels[prev_i].visible_characters = -1
+
 	var p := _intro_panels[idx]
 	p.visible = true
 	p.modulate.a = 0.0
@@ -678,16 +698,23 @@ func _reveal_comic_panel(idx: int) -> void:
 	tw.tween_property(p, "modulate:a", 1.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.tween_property(p, "position:y", 0.0, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_play_comic_fade(idx)
-	var captions := [
-		"Kota runtuh menjadi abu — keluar dari bungker menuju pasar terbuka...",
-		"Di balik debu reruntuhan, kehidupan masih bergemuruh.",
-		"Para pedagang hanya percaya pada irama dan gema vokal!",
-		"Ambil bekalmu. Saatnya menawar demi menemukan Suara Pertama!"
-	]
-	if _intro_hint_lbl != null and idx < captions.size():
-		_intro_hint_lbl.text = captions[idx]
+	var sfx_map := { 0: 1, 2: 3, 3: 4 }
+	if sfx_map.has(idx):
+		_play_panel_sfx(_intro_panel_sfx.get(sfx_map[idx], null))
+
+	# Smooth typewriter reveal for this panel's comic narration + typing SFX
+	if idx < _intro_caption_labels.size():
+		var lbl := _intro_caption_labels[idx]
+		var total_chars := lbl.text.length()
+		lbl.visible_characters = 0
+		var dur := clampf(float(total_chars) / 42.0, 0.42, 1.05)
+		_intro_type_tween = create_tween()
+		_intro_type_tween.tween_interval(0.16)
+		if _intro_typing_wav != null and not sfx_map.has(idx):
+			_intro_type_tween.tween_callback(func(): _play_panel_sfx(_intro_typing_wav))
+		_intro_type_tween.tween_property(lbl, "visible_characters", total_chars, dur)
 	if _intro_next_btn != null:
-		_intro_next_btn.text = "MASUK PASAR ▶" if idx >= 3 else "LANJUT ▶"
+		_intro_next_btn.text = "ENTER BAZAAR ▶" if idx >= 3 else "NEXT ▶"
 
 
 func _advance_comic_intro() -> void:
@@ -811,7 +838,7 @@ func _build_settings_overlay() -> void:
 	)
 
 	settings_to_market_btn = Button.new()
-	settings_to_market_btn.text = "KEMBALI KE PASAR"
+	settings_to_market_btn.text = "BACK TO MARKET"
 	settings_to_market_btn.custom_minimum_size = Vector2(280, 48)
 	settings_to_market_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	settings_to_market_btn.add_theme_font_size_override("font_size", 16)
@@ -967,7 +994,7 @@ func _build_inventory_overlay() -> void:
 	card.add_child(vbox)
 
 	var hdr := Label.new()
-	hdr.text = "TAS BARTER & SUARA"
+	hdr.text = "BARTER BAG & VOICES"
 	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hdr.add_theme_font_size_override("font_size", 28)
 	hdr.add_theme_color_override("font_color", COL_UMBER)
@@ -982,7 +1009,7 @@ func _build_inventory_overlay() -> void:
 	vbox.add_child(_inv_list_label)
 
 	var close_btn := Button.new()
-	close_btn.text = "TUTUP"
+	close_btn.text = "CLOSE"
 	close_btn.custom_minimum_size = Vector2(220, 48)
 	close_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close_btn.add_theme_font_size_override("font_size", 18)
@@ -1002,14 +1029,14 @@ func _build_inventory_overlay() -> void:
 func _open_inventory() -> void:
 	if _inv_list_label != null:
 		var lines := PackedStringArray()
-		lines.append("Barang Dibawa: %s" % state.get_item_name(state.current_item_id))
+		lines.append("Carrying: %s" % state.get_item_name(state.current_item_id))
 		lines.append("")
-		lines.append("Vokal Terbuka (%d / 4):" % state.unlocked_sounds.size())
+		lines.append("Unlocked Voices (%d / 4):" % state.unlocked_sounds.size())
 		for k in ["A", "S", "D", "F"]:
 			if state.unlocked_sounds.has(k):
 				lines.append("  ✓ [%s] \"%s\"" % [k, state.get_sound_vowel(k)])
 			else:
-				lines.append("  🔒 [%s] Terkunci" % k)
+				lines.append("  🔒 [%s] Locked" % k)
 		_inv_list_label.text = "\n".join(lines)
 	inventory_overlay.visible = true
 
@@ -1025,82 +1052,34 @@ func _build_marketplace_screen() -> void:
 	market_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(market_screen)
 
-	# TOP HUD BAR (Artist UI/text_block.png + BACK icon + clean page dots + ? Help)
-	var hud_card := PanelContainer.new()
-	hud_card.position = Vector2(28, 16)
-	hud_card.size = Vector2(1224, 62)
-	var hud_style := _make_tex_style("text_block", 36, 18, 36, 18)
-	hud_style.content_margin_left = 22
-	hud_style.content_margin_right = 22
-	hud_style.content_margin_top = 6
-	hud_style.content_margin_bottom = 6
-	hud_card.add_theme_stylebox_override("panel", hud_style)
-	market_screen.add_child(hud_card)
-
-	var top_bar := HBoxContainer.new()
-	top_bar.add_theme_constant_override("separation", 16)
-	hud_card.add_child(top_bar)
+	# Clean frameless top controls: Back (top-left) and Tutorial ? (top-right) only
+	market_item_label = null
+	market_sounds_box = null
+	market_page_dots.clear()
 
 	var back_menu_btn := TextureButton.new()
-	back_menu_btn.custom_minimum_size = Vector2(46, 40)
-	back_menu_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	back_menu_btn.position = Vector2(28, 22)
+	back_menu_btn.size = Vector2(52, 44)
 	back_menu_btn.ignore_texture_size = true
 	back_menu_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	back_menu_btn.tooltip_text = "Kembali ke Menu Utama"
+	back_menu_btn.tooltip_text = "Back to Main Menu"
 	if _ui_tex.has("BACK"):
 		back_menu_btn.texture_normal = _ui_tex["BACK"]
 	back_menu_btn.mouse_entered.connect(func(): back_menu_btn.modulate = Color(1.16, 1.12, 1.06))
 	back_menu_btn.mouse_exited.connect(func(): back_menu_btn.modulate = Color.WHITE)
 	_attach_click_sfx(back_menu_btn)
 	back_menu_btn.pressed.connect(func(): _switch_screen(Screen.TITLE))
-	top_bar.add_child(back_menu_btn)
-
-	market_item_label = Label.new()
-	market_item_label.add_theme_font_size_override("font_size", 17)
-	market_item_label.add_theme_color_override("font_color", COL_UMBER)
-	top_bar.add_child(market_item_label)
-
-	var vsep := ColorRect.new()
-	vsep.custom_minimum_size = Vector2(2, 26)
-	vsep.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	vsep.color = Color(0.41, 0.29, 0.20, 0.35)
-	top_bar.add_child(vsep)
-
-	market_sounds_box = HBoxContainer.new()
-	market_sounds_box.add_theme_constant_override("separation", 6)
-	market_sounds_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top_bar.add_child(market_sounds_box)
-
-	# Page indicator dots (1..4) in top-right
-	var dots_row := HBoxContainer.new()
-	dots_row.add_theme_constant_override("separation", 8)
-	dots_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	top_bar.add_child(dots_row)
-
-	market_page_dots.clear()
-	for i in range(state.npcs.size()):
-		var dot := Button.new()
-		dot.custom_minimum_size = Vector2(34, 34)
-		dot.text = str(i + 1)
-		dot.add_theme_font_size_override("font_size", 14)
-		var idx := i
-		dot.pressed.connect(func():
-			var dir := signi(idx - state.selected_npc_index)
-			state.selected_npc_index = idx
-			_refresh_marketplace(dir)
-		)
-		dots_row.add_child(dot)
-		market_page_dots.append(dot)
+	market_screen.add_child(back_menu_btn)
 
 	var help_btn := Button.new()
-	help_btn.custom_minimum_size = Vector2(38, 34)
-	help_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	help_btn.position = Vector2(1208, 22)
+	help_btn.size = Vector2(44, 44)
 	help_btn.text = "?"
-	help_btn.tooltip_text = "Mulai Tutorial Interaktif"
-	help_btn.add_theme_font_size_override("font_size", 17)
+	help_btn.tooltip_text = "Start Interactive Tutorial"
+	help_btn.add_theme_font_size_override("font_size", 20)
 	_style_button(help_btn, COL_TEAL, COL_TEAL_HOVER)
 	help_btn.pressed.connect(func(): _start_playable_tutorial())
-	top_bar.add_child(help_btn)
+	market_screen.add_child(help_btn)
 
 	# LEFT / RIGHT PAGE ARROWS
 	var prev_btn := Button.new()
@@ -1149,93 +1128,108 @@ func _build_marketplace_screen() -> void:
 
 	market_hero_name = Label.new()
 	market_hero_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	market_hero_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	market_hero_name.add_theme_font_size_override("font_size", 22)
 	market_hero_name.add_theme_color_override("font_color", COL_CREAM)
 	np_v.add_child(market_hero_name)
 
 	market_hero_status = Label.new()
 	market_hero_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	market_hero_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	market_hero_status.add_theme_font_size_override("font_size", 14)
+	market_hero_status.visible = false
 	np_v.add_child(market_hero_status)
 
-	# Bottom-left quick Inventory notebook button (UI/inventory-in-game.png)
-	var inv_btn := TextureButton.new()
-	inv_btn.position = Vector2(26, 618)
-	inv_btn.size = Vector2(126, 64)
-	inv_btn.ignore_texture_size = true
-	inv_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	inv_btn.tooltip_text = "Lihat Tas Barter & Vokal"
-	if _ui_tex.has("inventory-in-game"):
-		inv_btn.texture_normal = _ui_tex["inventory-in-game"]
-	inv_btn.mouse_entered.connect(func(): inv_btn.modulate = Color(1.10, 1.07, 1.0))
-	inv_btn.mouse_exited.connect(func(): inv_btn.modulate = Color.WHITE)
-	_attach_click_sfx(inv_btn)
-	inv_btn.pressed.connect(_open_inventory)
-	market_screen.add_child(inv_btn)
-
-	# RIGHT SIDE INFO & ACTION CARD (UI/MENU_CARD.png)
+	# RIGHT SIDE INFO & ACTION CARD (Artist UI/card.png — wooden clipboard + craft paper + nailed top strip)
 	var panel := PanelContainer.new()
-	panel.position = Vector2(640, 122)
-	panel.size = Vector2(536, 506)
-	var p_style := _make_tex_style("MENU_CARD", 34, 30, 34, 30)
-	p_style.content_margin_left = 30
-	p_style.content_margin_right = 30
-	p_style.content_margin_top = 24
-	p_style.content_margin_bottom = 22
+	panel.position = Vector2(636, 114)
+	panel.size = Vector2(544, 522)
+	var p_style := _make_tex_style("card" if _ui_tex.has("card") else "MENU_CARD", 56, 84, 56, 44)
+	p_style.content_margin_left = 48
+	p_style.content_margin_right = 48
+	p_style.content_margin_top = 96
+	p_style.content_margin_bottom = 34
 	panel.add_theme_stylebox_override("panel", p_style)
 	market_screen.add_child(panel)
 
 	var p_vbox := VBoxContainer.new()
 	p_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	p_vbox.add_theme_constant_override("separation", 12)
+	p_vbox.add_theme_constant_override("separation", 18)
 	panel.add_child(p_vbox)
 
-	market_stage_label = Label.new()
-	market_stage_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	market_stage_label.add_theme_font_size_override("font_size", 13)
-	market_stage_label.add_theme_color_override("font_color", COL_TEAL)
-	p_vbox.add_child(market_stage_label)
-
+	# Clipboard top nailed strip title: "Trade Offer" (so NPC name appears only once under portrait)
 	panel_npc_title = Label.new()
+	panel_npc_title.text = "Trade Offer"
+	panel_npc_title.position = Vector2(760, 150)
+	panel_npc_title.size = Vector2(296, 48)
 	panel_npc_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	panel_npc_title.add_theme_font_size_override("font_size", 28)
+	panel_npc_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	panel_npc_title.add_theme_font_size_override("font_size", 26)
 	panel_npc_title.add_theme_color_override("font_color", COL_UMBER)
-	p_vbox.add_child(panel_npc_title)
+	market_screen.add_child(panel_npc_title)
 
-	var divider := ColorRect.new()
-	divider.custom_minimum_size = Vector2(220, 2)
-	divider.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	divider.color = Color(0.41, 0.29, 0.20, 0.30)
-	p_vbox.add_child(divider)
+	# Developer quick button to preview Outro Comic Strip
+	var m_dev_outro := Button.new()
+	m_dev_outro.text = "DEV: OUTRO"
+	m_dev_outro.position = Vector2(1134, 672)
+	m_dev_outro.size = Vector2(126, 34)
+	m_dev_outro.add_theme_font_size_override("font_size", 13)
+	_style_button(m_dev_outro, Color(0.18, 0.14, 0.11, 0.86), COL_ORANGE)
+	m_dev_outro.pressed.connect(func(): _switch_screen(Screen.ENDING))
+	market_screen.add_child(m_dev_outro)
 
-	# Visual Barter Row: Asking for [box] -> Offering [box]
-	var trade_row := HBoxContainer.new()
-	trade_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	trade_row.add_theme_constant_override("separation", 20)
-	p_vbox.add_child(trade_row)
+	# Unified Open Spiral Book (UI/inventory-in-game.png): Left page = Asking for, Right page = Offering
+	var trade_book := Control.new()
+	trade_book.custom_minimum_size = Vector2(408, 200)
+	trade_book.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	p_vbox.add_child(trade_book)
 
+	var book_shadow := Panel.new()
+	book_shadow.position = Vector2(2, 3)
+	book_shadow.size = Vector2(404, 194)
+	book_shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bs_sb := StyleBoxFlat.new()
+	bs_sb.bg_color = Color(0, 0, 0, 0)
+	bs_sb.shadow_color = Color(0.16, 0.10, 0.05, 0.22)
+	bs_sb.shadow_size = 10
+	bs_sb.shadow_offset = Vector2(2, 5)
+	bs_sb.corner_radius_top_left = 8
+	bs_sb.corner_radius_top_right = 8
+	bs_sb.corner_radius_bottom_left = 8
+	bs_sb.corner_radius_bottom_right = 8
+	book_shadow.add_theme_stylebox_override("panel", bs_sb)
+	trade_book.add_child(book_shadow)
+
+	var book_tex := TextureRect.new()
+	book_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	book_tex.stretch_mode = TextureRect.STRETCH_SCALE
+	book_tex.position = Vector2.ZERO
+	book_tex.size = Vector2(408, 200)
+	book_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _ui_tex.has("inventory-in-game"):
+		book_tex.texture = _ui_tex["inventory-in-game"]
+	trade_book.add_child(book_tex)
+
+	# Left Page: Asking for
 	var ask_col := VBoxContainer.new()
+	ask_col.position = Vector2(14, 10)
+	ask_col.size = Vector2(160, 180)
 	ask_col.alignment = BoxContainer.ALIGNMENT_CENTER
-	ask_col.add_theme_constant_override("separation", 4)
-	trade_row.add_child(ask_col)
+	ask_col.add_theme_constant_override("separation", 2)
+	trade_book.add_child(ask_col)
 
 	var ask_hdr := Label.new()
 	ask_hdr.text = "Asking for"
 	ask_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ask_hdr.add_theme_font_size_override("font_size", 13)
+	ask_hdr.add_theme_font_size_override("font_size", 14)
 	ask_hdr.add_theme_color_override("font_color", COL_INK)
 	ask_col.add_child(ask_hdr)
 
-	var ask_frame := PanelContainer.new()
-	ask_frame.custom_minimum_size = Vector2(142, 122)
-	ask_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	ask_col.add_child(ask_frame)
-
 	market_ask_box = ItemSlotWidget.new()
-	market_ask_box.set_card_bg(_ui_tex.get("our-item-card", null), -10.0)
-	market_ask_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	market_ask_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	ask_frame.add_child(market_ask_box)
+	market_ask_box.set_transparent_bg(true)
+	market_ask_box.custom_minimum_size = Vector2(138, 124)
+	market_ask_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ask_col.add_child(market_ask_box)
 
 	market_ask_name = Label.new()
 	market_ask_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1243,44 +1237,36 @@ func _build_marketplace_screen() -> void:
 	market_ask_name.add_theme_color_override("font_color", COL_UMBER)
 	ask_col.add_child(market_ask_name)
 
-	var arrow_lbl := Label.new()
-	arrow_lbl.text = "→"
-	arrow_lbl.add_theme_font_size_override("font_size", 32)
-	arrow_lbl.add_theme_color_override("font_color", COL_ORANGE)
-	trade_row.add_child(arrow_lbl)
-
+	# Right Page: Offering
 	var off_col := VBoxContainer.new()
+	off_col.position = Vector2(234, 10)
+	off_col.size = Vector2(160, 180)
 	off_col.alignment = BoxContainer.ALIGNMENT_CENTER
-	off_col.add_theme_constant_override("separation", 4)
-	trade_row.add_child(off_col)
+	off_col.add_theme_constant_override("separation", 2)
+	trade_book.add_child(off_col)
 
 	var off_hdr := Label.new()
 	off_hdr.text = "Offering"
 	off_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	off_hdr.add_theme_font_size_override("font_size", 13)
+	off_hdr.add_theme_font_size_override("font_size", 14)
 	off_hdr.add_theme_color_override("font_color", COL_INK)
 	off_col.add_child(off_hdr)
 
-	var off_frame := PanelContainer.new()
-	off_frame.custom_minimum_size = Vector2(124, 122)
-	off_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	off_col.add_child(off_frame)
-
 	market_offer_box = ItemSlotWidget.new()
-	market_offer_box.set_card_bg(_ui_tex.get("rival-item-card", null), 8.0)
-	market_offer_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	market_offer_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	off_frame.add_child(market_offer_box)
+	market_offer_box.set_transparent_bg(true)
+	market_offer_box.custom_minimum_size = Vector2(138, 124)
+	market_offer_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	off_col.add_child(market_offer_box)
 
 	market_offer_name = Label.new()
 	market_offer_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	market_offer_name.add_theme_font_size_override("font_size", 14)
+	market_offer_name.add_theme_font_size_override("font_size", 15)
 	market_offer_name.add_theme_color_override("font_color", COL_UMBER)
 	off_col.add_child(market_offer_name)
 
-	# Stacked Action Buttons (clear primary vs secondary hierarchy)
+	# Stacked Action Buttons (matched typography size for EASY HAGGLE and BOLD HAGGLE)
 	btn_safe = Button.new()
-	btn_safe.custom_minimum_size = Vector2(410, 54)
+	btn_safe.custom_minimum_size = Vector2(410, 52)
 	btn_safe.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	btn_safe.add_theme_font_size_override("font_size", 17)
 	_style_button(btn_safe, COL_TEAL, COL_TEAL_HOVER)
@@ -1288,19 +1274,12 @@ func _build_marketplace_screen() -> void:
 	p_vbox.add_child(btn_safe)
 
 	btn_risky = Button.new()
-	btn_risky.custom_minimum_size = Vector2(410, 50)
+	btn_risky.custom_minimum_size = Vector2(410, 52)
 	btn_risky.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	btn_risky.add_theme_font_size_override("font_size", 15)
+	btn_risky.add_theme_font_size_override("font_size", 17)
 	_style_button(btn_risky, COL_ORANGE, COL_ORANGE_HOVER)
 	btn_risky.pressed.connect(func(): _begin_selected_negotiation(true))
 	p_vbox.add_child(btn_risky)
-
-	var nav_hint := Label.new()
-	nav_hint.text = "← / →  Ganti Pedagang    •    Enter  Mulai Negosiasi"
-	nav_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	nav_hint.add_theme_font_size_override("font_size", 12)
-	nav_hint.add_theme_color_override("font_color", Color("#7A6858"))
-	p_vbox.add_child(nav_hint)
 
 
 func _build_negotiation_screen() -> void:
@@ -1320,22 +1299,22 @@ func _build_negotiation_screen() -> void:
 	neg_hud.pivot_offset = Vector2(640, 360)
 	neg_screen.add_child(neg_hud)
 
-	# Top-right MENU button (pinned to neg_hud, styled with cream paper tag button-menu-in-game)
+	# Top-right MENU button shifted right so the red string exits off the right screen edge cleanly
 	menu_btn = Button.new()
 	menu_btn.text = "MENU"
-	menu_btn.position = Vector2(1126, 8)
-	menu_btn.size = Vector2(142, 52)
+	menu_btn.position = Vector2(1152, 8)
+	menu_btn.size = Vector2(154, 52)
 	menu_btn.add_theme_font_size_override("font_size", 16)
 	_attach_click_sfx(menu_btn)
-	var m_norm := _make_tex_style("button-menu-in-game", 16, 12, 34, 12)
-	m_norm.content_margin_left = 10
-	m_norm.content_margin_right = 34
-	var m_hov := _make_tex_style("button-menu-in-game", 16, 12, 34, 12, Color(1.08, 1.04, 0.98))
-	m_hov.content_margin_left = 10
-	m_hov.content_margin_right = 34
-	var m_prs := _make_tex_style("button-menu-in-game", 16, 12, 34, 12, Color(0.86, 0.82, 0.78))
-	m_prs.content_margin_left = 10
-	m_prs.content_margin_right = 34
+	var m_norm := _make_tex_style("button-menu-in-game", 14, 12, 52, 12)
+	m_norm.content_margin_left = 4
+	m_norm.content_margin_right = 56
+	var m_hov := _make_tex_style("button-menu-in-game", 14, 12, 52, 12, Color(1.08, 1.04, 0.98))
+	m_hov.content_margin_left = 4
+	m_hov.content_margin_right = 56
+	var m_prs := _make_tex_style("button-menu-in-game", 14, 12, 52, 12, Color(0.86, 0.82, 0.78))
+	m_prs.content_margin_left = 4
+	m_prs.content_margin_right = 56
 	menu_btn.add_theme_stylebox_override("normal", m_norm)
 	menu_btn.add_theme_stylebox_override("hover", m_hov)
 	menu_btn.add_theme_stylebox_override("pressed", m_prs)
@@ -1350,7 +1329,7 @@ func _build_negotiation_screen() -> void:
 
 	# Top-center BAR NEGO + Warning Pill (pinned to neg_hud)
 	bar_lbl = Label.new()
-	bar_lbl.text = "BAR NEGO"
+	bar_lbl.text = "DEAL BAR"
 	bar_lbl.position = Vector2(140, 26)
 	bar_lbl.size = Vector2(120, 22)
 	bar_lbl.add_theme_font_size_override("font_size", 14)
@@ -1399,44 +1378,61 @@ func _build_negotiation_screen() -> void:
 	p_hdr.add_theme_color_override("font_color", COL_UMBER)
 	pv.add_child(p_hdr)
 
-	var items_row := HBoxContainer.new()
-	items_row.add_theme_constant_override("separation", 16)
-	pv.add_child(items_row)
+	var items_book := Control.new()
+	items_book.custom_minimum_size = Vector2(290, 152)
+	items_book.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	pv.add_child(items_book)
 
-	# Barang dibawa
+	var neg_book_tex := TextureRect.new()
+	neg_book_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	neg_book_tex.stretch_mode = TextureRect.STRETCH_SCALE
+	neg_book_tex.position = Vector2.ZERO
+	neg_book_tex.size = Vector2(290, 152)
+	neg_book_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if _ui_tex.has("inventory-in-game"):
+		neg_book_tex.texture = _ui_tex["inventory-in-game"]
+	items_book.add_child(neg_book_tex)
+
+	# Left page: Your Item
 	var c_col := VBoxContainer.new()
-	c_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	items_row.add_child(c_col)
+	c_col.position = Vector2(8, 6)
+	c_col.size = Vector2(114, 140)
+	c_col.alignment = BoxContainer.ALIGNMENT_CENTER
+	c_col.add_theme_constant_override("separation", 2)
+	items_book.add_child(c_col)
 	var c_lbl := Label.new()
-	c_lbl.text = "Barang dibawa"
+	c_lbl.text = "Your Item"
 	c_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	c_lbl.add_theme_font_size_override("font_size", 13)
+	c_lbl.add_theme_font_size_override("font_size", 12)
 	c_lbl.add_theme_color_override("font_color", COL_INK)
 	c_col.add_child(c_lbl)
 	carried_item_box = ItemSlotWidget.new()
-	carried_item_box.set_card_bg(_ui_tex.get("our-item-card", null), -10.0)
-	carried_item_box.custom_minimum_size = Vector2(142, 118)
+	carried_item_box.set_transparent_bg(true)
+	carried_item_box.custom_minimum_size = Vector2(96, 94)
 	carried_item_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	c_col.add_child(carried_item_box)
 	carried_item_name = Label.new()
 	carried_item_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	carried_item_name.add_theme_font_size_override("font_size", 14)
+	carried_item_name.add_theme_font_size_override("font_size", 13)
 	carried_item_name.add_theme_color_override("font_color", COL_INK)
 	c_col.add_child(carried_item_name)
 
-	# Barang diminta (reward target)
+	# Right page: Target Item
 	var w_col := VBoxContainer.new()
-	w_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	items_row.add_child(w_col)
+	w_col.position = Vector2(168, 6)
+	w_col.size = Vector2(114, 140)
+	w_col.alignment = BoxContainer.ALIGNMENT_CENTER
+	w_col.add_theme_constant_override("separation", 2)
+	items_book.add_child(w_col)
 	var w_lbl := Label.new()
-	w_lbl.text = "Barang diminta"
+	w_lbl.text = "Target Item"
 	w_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	w_lbl.add_theme_font_size_override("font_size", 13)
+	w_lbl.add_theme_font_size_override("font_size", 12)
 	w_lbl.add_theme_color_override("font_color", COL_INK)
 	w_col.add_child(w_lbl)
 	wanted_item_box = ItemSlotWidget.new()
-	wanted_item_box.set_card_bg(_ui_tex.get("rival-item-card", null), 8.0)
-	wanted_item_box.custom_minimum_size = Vector2(124, 118)
+	wanted_item_box.set_transparent_bg(true)
+	wanted_item_box.custom_minimum_size = Vector2(96, 94)
 	wanted_item_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	w_col.add_child(wanted_item_box)
 	wanted_item_name = Label.new()
@@ -1446,13 +1442,13 @@ func _build_negotiation_screen() -> void:
 	w_col.add_child(wanted_item_name)
 
 	round_label = Label.new()
-	round_label.text = "Ronde 1/2"
+	round_label.text = "Round 1/2"
 	round_label.add_theme_font_size_override("font_size", 17)
 	round_label.add_theme_color_override("font_color", COL_UMBER)
 	pv.add_child(round_label)
 
 	var suara_lbl := Label.new()
-	suara_lbl.text = "Suara (A / S / D / F)"
+	suara_lbl.text = "Voices"
 	suara_lbl.add_theme_font_size_override("font_size", 14)
 	suara_lbl.add_theme_color_override("font_color", COL_INK)
 	pv.add_child(suara_lbl)
@@ -1488,7 +1484,7 @@ func _build_negotiation_screen() -> void:
 	judgement_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.55))
 	judgement_label.add_theme_constant_override("shadow_offset_x", 3)
 	judgement_label.add_theme_constant_override("shadow_offset_y", 3)
-	judgement_label.text = "SIAP!"
+	judgement_label.text = "READY!"
 	neg_hud.add_child(judgement_label)
 
 	# RIGHT-CENTER NPC SHOWCASE (enlarged & lowered so bottom rests flush against TMPT BEAT box)
@@ -1522,56 +1518,39 @@ func _build_negotiation_screen() -> void:
 	player_vocal_pop.visible = false
 	neg_stage.add_child(player_vocal_pop)
 
-	# Mood pill top-right near NPC portrait ("Normal")
+	# Hidden legacy mood label ref (NPC face art already expresses mood directly)
 	var mood_pill := PanelContainer.new()
-	mood_pill.position = Vector2(326, 10)
-	mood_pill.size = Vector2(118, 32)
-	var mp_style := _make_card_style(COL_CREAM, COL_UMBER, 14)
-	mp_style.content_margin_top = 2
-	mp_style.content_margin_bottom = 2
-	mood_pill.add_theme_stylebox_override("panel", mp_style)
+	mood_pill.visible = false
 	npc_inner.add_child(mood_pill)
 
 	npc_mood_label = Label.new()
-	npc_mood_label.text = "Normal"
-	npc_mood_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	npc_mood_label.add_theme_font_size_override("font_size", 14)
-	npc_mood_label.add_theme_color_override("font_color", COL_INK)
+	npc_mood_label.text = ""
 	mood_pill.add_child(npc_mood_label)
 
-	# Speech bubble coming from the NPC's mouth — ONLY for NPC spoken words/vocals
+	# Speech bubble using Artist UI/balon.png — ONLY for NPC spoken words/vocals
 	var bubble_wrap := Control.new()
-	bubble_wrap.position = Vector2(562, 178)
-	bubble_wrap.size = Vector2(204, 108)
+	bubble_wrap.position = Vector2(552, 166)
+	bubble_wrap.size = Vector2(214, 134)
 	neg_stage.add_child(bubble_wrap)
-
-	var tail := Polygon2D.new()
-	tail.polygon = PackedVector2Array([
-		Vector2(170, 44),
-		Vector2(204, 56),
-		Vector2(170, 68)
-	])
-	tail.color = COL_UMBER
-	bubble_wrap.add_child(tail)
-
-	var tail_inner := Polygon2D.new()
-	tail_inner.polygon = PackedVector2Array([
-		Vector2(166, 47),
-		Vector2(197, 56),
-		Vector2(166, 65)
-	])
-	tail_inner.color = COL_CREAM
-	bubble_wrap.add_child(tail_inner)
 
 	var speech_bubble := PanelContainer.new()
 	speech_bubble.position = Vector2(0, 0)
-	speech_bubble.size = Vector2(174, 108)
-	var sb_style := _make_card_style(COL_CREAM, COL_UMBER, 16)
-	sb_style.content_margin_left = 12
-	sb_style.content_margin_right = 12
-	sb_style.content_margin_top = 10
-	sb_style.content_margin_bottom = 10
-	speech_bubble.add_theme_stylebox_override("panel", sb_style)
+	speech_bubble.size = Vector2(214, 134)
+	if _ui_tex.has("balon"):
+		var sb_tex := StyleBoxTexture.new()
+		sb_tex.texture = _ui_tex["balon"]
+		sb_tex.content_margin_left = 18
+		sb_tex.content_margin_right = 18
+		sb_tex.content_margin_top = 14
+		sb_tex.content_margin_bottom = 32
+		speech_bubble.add_theme_stylebox_override("panel", sb_tex)
+	else:
+		var sb_style := _make_card_style(COL_CREAM, COL_UMBER, 16)
+		sb_style.content_margin_left = 12
+		sb_style.content_margin_right = 12
+		sb_style.content_margin_top = 10
+		sb_style.content_margin_bottom = 10
+		speech_bubble.add_theme_stylebox_override("panel", sb_style)
 	bubble_wrap.add_child(speech_bubble)
 
 	npc_speech_label = Label.new()
@@ -1607,14 +1586,6 @@ func _build_negotiation_screen() -> void:
 	beat_bar.setup(manager, clock, state)
 	neg_hud.add_child(beat_bar)
 
-	shortcut_lbl = Label.new()
-	shortcut_lbl.position = Vector2(140, 676)
-	shortcut_lbl.size = Vector2(560, 20)
-	shortcut_lbl.text = "[A / S / D / F] Vokal   •   [R] Ulang Instan   •   [ESC] Menu"
-	shortcut_lbl.add_theme_font_size_override("font_size", 13)
-	shortcut_lbl.add_theme_color_override("font_color", Color("#E8DEC3"))
-	neg_hud.add_child(shortcut_lbl)
-
 	red_flash = ColorRect.new()
 	red_flash.set_anchors_preset(Control.PRESET_FULL_RECT)
 	red_flash.color = Color(0.9, 0.15, 0.12, 0.0)
@@ -1648,7 +1619,7 @@ func _build_negotiation_screen() -> void:
 	rv.add_child(result_reward_wrap)
 
 	var rew_hdr := Label.new()
-	rew_hdr.text = "ITEM DIPEROLEH"
+	rew_hdr.text = "ITEM ACQUIRED"
 	rew_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rew_hdr.add_theme_font_size_override("font_size", 13)
 	rew_hdr.add_theme_color_override("font_color", COL_TEAL)
@@ -1696,50 +1667,160 @@ func _build_negotiation_screen() -> void:
 	r_btns.add_child(result_secondary_btn)
 
 
+func _load_looping_bgm(res_path: String) -> AudioStream:
+	if not ResourceLoader.exists(res_path):
+		return null
+	var loaded := load(res_path)
+	if loaded is AudioStreamWAV:
+		var wav: AudioStreamWAV = loaded.duplicate()
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav.loop_begin = 0
+		wav.loop_end = int(round(wav.get_length() * float(wav.mix_rate)))
+		return wav
+	return loaded as AudioStream
+
+
+func _play_panel_sfx(wav: AudioStream) -> void:
+	if _panel_sfx_player != null and wav != null:
+		_panel_sfx_player.stream = wav
+		_panel_sfx_player.play()
+
+
 func _build_ending_screen() -> void:
 	ending_screen = Control.new()
 	ending_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(ending_screen)
 
+	# 1. Artist Outro Comic Strip (3 pages: 1.1+1.2 -> 2 -> 3.1+3.2) shown first on ending!
+	_outro_container = Control.new()
+	_outro_container.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ending_screen.add_child(_outro_container)
+
+	var o_bg := TextureRect.new()
+	o_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	o_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	o_bg.stretch_mode = TextureRect.STRETCH_SCALE
+	var o_bg_p := "res://assets/drive/ASSET/komikOutro/background.png"
+	if ResourceLoader.exists(o_bg_p):
+		o_bg.texture = load(o_bg_p) as Texture2D
+	_outro_container.add_child(o_bg)
+
+	var outro_defs := [
+		{ "path": "res://assets/drive/ASSET/komikOutro/1/1.1.png", "page": 0, "sfx": 1 },
+		{ "path": "res://assets/drive/ASSET/komikOutro/1/1.2.png", "page": 0, "sfx": 2 },
+		{ "path": "res://assets/drive/ASSET/komikOutro/2/2.png", "page": 1, "sfx": 3 },
+		{ "path": "res://assets/drive/ASSET/komikOutro/3/3.1.png", "page": 2, "sfx": 4 },
+		{ "path": "res://assets/drive/ASSET/komikOutro/3/3.2.png", "page": 2, "sfx": 0 },
+	]
+	_outro_steps.clear()
+	for d in outro_defs:
+		var tr := TextureRect.new()
+		tr.set_anchors_preset(Control.PRESET_FULL_RECT)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if ResourceLoader.exists(String(d["path"])):
+			tr.texture = load(String(d["path"])) as Texture2D
+		tr.visible = false
+		_outro_container.add_child(tr)
+		_outro_steps.append({ "node": tr, "page": int(d["page"]), "sfx": int(d["sfx"]) })
+
+	var o_click := Control.new()
+	o_click.set_anchors_preset(Control.PRESET_FULL_RECT)
+	o_click.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	o_click.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			_advance_outro_comic()
+	)
+	_outro_container.add_child(o_click)
+
+	var o_skip := Button.new()
+	o_skip.text = "Skip »"
+	o_skip.flat = true
+	o_skip.position = Vector2(1148, 4)
+	o_skip.size = Vector2(118, 30)
+	o_skip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	o_skip.add_theme_font_size_override("font_size", 16)
+	o_skip.add_theme_color_override("font_color", Color("#F6EFE2"))
+	o_skip.add_theme_color_override("font_hover_color", Color("#FFE082"))
+	o_skip.add_theme_color_override("font_outline_color", Color("#1A130F"))
+	o_skip.add_theme_constant_override("outline_size", 4)
+	for sb_name in ["normal", "hover", "pressed", "focus"]:
+		o_skip.add_theme_stylebox_override(sb_name, StyleBoxEmpty.new())
+	_attach_click_sfx(o_skip)
+	o_skip.pressed.connect(func(): _show_ending_card())
+	_outro_container.add_child(o_skip)
+
+	# 2. Final Ending Card (with attached "THE END" top title placeholder; dynamic Easy vs Bold Master text)
+	var end_wrap := Control.new()
+	end_wrap.set_anchors_preset(Control.PRESET_CENTER)
+	end_wrap.offset_left = -360
+	end_wrap.offset_right = 360
+	end_wrap.offset_top = -215
+	end_wrap.offset_bottom = 215
+	end_wrap.visible = false
+	ending_screen.add_child(end_wrap)
+	_outro_card = end_wrap
+
 	var card := PanelContainer.new()
-	card.set_anchors_preset(Control.PRESET_CENTER)
-	card.offset_left = -360
-	card.offset_right = 360
-	card.offset_top = -190
-	card.offset_bottom = 190
-	card.add_theme_stylebox_override("panel", _make_tex_style("MENU_CARD", 38, 32, 38, 32))
-	ending_screen.add_child(card)
+	card.position = Vector2(0, 34)
+	card.size = Vector2(720, 386)
+	var ec_sb := _make_tex_style("MENU_CARD", 38, 32, 38, 32)
+	ec_sb.content_margin_left = 48
+	ec_sb.content_margin_right = 48
+	ec_sb.content_margin_top = 44
+	ec_sb.content_margin_bottom = 32
+	card.add_theme_stylebox_override("panel", ec_sb)
+	end_wrap.add_child(card)
+
+	# Attached "THE END" top title placeholder overlapping the top edge of the card
+	var title_tag := PanelContainer.new()
+	title_tag.position = Vector2(215, 0)
+	title_tag.size = Vector2(290, 62)
+	var tt_sb := _make_tex_style("text_block", 30, 14, 30, 14)
+	tt_sb.content_margin_left = 20
+	tt_sb.content_margin_right = 20
+	tt_sb.content_margin_top = 8
+	tt_sb.content_margin_bottom = 8
+	title_tag.add_theme_stylebox_override("panel", tt_sb)
+	end_wrap.add_child(title_tag)
+
+	_ending_title_tag = Label.new()
+	_ending_title_tag.text = "THE END"
+	_ending_title_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ending_title_tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_ending_title_tag.add_theme_font_size_override("font_size", 28)
+	_ending_title_tag.add_theme_color_override("font_color", COL_UMBER)
+	title_tag.add_child(_ending_title_tag)
 
 	var vbox := VBoxContainer.new()
 	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 18)
+	vbox.add_theme_constant_override("separation", 20)
 	card.add_child(vbox)
 
-	var badge := Label.new()
-	badge.text = "★  THE FIRST VOICE DIPEROLEH!  ★"
-	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	badge.add_theme_font_size_override("font_size", 36)
-	badge.add_theme_color_override("font_color", COL_ORANGE)
-	vbox.add_child(badge)
+	_ending_badge = Label.new()
+	_ending_badge.text = "TOO BAD"
+	_ending_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ending_badge.add_theme_font_size_override("font_size", 42)
+	_ending_badge.add_theme_color_override("font_color", COL_ORANGE)
+	vbox.add_child(_ending_badge)
 
-	var desc := Label.new()
-	desc.text = "Keempat pedagang takluk oleh irama vokalmu.\nManusia kembali menemukan suara pertamanya!"
-	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	desc.add_theme_font_size_override("font_size", 19)
-	desc.add_theme_color_override("font_color", COL_INK)
-	vbox.add_child(desc)
+	_ending_desc = Label.new()
+	_ending_desc.text = "All you did is for nothing xixixi"
+	_ending_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ending_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ending_desc.custom_minimum_size = Vector2(580, 0)
+	_ending_desc.add_theme_font_size_override("font_size", 22)
+	_ending_desc.add_theme_color_override("font_color", COL_INK)
+	vbox.add_child(_ending_desc)
 
-	var again_btn := Button.new()
-	again_btn.text = "MAIN LAGI"
-	again_btn.custom_minimum_size = Vector2(220, 54)
-	again_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	again_btn.add_theme_font_size_override("font_size", 22)
-	_style_button(again_btn, COL_ORANGE, COL_ORANGE_HOVER)
-	again_btn.pressed.connect(func():
-		state.reset_progress()
-		_switch_screen(Screen.MARKETPLACE)
-	)
-	vbox.add_child(again_btn)
+	_ending_btn = Button.new()
+	_ending_btn.text = "TRY BOLD HAGGLE"
+	_ending_btn.custom_minimum_size = Vector2(280, 56)
+	_ending_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_ending_btn.add_theme_font_size_override("font_size", 21)
+	_style_button(_ending_btn, COL_ORANGE, COL_ORANGE_HOVER)
+	vbox.add_child(_ending_btn)
 
 
 func _build_howto_overlay() -> void:
@@ -1764,7 +1845,7 @@ func _start_playable_tutorial() -> void:
 
 	var tutorial_npc := {
 		"npc_id": "elder_trader",
-		"display_name": "Elder Trader (Latihan)",
+		"display_name": "Elder Trader (Practice)",
 		"stage": "Tutorial",
 		"bpm": 70,
 		"risky_bpm_bonus": 0,
@@ -1804,12 +1885,12 @@ func _start_playable_tutorial() -> void:
 
 	# Step 1: Spotlight PLAYER card (Barang dibawa/diminta & Sound buttons)
 	tutorial_spotlight.show_coach(
-		"TUTORIAL LANGSUNG  •  TAHAP 1 / 6",
-		"Kenali Kartu PLAYER & Vokal",
-		"Di kiri adalah infomu: Barang dibawa, Barang diminta, ronde aktif, dan tombol vokal yang sudah terbuka ([A]).",
+		"STEP 1 / 6",
+		"Meet Your PLAYER Card & Voices",
+		"On the left is your status: Your Item, Target Item, current round, and unlocked voice keys ([A]).",
 		Rect2(134, 112, 354, 390),
 		Vector2(520, 210),
-		"LANJUT ▶",
+		"NEXT ▶",
 		false,
 		false
 	)
@@ -1833,21 +1914,21 @@ func _on_tutorial_continue() -> void:
 		TutStage.INTRO_PLAYER:
 			tut_stage = TutStage.INTRO_NPC
 			tutorial_spotlight.show_coach(
-				"TUTORIAL LANGSUNG  •  TAHAP 2 / 6",
-				"Dengarkan Suara Pedagang",
-				"Di kanan adalah Elder Trader. Saat gilirannya, ia menyanyikan pola vokal lewat suara & bubble chat. Dengarkan iramanya pelan-pelan!",
+				"STEP 2 / 6",
+				"Listen to the Trader",
+				"On the right is the Elder Trader. On her turn, she sings a vocal pattern through voice & speech bubbles. Listen to her rhythm!",
 				Rect2(666, 122, 576, 408),
 				Vector2(160, 210),
-				"DENGARKAN NPC ▶",
+				"LISTEN TO NPC ▶",
 				false,
 				false
 			)
 		TutStage.INTRO_NPC:
 			tut_stage = TutStage.LISTEN_NPC
 			tutorial_spotlight.show_coach(
-				"TUTORIAL LANGSUNG  •  TAHAP 2 / 6",
-				"Dengarkan Pola Suara NPC...",
-				"Perhatikan pola vokal AA di bubble chat. Not [A] milikmu akan meluncur pelan dari kanan!",
+				"STEP 2 / 6",
+				"Listen to the NPC Pattern...",
+				"Watch the AA pattern in the speech bubble. Your [A] notes will glide in smoothly from the right!",
 				Rect2(),
 				Vector2(410, 118),
 				"",
@@ -1858,9 +1939,9 @@ func _on_tutorial_continue() -> void:
 		TutStage.EXPLAIN_BAR:
 			tut_stage = TutStage.PLAY_R2_PRE_S
 			tutorial_spotlight.show_coach(
-				"TUTORIAL LANGSUNG  •  TAHAP 5 / 6",
-				"Ronde 2: Dengarkan Pola [A] & [S]!",
-				"Suara baru [S] (UU) kini terbuka! Dengarkan polanya dulu, lalu tirukan — waktu akan berhenti sebentar saat not [S] pertama tiba.",
+				"STEP 5 / 6",
+				"Round 2: Listen to [A] & [S]!",
+				"New voice [S] (UU) is now unlocked! Listen closely, then answer — time will pause briefly on your first [S] note.",
 				Rect2(),
 				Vector2(410, 118),
 				"",
@@ -1877,6 +1958,12 @@ func _process(delta: float) -> void:
 			_intro_timer = 0.0
 			_intro_step += 1
 			_reveal_comic_panel(_intro_step)
+
+	if current_screen == Screen.ENDING and _outro_container != null and _outro_container.visible:
+		_outro_timer += delta
+		if _outro_timer >= 2.6:
+			_outro_timer = 0.0
+			_advance_outro_comic()
 
 	# Cinematic FNF NPC Solo Camera + HUD Reveal
 	if current_screen == Screen.NEGOTIATION and neg_stage != null:
@@ -1939,9 +2026,9 @@ func _process(delta: float) -> void:
 			tut_stage = TutStage.FREEZE_HIT_A1
 			manager.set_paused(true)
 			tutorial_spotlight.show_coach(
-				"TUTORIAL LANGSUNG  •  TAHAP 3 / 6",
-				"STOP! Tekan Tombol [A] Sekarang",
-				"Lihat lingkaran oranye [A] sudah tepat di garis target zona kuning (PERFECT)!\nTekan tombol [A] di keyboardmu sekarang!",
+				"STEP 3 / 6",
+				"STOP! Press [A] Now",
+				"See the [A] note aligned on the yellow target zone (PERFECT)!\nPress [A] on your keyboard right now!",
 				Rect2(138, 520, 310, 148),
 				Vector2(476, 330),
 				"",
@@ -1955,9 +2042,9 @@ func _process(delta: float) -> void:
 			tut_stage = TutStage.FREEZE_HIT_A2
 			manager.set_paused(true)
 			tutorial_spotlight.show_coach(
-				"TUTORIAL LANGSUNG  •  TAHAP 3 / 6",
-				"Bagus! Coba Tekan [A] Sekali Lagi",
-				"Tepat seperti tadi — saat lingkaran [A] masuk zona kuning, tekan [A]! Setelah ini coba 2 ketukan sisanya tanpa berhenti.",
+				"STEP 3 / 6",
+				"Nice! Press [A] One More Time",
+				"Just like before — when [A] enters the yellow zone, hit [A]! Then try the next 2 beats without stopping.",
 				Rect2(138, 520, 310, 148),
 				Vector2(476, 330),
 				"",
@@ -1971,9 +2058,9 @@ func _process(delta: float) -> void:
 			tut_stage = TutStage.FREEZE_HIT_S
 			manager.set_paused(true)
 			tutorial_spotlight.show_coach(
-				"TUTORIAL LANGSUNG  •  TAHAP 6 / 6",
-				"STOP! Ini Suara Baru [S] (UU)",
-				"Kotak biru [S] sudah tepat di garis target!\nTekan tombol [S] di keyboardmu sekarang!",
+				"STEP 6 / 6",
+				"STOP! New Voice [S] (UU)",
+				"The blue [S] note is right on the target line!\nPress [S] on your keyboard now!",
 				Rect2(138, 520, 310, 148),
 				Vector2(476, 330),
 				"",
@@ -1994,14 +2081,26 @@ func _switch_screen(target: Screen) -> void:
 	backdrop.set_show_crowd(target == Screen.NEGOTIATION)
 	if target == Screen.TITLE or target == Screen.ENDING or target == Screen.INTRO:
 		backdrop.set_boss_atmosphere(false)
+	if target == Screen.TITLE and title_logo != null:
+		title_logo.play_entrance()
 
-	# Marketplace / How2Play / Title / Intro / Ending BGM vs Negotiation BPM-locked BGM
+	# Screen-specific looping BGM vs Negotiation BPM-locked BGM
 	if target == Screen.NEGOTIATION:
 		if _market_bgm_player != null and _market_bgm_player.playing:
 			_market_bgm_player.stop()
 	else:
-		if _market_bgm_player != null and _market_bgm_player.stream != null and not _market_bgm_player.playing:
-			_market_bgm_player.play()
+		var desired_bgm: AudioStream = _market_bgm_wav
+		if target == Screen.TITLE and _title_bgm_wav != null:
+			desired_bgm = _title_bgm_wav
+		elif target == Screen.INTRO and _intro_bgm_wav != null:
+			desired_bgm = _intro_bgm_wav
+		if _market_bgm_player != null and desired_bgm != null:
+			if _market_bgm_player.stream != desired_bgm or not _market_bgm_player.playing:
+				_market_bgm_player.stream = desired_bgm
+				_market_bgm_player.play()
+
+	if target == Screen.ENDING:
+		_start_outro_comic()
 
 	if target == Screen.MARKETPLACE:
 		manager.stop_negotiation()
@@ -2011,21 +2110,112 @@ func _switch_screen(target: Screen) -> void:
 		backdrop.reset_stage_camera()
 
 
+func _start_outro_comic() -> void:
+	if _outro_steps.is_empty():
+		_show_ending_card()
+		return
+	_outro_step = 0
+	_outro_timer = 0.0
+	if _outro_container != null:
+		_outro_container.visible = true
+	if _outro_card != null:
+		_outro_card.visible = false
+	for s in _outro_steps:
+		var tr: TextureRect = s["node"]
+		tr.visible = false
+		tr.modulate.a = 0.0
+	_reveal_outro_step(0)
+
+
+func _reveal_outro_step(idx: int) -> void:
+	if idx < 0 or idx >= _outro_steps.size():
+		_show_ending_card()
+		return
+	_outro_timer = 0.0
+	var cur_page: int = int(_outro_steps[idx]["page"])
+	for i in range(_outro_steps.size()):
+		var tr_i: TextureRect = _outro_steps[i]["node"]
+		var pg_i: int = int(_outro_steps[i]["page"])
+		if pg_i != cur_page:
+			tr_i.visible = false
+		elif i < idx:
+			tr_i.visible = true
+			tr_i.modulate.a = 1.0
+	var cur_node: TextureRect = _outro_steps[idx]["node"]
+	cur_node.visible = true
+	cur_node.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(cur_node, "modulate:a", 1.0, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_play_comic_fade(idx)
+	var sfx_id: int = int(_outro_steps[idx]["sfx"])
+	if sfx_id > 0:
+		_play_panel_sfx(_outro_panel_sfx.get(sfx_id, null))
+
+
+func _advance_outro_comic() -> void:
+	_outro_timer = 0.0
+	if _outro_step + 1 < _outro_steps.size():
+		_outro_step += 1
+		_reveal_outro_step(_outro_step)
+	else:
+		_show_ending_card()
+
+
+func _show_ending_card() -> void:
+	_outro_timer = 0.0
+	if _outro_container != null:
+		_outro_container.visible = false
+	if _outro_card != null:
+		_outro_card.visible = true
+	var all_bold := state.has_completed_all_bold()
+	if _ending_title_tag != null:
+		_ending_title_tag.text = "THE END"
+	if _ending_btn != null:
+		for c in _ending_btn.pressed.get_connections():
+			_ending_btn.pressed.disconnect(c["callable"])
+	if all_bold:
+		if _ending_badge != null:
+			_ending_badge.text = "CONGRATULATION"
+			_ending_badge.add_theme_color_override("font_color", COL_ORANGE)
+		if _ending_desc != null:
+			_ending_desc.text = "You have finished all Bold Haggle levels.\nYou are a master negotiator!"
+		if _ending_btn != null:
+			_ending_btn.text = "MAIN MENU"
+			_ending_btn.pressed.connect(func():
+				state.reset_progress()
+				_switch_screen(Screen.TITLE)
+			)
+	else:
+		if _ending_badge != null:
+			_ending_badge.text = "TOO BAD"
+			_ending_badge.add_theme_color_override("font_color", Color("#C93B3B"))
+		if _ending_desc != null:
+			_ending_desc.text = "All you did is for nothing xixixi"
+		if _ending_btn != null:
+			_ending_btn.text = "TRY BOLD HAGGLE"
+			_ending_btn.pressed.connect(func():
+				state.has_reached_ending = true
+				_switch_screen(Screen.MARKETPLACE)
+			)
+
+
 func _refresh_marketplace(slide_dir: int = 0) -> void:
 	backdrop.set_bg_index(state.selected_npc_index, false)
 	if slide_dir != 0:
 		market_hero_shape.trigger_slide(slide_dir)
-	market_item_label.text = "Barang dibawa: %s" % state.get_item_name(state.current_item_id)
+	if market_item_label != null:
+		market_item_label.text = "Carrying: %s" % state.get_item_name(state.current_item_id)
 
-	for child in market_sounds_box.get_children():
-		child.queue_free()
-	for k in ["A", "S", "D", "F"]:
-		var lbl := Label.new()
-		var unlocked := state.unlocked_sounds.has(k)
-		lbl.text = (" %s:%s " % [k, state.get_sound_vowel(k)]) if unlocked else " ? "
-		lbl.add_theme_font_size_override("font_size", 15)
-		lbl.add_theme_color_override("font_color", state.get_sound_color(k) if unlocked else Color(0.55, 0.50, 0.45))
-		market_sounds_box.add_child(lbl)
+	if market_sounds_box != null:
+		for child in market_sounds_box.get_children():
+			child.queue_free()
+		for k in ["A", "S", "D", "F"]:
+			var lbl := Label.new()
+			var unlocked := state.unlocked_sounds.has(k)
+			lbl.text = (" %s:%s " % [k, state.get_sound_vowel(k)]) if unlocked else " ? "
+			lbl.add_theme_font_size_override("font_size", 15)
+			lbl.add_theme_color_override("font_color", state.get_sound_color(k) if unlocked else Color(0.55, 0.50, 0.45))
+			market_sounds_box.add_child(lbl)
 
 	# Update top-right page indicator dots (1..4)
 	for i in range(market_page_dots.size()):
@@ -2077,22 +2267,19 @@ func _refresh_marketplace(slide_dir: int = 0) -> void:
 
 	market_hero_name.text = String(sel["display_name"]).to_upper()
 	if completed:
-		market_hero_status.text = "✓ BARTER SELESAI  (Bisa Diulang)"
+		market_hero_status.text = "✓ DONE"
 		market_hero_status.add_theme_color_override("font_color", Color("#6FCF97"))
+		market_hero_status.visible = true
 	elif can_trade:
-		market_hero_status.text = "● SIAP DITAWAR"
-		market_hero_status.add_theme_color_override("font_color", Color("#FFE066"))
+		market_hero_status.text = ""
+		market_hero_status.visible = false
 	else:
-		market_hero_status.text = "🔒 BUTUH: %s" % state.get_item_name(req_id)
+		market_hero_status.text = "🔒 NEEDS: %s" % state.get_item_name(req_id)
 		market_hero_status.add_theme_color_override("font_color", Color("#D2C4B4"))
+		market_hero_status.visible = true
 
-	# Right side trade card
-	market_stage_label.text = "PEDAGANG %d / %d  •  %d BPM" % [
-		state.selected_npc_index + 1,
-		state.npcs.size(),
-		base_bpm
-	]
-	panel_npc_title.text = String(sel["display_name"])
+	# Right side trade card nailed strip always reads "Trade Offer" (avoid duplicate NPC name)
+	panel_npc_title.text = "Trade Offer"
 
 	market_ask_box.set_item(state.get_item_texture(req_id), state.get_item_color(req_id), false)
 	market_ask_name.text = state.get_item_name(req_id)
@@ -2100,26 +2287,27 @@ func _refresh_marketplace(slide_dir: int = 0) -> void:
 	market_offer_name.text = state.get_item_name(rew_id)
 
 	btn_safe.disabled = not can_trade
-	btn_safe.text = "EASY HAGGLE  (%d BPM, %d Ronde)" % [base_bpm, round_count]
+	btn_safe.text = "EASY HAGGLE"
 
 	if state.has_reached_ending:
 		btn_risky.disabled = not can_trade
 		btn_risky.set_meta("skip_click_sfx", false)
 		btn_risky.modulate = Color.WHITE if can_trade else Color(0.85, 0.85, 0.85, 0.8)
-		btn_risky.text = "BOLD HAGGLE  (%d BPM, %d Ronde, +Bonus)" % [base_bpm + bonus_bpm, maxi(round_count - 1, 1)]
+		btn_risky.text = "BOLD HAGGLE"
 	else:
 		btn_risky.disabled = false
 		btn_risky.set_meta("skip_click_sfx", true)
 		btn_risky.modulate = Color(0.76, 0.72, 0.68, 0.90)
-		btn_risky.text = "🔒 BOLD HAGGLE  (Tamatkan game dulu)"
+		btn_risky.text = "🔒 BOLD HAGGLE"
 
 
 func _begin_selected_negotiation(risky: bool) -> void:
 	if risky and not state.has_reached_ending:
 		_play_locked_sfx()
 		if market_hero_status != null:
-			market_hero_status.text = "🔒 Tamatkan semua pedagang dulu untuk buka BOLD HAGGLE!"
+			market_hero_status.text = "🔒 LOCKED"
 			market_hero_status.add_theme_color_override("font_color", Color("#FF9E80"))
+			market_hero_status.visible = true
 		var base_x := btn_risky.position.x
 		var tw := create_tween()
 		tw.tween_property(btn_risky, "position:x", base_x - 7.0, 0.04)
@@ -2134,11 +2322,28 @@ func _begin_selected_negotiation(risky: bool) -> void:
 	_start_negotiation(sel, risky)
 
 
+func _get_npc_active_keys(npc: Dictionary) -> Array[String]:
+	var used_map: Dictionary = {}
+	for r in npc.get("rounds", []):
+		for list_key in ["notes", "npc_notes", "player_notes"]:
+			for n in r.get(list_key, []):
+				var sk := String(n.get("sound", ""))
+				if sk != "":
+					used_map[sk] = true
+	var out: Array[String] = []
+	for k in ["A", "S", "D", "F"]:
+		if used_map.has(k):
+			out.append(k)
+	if out.is_empty():
+		out.append("A")
+	return out
+
+
 func _start_negotiation(npc: Dictionary, risky: bool) -> void:
 	_switch_screen(Screen.NEGOTIATION)
 	result_overlay.visible = false
 	judgement_icon.visible = false
-	judgement_label.text = "SIAP!"
+	judgement_label.text = "READY!"
 	judgement_label.add_theme_color_override("font_color", COL_CREAM)
 	_spoken_pattern.clear()
 	npc_speech_label.text = "..."
@@ -2150,7 +2355,15 @@ func _start_negotiation(npc: Dictionary, risky: bool) -> void:
 	carried_item_name.text = state.get_item_name(req_id)
 	wanted_item_box.set_item(state.get_item_texture(rew_id), state.get_item_color(rew_id), true)
 	wanted_item_name.text = state.get_item_name(rew_id)
-	sound_row.queue_redraw()
+
+	# Show ONLY the voice buttons actually used in this level (Tutorial starts with [A], unlocks [S] in Round 2)
+	if is_tutorial_mode:
+		_current_level_keys = ["A"]
+	else:
+		_current_level_keys = _get_npc_active_keys(npc)
+	sound_row.set_active_keys(_current_level_keys)
+	if npc_receptors != null:
+		npc_receptors.set_active_keys(_current_level_keys)
 
 	npc_shape.setup(
 		String(npc["npc_id"]),
@@ -2170,7 +2383,7 @@ func _start_negotiation(npc: Dictionary, risky: bool) -> void:
 		npc_shape._get_active_texture(),
 		Color.from_string(String(npc.get("accent_color", "#8E8C62")), Color.WHITE)
 	)
-	beat_bar.show_elder_hint = (String(npc["npc_id"]) == "elder_trader")
+	beat_bar.show_elder_hint = is_tutorial_mode
 
 	_update_hud(0.50, 3)
 	manager.start_negotiation(npc, risky, clock)
@@ -2199,12 +2412,12 @@ func _on_beat_tick(_beat_index: int, beat_in_bar: int) -> void:
 	juice.pulse_beat()
 	haggle_widget.pulse_beat()
 	var is_strong := (beat_in_bar == 0 or beat_in_bar == 2 or manager.is_last_stand)
-	# Keep background rock-steady (cam_amount = 0.0) with only gentle crowd rhythm nod
-	backdrop.pulse_beat_bop(0.0, 0.35 if is_strong else 0.15)
+	# Keep background & crowd 100% calm (zero beat-bop / jedak-jeduk)
+	backdrop.pulse_beat_bop(0.0, 0.0)
 	if is_strong:
 		juice.hud_bop(0.005 if manager.is_last_stand else 0.003)
 	if manager.phase == NegotiationManager.Phase.COUNT_IN:
-		judgement_label.text = "SIAP... %d!" % (beat_in_bar + 1)
+		judgement_label.text = "READY... %d!" % (beat_in_bar + 1)
 		judgement_label.add_theme_color_override("font_color", COL_CREAM)
 	elif manager.phase == NegotiationManager.Phase.TURN_GAP:
 		var gap_idx := int(floorf(clock.get_current_beat() - manager.current_turn_start_beat))
@@ -2212,13 +2425,13 @@ func _on_beat_tick(_beat_index: int, beat_in_bar: int) -> void:
 
 
 func _on_neg_state_changed(phase_name: String, round_idx: int, total_rounds: int) -> void:
-	var prefix := "LAST" if manager.is_last_stand else "Ronde"
-	round_label.text = "%s %d/%d  (%d BPM)" % [prefix, round_idx + 1, total_rounds, int(manager.active_bpm)]
+	var prefix := "LAST" if manager.is_last_stand else "Round"
+	round_label.text = "%s %d/%d" % [prefix, round_idx + 1, total_rounds]
 	match phase_name:
 		"COUNT_IN":
 			if npc_receptors != null:
 				npc_receptors.set_npc_turn_active(false)
-			judgement_label.text = "SIAP!"
+			judgement_label.text = "READY!"
 			judgement_label.add_theme_color_override("font_color", COL_CREAM)
 		"NPC_TURN":
 			if npc_receptors != null:
@@ -2233,15 +2446,18 @@ func _on_neg_state_changed(phase_name: String, round_idx: int, total_rounds: int
 				tut_stage = TutStage.EXPLAIN_BAR
 				if not state.unlocked_sounds.has("S"):
 					state.unlocked_sounds.append("S")
-					sound_row.queue_redraw()
+				_current_level_keys = ["A", "S"]
+				sound_row.set_active_keys(_current_level_keys)
+				if npc_receptors != null:
+					npc_receptors.set_active_keys(_current_level_keys)
 				manager.set_paused(true)
 				tutorial_spotlight.show_coach(
-					"TUTORIAL LANGSUNG  •  TAHAP 4 / 6",
-					"Kenali BAR NEGO (DEAL vs NO DEAL)",
-					"Keren! Setiap PERFECT mendorong jarum ke zona DEAL (hijau) agar cepat menang. Hindari MISS agar jarum tidak jatuh & bertahan lama di NO DEAL (merah)!",
+					"STEP 4 / 6",
+					"Meet the DEAL BAR (DEAL vs NO DEAL)",
+					"Awesome! Every PERFECT pushes the pin toward DEAL (green). Avoid MISSes so you do not stay too long in NO DEAL (red)!",
 					Rect2(132, 8, 1018, 102),
 					Vector2(410, 150),
-					"COBA SUARA [S] ▶",
+					"TRY VOICE [S] ▶",
 					false,
 					false
 				)
@@ -2249,18 +2465,18 @@ func _on_neg_state_changed(phase_name: String, round_idx: int, total_rounds: int
 			if npc_receptors != null:
 				npc_receptors.set_npc_turn_active(false)
 			if not is_tutorial_mode and not manager.is_last_stand:
-				judgement_label.text = "BERSIAP!"
+				judgement_label.text = "GET READY!"
 				judgement_label.add_theme_color_override("font_color", Color("#FFE082"))
 				judgement_icon.visible = false
 			if manager.haggle < 0.82 and manager.haggle > 0.18:
-				npc_mood_label.text = "Giliranmu..."
+				npc_mood_label.text = "Your Turn..."
 		"PLAYER_TURN":
 			if npc_receptors != null:
 				npc_receptors.set_npc_turn_active(false)
-			if not is_tutorial_mode and judgement_label.text == "BERSIAP!":
+			if not is_tutorial_mode and judgement_label.text == "GET READY!":
 				judgement_label.text = ""
 			if manager.haggle < 0.82 and manager.haggle > 0.18:
-				npc_mood_label.text = "Mendengar"
+				npc_mood_label.text = "Listening"
 		"PRE_NPC_GAP":
 			if npc_receptors != null:
 				npc_receptors.set_npc_turn_active(false)
@@ -2278,6 +2494,8 @@ func _on_npc_vocalized(sound_key: String, _note_index: int) -> void:
 
 func _on_sound_key(sound_key: String) -> void:
 	if current_screen != Screen.NEGOTIATION or settings_overlay.visible or pause_overlay.visible:
+		return
+	if not _current_level_keys.has(sound_key):
 		return
 	if not state.unlocked_sounds.has(sound_key):
 		return
@@ -2366,40 +2584,40 @@ func _on_judgement_made(j: int, reason: String, sound_key: String, haggle_val: f
 			var sub := ""
 			match reason:
 				"WRONG_KEY":
-					sub = "SALAH TOMBOL"
+					sub = "WRONG KEY"
 				"EARLY":
-					sub = "TERLALU CEPAT"
+					sub = "TOO EARLY"
 				"LATE":
-					sub = "TERLALU LAMBAT"
+					sub = "TOO LATE"
 				"EXTRA":
-					sub = "BUKAN WAKTUNYA"
+					sub = "OFF BEAT"
 				"MISSED":
-					sub = "TERLEWAT"
+					sub = "MISSED"
 			judgement_label.text = sub if m_tex != null else ("MISS!\n(%s)" % sub)
 			judgement_label.add_theme_color_override("font_color", Color("#FF6B6B"))
 			_pop_judgement()
 			juice.trigger_miss_feedback()
 			if haggle_val > 0.18:
-				npc_mood_label.text = "Bingung ?"
+				npc_mood_label.text = "Confused ?"
 				npc_shape.set_mood("bingung")
 
 
 func _on_npc_rejected(reject_line: String, next_bpm: float) -> void:
 	npc_shape.trigger_rejection_drama()
 	juice.trigger_miss_feedback()
-	npc_mood_label.text = "MENOLAK!"
+	npc_mood_label.text = "REJECTED!"
 	npc_speech_label.text = reject_line
 	judgement_icon.visible = false
-	judgement_label.text = "NPC MENOLAK! BABAK TERAKHIR (%d BPM)" % int(next_bpm)
+	judgement_label.text = "REJECTED! FINAL STAND"
 	judgement_label.add_theme_color_override("font_color", Color("#FF6B6B"))
 	_update_hud(manager.haggle, manager.hearts)
 
 
 func _on_last_stand_started(total_rounds: int, next_bpm: float) -> void:
 	backdrop.last_stand_fx = true
-	round_label.text = "LAST 1/%d  (%d BPM)" % [total_rounds, int(next_bpm)]
+	round_label.text = "LAST 1/%d" % total_rounds
 	judgement_icon.visible = false
-	judgement_label.text = "TAWARAN TERAKHIR!"
+	judgement_label.text = "FINAL OFFER!"
 	judgement_label.add_theme_color_override("font_color", Color("#FFE066"))
 	_update_hud(manager.haggle, manager.hearts)
 
@@ -2417,16 +2635,16 @@ func _on_neg_finished(won: bool, quick_deal: bool) -> void:
 		tut_stage = TutStage.NONE
 		if not _saved_unlocked_sounds.is_empty():
 			state.unlocked_sounds = _saved_unlocked_sounds.duplicate()
-		npc_mood_label.text = "SIAP!"
+		npc_mood_label.text = "READY!"
 		npc_shape.set_mood("setuju")
 		result_reward_wrap.visible = false
-		result_title.text = "TUTORIAL SELESAI!"
+		result_title.text = "TUTORIAL COMPLETE!"
 		result_title.add_theme_color_override("font_color", COL_ORANGE)
-		result_body.text = "Kamu sudah menguasai irama vokal & BAR NEGO!\nSekarang saatnya menaklukkan 4 pedagang di Pasar Purba."
-		result_primary_btn.text = "MULAI PETUALANGAN"
+		result_body.text = "You mastered vocal rhythm & the DEAL BAR!\nNow go win over all 4 traders in the Bazaar."
+		result_primary_btn.text = "ENTER BAZAAR"
 		result_primary_btn.pressed.connect(func(): _switch_screen(Screen.MARKETPLACE))
 		result_secondary_btn.visible = true
-		result_secondary_btn.text = "Kembali ke Menu"
+		result_secondary_btn.text = "Back to Menu"
 		result_secondary_btn.pressed.connect(func(): _switch_screen(Screen.TITLE))
 		return
 
@@ -2434,10 +2652,10 @@ func _on_neg_finished(won: bool, quick_deal: bool) -> void:
 		npc_mood_label.text = "DEAL!"
 		npc_shape.set_mood("setuju")
 		npc_shape.trigger_deal_spark()
-		var outcome := state.complete_npc(last_npc_played)
+		var outcome := state.complete_npc(last_npc_played, last_risky_played)
 		_last_won_is_ending = bool(outcome["is_ending"])
 		var rew_id := String(outcome["reward_item"])
-		result_title.text = "DEAL CEPAT!" if quick_deal else "BARTER BERHASIL!"
+		result_title.text = "QUICK DEAL!" if quick_deal else "TRADE COMPLETE!"
 		result_title.add_theme_color_override("font_color", COL_ORANGE)
 
 		result_reward_wrap.visible = true
@@ -2446,13 +2664,13 @@ func _on_neg_finished(won: bool, quick_deal: bool) -> void:
 
 		var new_s := String(outcome["unlocked_sound"])
 		if new_s != "":
-			result_body.text = "Suara Baru Terbuka: [%s] \"%s\"" % [new_s, state.get_sound_vowel(new_s)]
+			result_body.text = "New Voice Unlocked: [%s] \"%s\"" % [new_s, state.get_sound_vowel(new_s)]
 		elif bool(outcome.get("was_replay", false)):
-			result_body.text = "Latihan ulang berhasil! Progres tetap aman."
+			result_body.text = "Replay complete!"
 		else:
-			result_body.text = "Barter selesai!"
+			result_body.text = "Trade complete!"
 
-		result_primary_btn.text = "LIHAT ENDING" if _last_won_is_ending else "Lanjut ke Pasar"
+		result_primary_btn.text = "WATCH ENDING" if _last_won_is_ending else "Back to Market"
 		result_primary_btn.pressed.connect(func():
 			if _last_won_is_ending:
 				_switch_screen(Screen.ENDING)
@@ -2464,14 +2682,14 @@ func _on_neg_finished(won: bool, quick_deal: bool) -> void:
 		result_reward_wrap.visible = false
 		npc_mood_label.text = "NO DEAL"
 		npc_shape.set_mood("gasetuju")
-		result_title.text = "NEGOSIASI GAGAL"
+		result_title.text = "NEGOTIATION FAILED"
 		result_title.add_theme_color_override("font_color", Color("#C93B3B"))
-		result_body.text = "Kesabaran pedagang habis!\nTekan [R] untuk langsung mengulang."
+		result_body.text = "Press [R] to retry."
 
-		result_primary_btn.text = "Ulang Instan (R)"
+		result_primary_btn.text = "Quick Retry (R)"
 		result_primary_btn.pressed.connect(func(): _start_negotiation(last_npc_played, last_risky_played))
 		result_secondary_btn.visible = true
-		result_secondary_btn.text = "Kembali ke Pasar"
+		result_secondary_btn.text = "Back to Market"
 		result_secondary_btn.pressed.connect(func(): _switch_screen(Screen.MARKETPLACE))
 
 
@@ -2518,9 +2736,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				tut_stage = TutStage.PLAY_R1_REST
 				manager.set_paused(false)
 				tutorial_spotlight.show_coach(
-					"TUTORIAL LANGSUNG  •  TAHAP 3 / 6",
-					"Mantap! Lanjutkan 2 Ketukan [A] Lagi!",
-					"Tekan [A] tepat saat 2 lingkaran berikutnya menyentuh zona kuning/hijau.",
+					"STEP 3 / 6",
+					"Great! Hit the Next 2 [A] Beats!",
+					"Press [A] right as the next 2 notes hit the yellow/green target zone.",
 					Rect2(),
 					Vector2(410, 118),
 					"",
@@ -2536,9 +2754,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				tut_stage = TutStage.PLAY_R2_REST
 				manager.set_paused(false)
 				tutorial_spotlight.show_coach(
-					"TUTORIAL LANGSUNG  •  TAHAP 6 / 6",
-					"Sempurna! Selesaikan 1 Not Terakhir!",
-					"Tekan [A] untuk menuntaskan tutorial ini!",
+					"STEP 6 / 6",
+					"Perfect! Finish the Final Note!",
+					"Press [A] to complete the tutorial!",
 					Rect2(),
 					Vector2(410, 118),
 					"",
@@ -2571,6 +2789,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_ENTER or event.keycode == KEY_SPACE:
 			_play_ui_click()
 			_advance_comic_intro()
+		return
+
+	if current_screen == Screen.ENDING and _outro_container != null and _outro_container.visible:
+		if event.keycode == KEY_ESCAPE:
+			_play_ui_click()
+			_show_ending_card()
+		elif event.keycode == KEY_ENTER or event.keycode == KEY_SPACE:
+			_play_ui_click()
+			_advance_outro_comic()
 		return
 
 	if howto_overlay.visible:

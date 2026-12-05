@@ -13,6 +13,14 @@ func setup(market_state: MarketplaceState) -> void:
 	queue_redraw()
 
 
+func set_active_keys(active: Array[String]) -> void:
+	if active.is_empty():
+		keys = ["A"]
+	else:
+		keys = active.duplicate()
+	queue_redraw()
+
+
 func trigger_key_glow(sound_key: String) -> void:
 	if _press_glow.has(sound_key):
 		_press_glow[sound_key] = 0.34
@@ -21,7 +29,7 @@ func trigger_key_glow(sound_key: String) -> void:
 
 func _process(delta: float) -> void:
 	var any_active := false
-	for k in keys:
+	for k in _press_glow.keys():
 		var v: float = float(_press_glow[k])
 		if v > 0.0:
 			_press_glow[k] = maxf(v - delta, 0.0)
@@ -30,26 +38,40 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+func _slot_center_x(idx: int) -> float:
+	var count := maxi(keys.size(), 1)
+	var spacing := minf(size.x / float(count), 64.0)
+	var total_w := spacing * float(count)
+	var start_x := (size.x - total_w) * 0.5
+	return start_x + spacing * (float(idx) + 0.5)
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var slot_w := size.x / 4.0
-		var idx := clampi(int(event.position.x / slot_w), 0, 3)
-		sound_clicked.emit(keys[idx])
+		if keys.is_empty():
+			return
+		var best_idx := 0
+		var best_dist := 9999.0
+		for i in range(keys.size()):
+			var d := absf(event.position.x - _slot_center_x(i))
+			if d < best_dist:
+				best_dist = d
+				best_idx = i
+		if best_dist <= 32.0:
+			sound_clicked.emit(keys[best_idx])
 
 
 func _draw() -> void:
-	if state == null:
+	if state == null or keys.is_empty():
 		return
-	var slot_w := size.x / 4.0
 	var cy := size.y * 0.5
-	for i in range(4):
+	for i in range(keys.size()):
 		var k: String = keys[i]
-		var cx := slot_w * (float(i) + 0.5)
+		var cx := _slot_center_x(i)
 		var unlocked := state.unlocked_sounds.has(k)
 		var col := state.get_sound_color(k) if unlocked else Color("#9A8F82")
 		var glow_t: float = clampf(float(_press_glow.get(k, 0.0)) / 0.34, 0.0, 1.0)
 		if glow_t > 0.0 and unlocked:
-			# Layered textured glow halo using the same voice-emblem sprite
 			var g_rad := 19.0 * (1.28 + (1.0 - glow_t) * 0.42)
 			BeatBar.draw_sound_badge(
 				self,

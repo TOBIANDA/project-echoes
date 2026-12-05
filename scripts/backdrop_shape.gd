@@ -10,10 +10,10 @@ const BG_PATHS := [
 const BUILDING_PATH := "res://assets/drive/ASSET/BG/building.png"
 
 const CROWD_LAYERS := [
-	{ "path": "res://assets/drive/ASSET/Crowd-BG/crowd-back.png", "speed": -18.0, "y_ratio": 0.43, "h_ratio": 0.42, "alpha": 0.62, "parallax": 0.35, "offset": 0.15, "bob_freq": 1.6, "bob_amp": 7.0 },
-	{ "path": "res://assets/drive/ASSET/Crowd-BG/crowd-back2.png", "speed": -14.0, "y_ratio": 0.44, "h_ratio": 0.40, "alpha": 0.56, "parallax": 0.45, "offset": 0.65, "bob_freq": 1.4, "bob_amp": 6.5 },
-	{ "path": "res://assets/drive/ASSET/Crowd-BG/crowd-left.png", "speed": 26.0, "y_ratio": 0.47, "h_ratio": 0.48, "alpha": 0.42, "parallax": 0.70, "offset": 0.05, "bob_freq": 2.2, "bob_amp": 11.0 },
-	{ "path": "res://assets/drive/ASSET/Crowd-BG/crowd-right.png", "speed": -22.0, "y_ratio": 0.48, "h_ratio": 0.46, "alpha": 0.38, "parallax": 0.75, "offset": 0.52, "bob_freq": 2.0, "bob_amp": 10.0 },
+	{ "path": "res://assets/drive/ASSET/Crowd-BG/crowd-back.png", "speed": -16.0, "y_ratio": 0.43, "h_ratio": 0.42, "alpha": 0.62, "parallax": 0.35, "offset": 0.15, "bob_freq": 0.75, "bob_amp": 2.2 },
+	{ "path": "res://assets/drive/ASSET/Crowd-BG/crowd-back2.png", "speed": -12.0, "y_ratio": 0.44, "h_ratio": 0.40, "alpha": 0.56, "parallax": 0.45, "offset": 0.65, "bob_freq": 0.65, "bob_amp": 2.0 },
+	{ "path": "res://assets/drive/ASSET/Crowd-BG/crowd-left.png", "speed": 22.0, "y_ratio": 0.47, "h_ratio": 0.48, "alpha": 0.42, "parallax": 0.70, "offset": 0.05, "bob_freq": 0.90, "bob_amp": 2.8 },
+	{ "path": "res://assets/drive/ASSET/Crowd-BG/crowd-right.png", "speed": -19.0, "y_ratio": 0.48, "h_ratio": 0.46, "alpha": 0.38, "parallax": 0.75, "offset": 0.52, "bob_freq": 0.85, "bob_amp": 2.6 },
 ]
 
 var darkened: bool = false
@@ -200,29 +200,24 @@ func _draw() -> void:
 				false
 			)
 
-		# 2. Living Crowd-BG walking silhouettes + FNF BPM Beat Bop — ONLY during Negotiation
+		# 2. Calm ambient walking crowd silhouettes — zero beat-bop or NPC vibration
 		if show_crowd:
 			for i in range(CROWD_LAYERS.size()):
 				var ctex := _crowd_textures[i]
 				if ctex == null:
 					continue
 				var cfg: Dictionary = CROWD_LAYERS[i]
-				var bop_squash := 1.0 - _crowd_bop * (0.015 if i >= 2 else 0.008)
-				var bop_stretch := 1.0 + _crowd_bop * (0.018 if i >= 2 else 0.010)
-				var draw_h := h * float(cfg["h_ratio"]) * bop_squash
 				var base_h := h * float(cfg["h_ratio"])
 				var aspect := float(ctex.get_width()) / maxf(float(ctex.get_height()), 1.0)
-				var draw_w := base_h * aspect * bop_stretch
+				var draw_w := base_h * aspect
 				var span := w + draw_w
 				var raw_x := float(cfg["offset"]) * span + _crowd_time * float(cfg["speed"]) - pan_pos * w * float(cfg["parallax"])
 				var wrapped_x := fposmod(raw_x, span) - draw_w
-				# Combine walking bob + synced BPM down-bounce!
-				var phase := fposmod(_crowd_time * float(cfg["bob_freq"]) + float(cfg["offset"]) * 3.0, 1.0)
-				var zigzag := 1.0 - absf(phase * 2.0 - 1.0)
-				var base_y := h * float(cfg["y_ratio"]) - zigzag * float(cfg["bob_amp"])
-				var draw_y := base_y + (base_h - draw_h)
+				# Gentle natural walking sway only (no beat bounce / jedak-jeduk)
+				var walk_bob := sin(_crowd_time * float(cfg["bob_freq"]) * TAU + float(cfg["offset"]) * 6.0) * float(cfg["bob_amp"])
+				var draw_y := h * float(cfg["y_ratio"]) + walk_bob
 				var alpha := float(cfg["alpha"]) * (0.48 if darkened else 1.0)
-				draw_texture_rect(ctex, Rect2(wrapped_x, draw_y, draw_w, draw_h), false, Color(1, 1, 1, alpha))
+				draw_texture_rect(ctex, Rect2(wrapped_x, draw_y, draw_w, base_h), false, Color(1, 1, 1, alpha))
 	else:
 		draw_rect(Rect2(-w * 0.5, -h * 0.5, w * 2.0, h * 2.0), Color("#D8CFC2"))
 

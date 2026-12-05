@@ -36,22 +36,26 @@ func _ready() -> void:
 	add_child(card)
 
 	var vbox := VBoxContainer.new()
-	vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	vbox.add_theme_constant_override("separation", 8)
+	vbox.alignment = BoxContainer.ALIGNMENT_BEGIN
+	vbox.add_theme_constant_override("separation", 10)
 	card.add_child(vbox)
 
+	# Top row: Coach Title + SKIP button (no "INTERACTIVE TUTORIAL" prefix)
 	var top_row := HBoxContainer.new()
+	top_row.add_theme_constant_override("separation", 10)
 	vbox.add_child(top_row)
 
-	step_lbl = Label.new()
-	step_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	step_lbl.add_theme_font_size_override("font_size", 13)
-	step_lbl.add_theme_color_override("font_color", Color("#2F5D62"))
-	top_row.add_child(step_lbl)
+	title_lbl = Label.new()
+	title_lbl.custom_minimum_size = Vector2(326, 0)
+	title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_lbl.add_theme_font_size_override("font_size", 21)
+	title_lbl.add_theme_color_override("font_color", Color("#694B33"))
+	top_row.add_child(title_lbl)
 
 	skip_btn = Button.new()
-	skip_btn.text = "LEWATI"
+	skip_btn.text = "SKIP"
 	skip_btn.custom_minimum_size = Vector2(78, 28)
+	skip_btn.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	skip_btn.add_theme_font_size_override("font_size", 12)
 	var sk := StyleBoxFlat.new()
 	sk.bg_color = Color("#8E5A4B")
@@ -61,11 +65,6 @@ func _ready() -> void:
 	skip_btn.pressed.connect(func(): skip_pressed.emit())
 	top_row.add_child(skip_btn)
 
-	title_lbl = Label.new()
-	title_lbl.add_theme_font_size_override("font_size", 22)
-	title_lbl.add_theme_color_override("font_color", Color("#694B33"))
-	vbox.add_child(title_lbl)
-
 	body_lbl = Label.new()
 	body_lbl.custom_minimum_size = Vector2(416, 0)
 	body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -73,10 +72,15 @@ func _ready() -> void:
 	body_lbl.add_theme_color_override("font_color", Color("#3B281E"))
 	vbox.add_child(body_lbl)
 
+	# Bottom row: NEXT button on left (when visible) + STEP X / 6 pinned at bottom-right
+	var bot_row := HBoxContainer.new()
+	bot_row.add_theme_constant_override("separation", 12)
+	vbox.add_child(bot_row)
+
 	action_btn = Button.new()
-	action_btn.text = "LANJUT ▶"
-	action_btn.custom_minimum_size = Vector2(180, 42)
-	action_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	action_btn.text = "NEXT ▶"
+	action_btn.custom_minimum_size = Vector2(180, 40)
+	action_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	action_btn.add_theme_font_size_override("font_size", 16)
 	var ab := StyleBoxFlat.new()
 	ab.bg_color = Color("#DF6B35")
@@ -86,7 +90,16 @@ func _ready() -> void:
 	action_btn.add_theme_stylebox_override("normal", ab)
 	action_btn.add_theme_color_override("font_color", Color.WHITE)
 	action_btn.pressed.connect(func(): continue_pressed.emit())
-	vbox.add_child(action_btn)
+	bot_row.add_child(action_btn)
+
+	step_lbl = Label.new()
+	step_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	step_lbl.size_flags_vertical = Control.SIZE_SHRINK_END
+	step_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	step_lbl.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	step_lbl.add_theme_font_size_override("font_size", 13)
+	step_lbl.add_theme_color_override("font_color", Color("#2F5D62"))
+	bot_row.add_child(step_lbl)
 
 
 func show_coach(
@@ -95,13 +108,14 @@ func show_coach(
 	body_text: String,
 	spot_rect: Rect2,
 	card_pos: Vector2,
-	button_text: String = "LANJUT ▶",
+	button_text: String = "NEXT ▶",
 	wait_for_key: bool = false,
 	is_banner_only: bool = false
 ) -> void:
 	highlight_rect = spot_rect
 	banner_only = is_banner_only
-	step_lbl.text = step_tag
+	var clean_step := step_tag.replace("INTERACTIVE TUTORIAL  •  ", "").strip_edges()
+	step_lbl.text = clean_step
 	title_lbl.text = title_text
 	body_lbl.text = body_text
 	card.position = card_pos
@@ -145,7 +159,7 @@ func _draw() -> void:
 	draw_rect(Rect2(0, r.position.y, maxf(r.position.x, 0.0), r.size.y), dim, true)
 	draw_rect(Rect2(r.end.x, r.position.y, maxf(w - r.end.x, 0.0), r.size.y), dim, true)
 
-	# Pulsing golden spotlight frame (Mobile Legends style)
+	# Pulsing golden spotlight frame
 	var glow := 0.65 + 0.35 * sin(_pulse)
 	var expand := 3.0 + 3.0 * (0.5 + 0.5 * sin(_pulse))
 	var outer := Rect2(r.position - Vector2(expand, expand), r.size + Vector2(expand * 2.0, expand * 2.0))

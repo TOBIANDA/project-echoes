@@ -3,6 +3,7 @@ extends Control
 
 var item_texture: Texture2D = null
 var card_bg_texture: Texture2D = null
+var transparent_bg: bool = false
 var icon_offset_x: float = 0.0
 var accent_color: Color = Color("#D8A63A")
 var is_featured: bool = false # Stronger golden glow & sparkles for Offered / Reward items
@@ -48,6 +49,13 @@ func set_card_bg(tex: Texture2D, x_shift: float = 0.0) -> void:
 	queue_redraw()
 
 
+func set_transparent_bg(enabled: bool) -> void:
+	transparent_bg = enabled
+	if enabled:
+		card_bg_texture = null
+	queue_redraw()
+
+
 func _process(delta: float) -> void:
 	if not visible:
 		return
@@ -68,7 +76,7 @@ func _draw() -> void:
 	# 1. Artist paper card texture (our-item-card / rival-item-card) or warm parchment fallback
 	if card_bg_texture != null:
 		draw_texture_rect(card_bg_texture, Rect2(0.0, 0.0, w, h), false, Color(1.0, 1.0, 1.0, 0.96 + 0.04 * _hover_blend))
-	else:
+	elif not transparent_bg:
 		var bg_col := Color("#EFE7DA").lerp(Color("#FAF3E4"), _hover_blend * 0.65 + (0.25 if is_featured else 0.0))
 		draw_rect(Rect2(0.0, 0.0, w, h), bg_col, true)
 
@@ -132,8 +140,8 @@ func _draw() -> void:
 				draw_line(pt - Vector2(0.0, r), pt + Vector2(0.0, r), sc, 1.8)
 				draw_circle(pt, 1.6 * sp_strength, Color(1.0, 1.0, 0.92, sc.a))
 
-	# 6. Crisp animated border glow only when using fallback parchment rect (not cutout cards)
-	if card_bg_texture == null:
+	# 6. Crisp animated border glow only when using fallback parchment rect (not cutout cards or transparent book pages)
+	if card_bg_texture == null and not transparent_bg:
 		var brd_col := Color("#694B33").lerp(Color("#DF6B35"), _hover_blend)
 		if is_featured and _hover_blend < 0.2:
 			brd_col = Color("#694B33").lerp(Color("#D8A63A"), 0.45 + 0.35 * pulse)

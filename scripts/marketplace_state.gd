@@ -13,6 +13,7 @@ var _item_tex_cache: Dictionary = {}
 var current_item_id: String = "wooden_stick"
 var unlocked_sounds: Array[String] = ["A"]
 var completed_npcs: Dictionary = {}
+var completed_bold_npcs: Dictionary = {}
 var selected_npc_index: int = 0
 var has_reached_ending: bool = false
 
@@ -41,6 +42,7 @@ func reset_progress() -> void:
 	else:
 		unlocked_sounds.assign(["A"])
 	completed_npcs.clear()
+	completed_bold_npcs.clear()
 	selected_npc_index = 0
 
 
@@ -76,10 +78,27 @@ func is_npc_completed(npc_id: String) -> bool:
 	return completed_npcs.get(npc_id, false)
 
 
-func complete_npc(npc: Dictionary) -> Dictionary:
+func is_npc_bold_completed(npc_id: String) -> bool:
+	return completed_bold_npcs.get(npc_id, false)
+
+
+func has_completed_all_bold() -> bool:
+	if npcs.is_empty():
+		return false
+	for npc in npcs:
+		var nid := String(npc.get("npc_id", ""))
+		if not completed_bold_npcs.get(nid, false):
+			return false
+	return true
+
+
+func complete_npc(npc: Dictionary, is_bold: bool = false) -> Dictionary:
 	var npc_id: String = npc.get("npc_id", "")
 	var was_completed: bool = completed_npcs.get(npc_id, false)
+	var was_all_bold: bool = has_completed_all_bold()
 	completed_npcs[npc_id] = true
+	if is_bold:
+		completed_bold_npcs[npc_id] = true
 	var reward: String = npc.get("reward_item", "")
 	var new_sound: String = npc.get("unlocks_sound", "")
 
@@ -100,11 +119,14 @@ func complete_npc(npc: Dictionary) -> Dictionary:
 	var reached_end := (reward == "the_first_voice")
 	if reached_end:
 		has_reached_ending = true
+	var now_all_bold := has_completed_all_bold()
+	var trigger_ending := (reached_end and not was_completed) or (is_bold and now_all_bold and not was_all_bold)
 
 	return {
 		"reward_item": reward,
 		"unlocked_sound": "" if was_completed else new_sound,
-		"is_ending": (reached_end and not was_completed),
+		"is_ending": trigger_ending,
+		"all_bold_done": now_all_bold,
 		"was_replay": was_completed
 	}
 

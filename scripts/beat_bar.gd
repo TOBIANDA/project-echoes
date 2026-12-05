@@ -210,7 +210,7 @@ func _draw() -> void:
 	var font := get_theme_default_font()
 	if font == null:
 		font = ThemeDB.fallback_font
-	draw_string(font, Vector2(4.0, 20.0), "TMPT BEAT", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#F6EFE2"))
+	draw_string(font, Vector2(4.0, 20.0), "BEAT TRACK", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#F6EFE2"))
 
 	if manager == null or clock == null or state == null:
 		return
@@ -372,7 +372,7 @@ func _draw() -> void:
 		draw_string(
 			font,
 			Vector2(hit_x + 56.0, 20.0),
-			"← TEKAN [%s] SAAT NOT MASUK GARIS!" % next_key,
+			"← PRESS [%s] ON THE TARGET LINE!" % next_key,
 			HORIZONTAL_ALIGNMENT_LEFT,
 			-1,
 			14,

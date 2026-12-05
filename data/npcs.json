@@ -1,22 +1,22 @@
 {
   "items": {
     "wooden_stick": {
-      "name": "Kain Terpal",
+      "name": "Tarp Cloth",
       "color": "#A67C52",
       "icon": "res://assets/drive/ASSET/item/kainTerpal.png"
     },
     "stone": {
-      "name": "Cangkul",
+      "name": "Hoe",
       "color": "#8E9299",
       "icon": "res://assets/drive/ASSET/item/cangkul.png"
     },
     "stone_axe": {
-      "name": "Palu",
+      "name": "Hammer",
       "color": "#C47D4E",
       "icon": "res://assets/drive/ASSET/item/palu.png"
     },
     "sacred_idol": {
-      "name": "Tongkat Suku",
+      "name": "Tribal Staff",
       "color": "#D9A441",
       "icon": "res://assets/drive/ASSET/item/chieveStick.png"
     },
@@ -61,7 +61,7 @@
       "last_stand_bpm": 95,
       "risky_bpm_bonus": 15,
       "difficulty": 1,
-      "reject_line": "Hmph! Belum cukup meyakinkan! Tunjukkan sekali lagi!",
+      "reject_line": "Huh?! Not convincing enough! One last round!",
       "required_item": "wooden_stick",
       "reward_item": "stone",
       "unlocks_sound": "S",
@@ -541,7 +541,7 @@
       "last_stand_bpm": 105,
       "risky_bpm_bonus": 15,
       "difficulty": 2,
-      "reject_line": "Eh?! Masih kurang mantap! Ayo babak terakhir!",
+      "reject_line": "Huh?! Not convincing enough! One last round!",
       "required_item": "stone",
       "reward_item": "stone_axe",
       "unlocks_sound": "D",
@@ -1485,7 +1485,7 @@
       "last_stand_bpm": 120,
       "risky_bpm_bonus": 15,
       "difficulty": 3,
-      "reject_line": "TIDAK! Belum sekeras paluku! Ini kesempatan terakhirmu!",
+      "reject_line": "NO! Not as heavy as my hammer! Last chance!",
       "required_item": "stone_axe",
       "reward_item": "sacred_idol",
       "unlocks_sound": "F",
@@ -2635,7 +2635,7 @@
       "last_stand_bpm": 135,
       "risky_bpm_bonus": 15,
       "difficulty": 4,
-      "reject_line": "KROAK!! Baru segitu?! Buktikan di babak pamungkas!",
+      "reject_line": "CROAK!! Is that all?! Prove it in the final clash!",
       "required_item": "sacred_idol",
       "reward_item": "the_first_voice",
       "unlocks_sound": "",
