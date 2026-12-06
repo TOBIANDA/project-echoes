@@ -228,10 +228,10 @@ def main():
 
     sources = {
         "player": {
-            "A": (os.path.join(RAW_DRIVE, "voices", "mc_sound.aac"), 0.96, 1.28),
-            "S": (os.path.join(RAW_DRIVE, "voices", "mc_sound.aac"), 5.24, 5.68),
-            "D": (os.path.join(RAW_DRIVE, "voices", "mc_sound.aac"), 3.10, 3.44),
-            "F": (os.path.join(RAW_DRIVE, "voices", "mc_sound.aac"), 9.38, 9.80),
+            "A": (os.path.join(RAW_DRIVE, "voices", "mc_sound.aac"), 0.96, 1.24),
+            "S": (os.path.join(RAW_DRIVE, "voices", "mc_sound.aac"), 5.25, 5.51),
+            "D": (os.path.join(RAW_DRIVE, "voices", "mc_sound.aac"), 3.10, 3.42),
+            "F": (os.path.join(RAW_DRIVE, "voices", "mc_sound.aac"), 9.39, 9.66),
         },
         "elder_trader": {
             "A": (os.path.join(RAW_DRIVE, "A_U_I_O_NENEK.aac"), 2.20, 2.58),

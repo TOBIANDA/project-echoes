@@ -29,10 +29,14 @@ func set_npc_turn_active(active: bool) -> void:
 
 func trigger_vocal(sound_key: String) -> void:
 	if _flash.has(sound_key):
-		_flash[sound_key] = 0.42
+		# Immediately dim any previously lit button so rapid 8th-note runs show the exact single clicked key crisply
+		for k in _flash.keys():
+			if k != sound_key and float(_flash[k]) > 0.05:
+				_flash[k] = 0.05
+		_flash[sound_key] = 0.28
 		var idx := active_keys.find(sound_key)
 		if idx >= 0:
-			_ripples.append({"idx": idx, "t": 0.42, "max_t": 0.42, "col": state.get_sound_color(sound_key) if state != null else Color.WHITE})
+			_ripples.append({"idx": idx, "t": 0.28, "max_t": 0.28, "col": state.get_sound_color(sound_key) if state != null else Color.WHITE})
 		queue_redraw()
 
 
@@ -80,7 +84,7 @@ func _draw() -> void:
 		var k: String = active_keys[i]
 		var cx := _slot_center_x(i)
 		var col := state.get_sound_color(k)
-		var t: float = clampf(float(_flash.get(k, 0.0)) / 0.42, 0.0, 1.0)
+		var t: float = clampf(float(_flash.get(k, 0.0)) / 0.28, 0.0, 1.0)
 
 		if t > 0.0:
 			var glow_r := base_r * (1.28 + (1.0 - t) * 0.48)

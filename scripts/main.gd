@@ -177,6 +177,8 @@ var credits_overlay: Control = null
 var credits_btn: Button = null
 var dev_outro_btn: Button = null
 var _credits_card_wrap: Control = null
+var _credits_back_btn: Button = null
+var _credits_from_ending: bool = false
 var _credits_decors: Array[Dictionary] = []
 var _credits_anim_t: float = 0.0
 
@@ -2280,8 +2282,8 @@ func _build_ending_screen() -> void:
 	_outro_container.add_child(o_bg)
 
 	var outro_defs := [
-		{ "path": "res://assets/drive/ASSET/komikOutro/1/1.1.png", "page": 0, "sfx": 1, "dur": 6.5 },
-		{ "path": "res://assets/drive/ASSET/komikOutro/1/1.2.png", "page": 0, "sfx": 2, "dur": 3.5 },
+		{ "path": "res://assets/drive/ASSET/komikOutro/1/1.1.png", "page": 0, "sfx": 1, "dur": 4.2, "fade_in": 2.8 },
+		{ "path": "res://assets/drive/ASSET/komikOutro/1/1.2.png", "page": 0, "sfx": 2, "dur": 3.8, "fade_in": 2.4 },
 		{ "path": "res://assets/drive/ASSET/komikOutro/2/2.png", "page": 1, "sfx": 3, "dur": 2.6 },
 		{ "path": "res://assets/drive/ASSET/komikOutro/3/3.1.png", "page": 2, "sfx": 4, "dur": 5.2 },
 		{ "path": "res://assets/drive/ASSET/komikOutro/3/3.1.2.png", "page": 2, "sfx": 0, "dur": 3.0, "slide_in_right": true, "slide_out_right": true },
@@ -2303,6 +2305,7 @@ func _build_ending_screen() -> void:
 			"page": int(d["page"]),
 			"sfx": int(d["sfx"]),
 			"dur": float(d["dur"]),
+			"fade_in": float(d.get("fade_in", 0.42)),
 			"slide_in_right": bool(d.get("slide_in_right", false)),
 			"slide_out_right": bool(d.get("slide_out_right", false)),
 			"is_panel_5": bool(d.get("is_panel_5", false)),
@@ -2405,7 +2408,7 @@ func _build_credits_overlay() -> void:
 	dim.gui_input.connect(func(ev: InputEvent):
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 			_play_ui_click()
-			credits_overlay.visible = false
+			_close_credits()
 	)
 	credits_overlay.add_child(dim)
 
@@ -2458,19 +2461,25 @@ func _build_credits_overlay() -> void:
 			"rot": float(ds["rot"]),
 		})
 
-	var back_btn := Button.new()
-	back_btn.text = "BACK"
-	back_btn.position = Vector2(315, 522)
-	back_btn.size = Vector2(180, 48)
-	back_btn.add_theme_font_size_override("font_size", 19)
-	_style_button(back_btn, COL_ORANGE, COL_ORANGE_HOVER)
-	back_btn.pressed.connect(func(): credits_overlay.visible = false)
-	_credits_card_wrap.add_child(back_btn)
+	_credits_back_btn = Button.new()
+	_credits_back_btn.text = "BACK"
+	_credits_back_btn.position = Vector2(315, 522)
+	_credits_back_btn.size = Vector2(180, 48)
+	_credits_back_btn.add_theme_font_size_override("font_size", 19)
+	_style_button(_credits_back_btn, COL_ORANGE, COL_ORANGE_HOVER)
+	_credits_back_btn.pressed.connect(func():
+		_play_ui_click()
+		_close_credits()
+	)
+	_credits_card_wrap.add_child(_credits_back_btn)
 
 
-func _open_credits() -> void:
+func _open_credits(from_ending: bool = false) -> void:
 	if credits_overlay == null:
 		return
+	_credits_from_ending = from_ending
+	if _credits_back_btn != null:
+		_credits_back_btn.text = "CONTINUE" if from_ending else "BACK"
 	credits_overlay.visible = true
 	_credits_anim_t = 0.0
 	if _credits_card_wrap != null:
@@ -2478,8 +2487,20 @@ func _open_credits() -> void:
 		_credits_card_wrap.modulate.a = 0.0
 		var tw := create_tween()
 		tw.set_parallel(true)
-		tw.tween_property(_credits_card_wrap, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_property(_credits_card_wrap, "modulate:a", 1.0, 0.18)
+		tw.tween_property(_credits_card_wrap, "scale", Vector2.ONE, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_credits_card_wrap, "modulate:a", 1.0, 0.22)
+
+
+func _close_credits() -> void:
+	if credits_overlay != null:
+		credits_overlay.visible = false
+	var was_ending := _credits_from_ending
+	_credits_from_ending = false
+	if was_ending and current_screen == Screen.ENDING and _outro_card != null:
+		_outro_card.visible = true
+		_outro_card.modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_property(_outro_card, "modulate:a", 1.0, 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 func _build_howto_overlay() -> void:
@@ -2791,6 +2812,9 @@ func _switch_screen(target: Screen) -> void:
 		_stop_intro_typing()
 	if target != Screen.ENDING:
 		_outro_transitioning = false
+		_credits_from_ending = false
+		if credits_overlay != null:
+			credits_overlay.visible = false
 		if _outro_sfx_tween != null and _outro_sfx_tween.is_valid():
 			_outro_sfx_tween.kill()
 			_outro_sfx_tween = null
@@ -2879,10 +2903,12 @@ func _reveal_outro_step(idx: int) -> void:
 		_outro_anim_tween.tween_property(cur_node, "position:x", 0.0, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		_outro_anim_tween.tween_property(cur_node, "modulate:a", 1.0, 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	else:
+		var fade_dur: float = float(_outro_steps[idx].get("fade_in", 0.42))
+		var fade_ease := Tween.EASE_IN_OUT if fade_dur > 1.0 else Tween.EASE_OUT
 		cur_node.position = Vector2.ZERO
 		cur_node.modulate.a = 0.0
 		_outro_anim_tween = create_tween()
-		_outro_anim_tween.tween_property(cur_node, "modulate:a", 1.0, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_outro_anim_tween.tween_property(cur_node, "modulate:a", 1.0, fade_dur).set_trans(Tween.TRANS_SINE).set_ease(fade_ease)
 	_play_comic_fade(idx)
 	var sfx_id: int = int(_outro_steps[idx]["sfx"])
 	if bool(_outro_steps[idx].get("is_panel_5", false)):
@@ -2946,7 +2972,8 @@ func _show_ending_card() -> void:
 	if _outro_container != null:
 		_outro_container.visible = false
 	if _outro_card != null:
-		_outro_card.visible = true
+		_outro_card.visible = false
+	state.has_reached_ending = true
 	var all_bold := state.has_completed_all_bold()
 	if _ending_title_tag != null:
 		_ending_title_tag.text = "THE END"
@@ -2982,8 +3009,12 @@ func _show_ending_card() -> void:
 			_ending_btn.text = "TRY BOLD HAGGLE"
 			_ending_btn.pressed.connect(func():
 				state.has_reached_ending = true
+				state.selected_npc_index = 0
 				_switch_screen(Screen.MARKETPLACE)
 			)
+	# Immediately present the animated Credits screen when the game finishes!
+	# Closing Credits ("CONTINUE" / ESC) smoothly reveals the THE END card underneath.
+	_open_credits(true)
 
 
 func _refresh_marketplace(slide_dir: int = 0) -> void:
@@ -3009,20 +3040,30 @@ func _refresh_marketplace(slide_dir: int = 0) -> void:
 		var dot := market_page_dots[i]
 		var npc_i: Dictionary = state.npcs[i]
 		var is_cur := (i == state.selected_npc_index)
+		var is_bold_done := state.is_npc_bold_completed(String(npc_i["npc_id"]))
 		var is_done := state.is_npc_completed(String(npc_i["npc_id"]))
+		var is_open := state.can_negotiate_with(npc_i)
 		if is_cur:
 			_style_button(dot, COL_ORANGE, COL_ORANGE_HOVER)
+		elif is_bold_done:
+			_style_button(dot, Color("#D89C0C"), Color("#EAB424"))
 		elif is_done:
 			_style_button(dot, Color("#5E9E6B"), Color("#70B47E"))
-		else:
+		elif is_open:
 			_style_button(dot, Color("#8E8072"), Color("#A19385"))
+		else:
+			_style_button(dot, Color("#4A423C"), Color("#5C524B"))
 
 	var sel := state.get_selected_npc()
 	if sel.is_empty():
 		return
 
 	var npc_id := String(sel["npc_id"])
-	var is_boss := (npc_id == "tribal_leader")
+	var completed := state.is_npc_completed(npc_id)
+	var bold_completed := state.is_npc_bold_completed(npc_id)
+	var can_trade := state.can_negotiate_with(sel)
+	var can_bold := state.can_bold_haggle_with(sel)
+	var is_boss := (npc_id == "tribal_leader") and can_trade
 	backdrop.set_boss_atmosphere(is_boss, 0.28)
 	var np_style := _make_card_style(
 		Color(0.12, 0.22, 0.19, 0.94) if is_boss else Color(0.18, 0.13, 0.10, 0.90),
@@ -3032,16 +3073,11 @@ func _refresh_marketplace(slide_dir: int = 0) -> void:
 	np_style.content_margin_top = 6
 	np_style.content_margin_bottom = 6
 	market_name_plate.add_theme_stylebox_override("panel", np_style)
-	market_hero_name.add_theme_color_override("font_color", Color("#FFE082") if is_boss else COL_CREAM)
-	var completed := state.is_npc_completed(npc_id)
-	var can_trade := state.can_negotiate_with(sel)
-	var base_bpm := int(sel.get("bpm", 90))
-	var bonus_bpm := int(sel.get("risky_bpm_bonus", 15))
-	var round_count: int = sel.get("rounds", []).size()
+	market_hero_name.add_theme_color_override("font_color", Color("#FFE082") if is_boss else (COL_CREAM if can_trade else Color("#B8ACA0")))
 	var req_id := String(sel["required_item"])
 	var rew_id := String(sel["reward_item"])
 
-	# Hero portrait showcase on the left-center
+	# Hero portrait showcase on the left-center (pure dark mystery silhouette when locked!)
 	market_hero_shape.setup(
 		npc_id,
 		Color.from_string(String(sel.get("accent_color", "#8E8C62")), Color.WHITE),
@@ -3049,19 +3085,26 @@ func _refresh_marketplace(slide_dir: int = 0) -> void:
 	)
 	market_hero_shape.is_selected = false
 	market_hero_shape.dimmed = false
+	market_hero_shape.is_locked_silhouette = not can_trade
 	market_hero_shape.is_completed = completed
-	market_hero_shape.set_mood("setuju" if completed else "normal")
+	market_hero_shape.set_mood("setuju" if (completed and can_trade) else "normal")
+	market_hero_shape.queue_redraw()
 
-	market_hero_name.text = String(sel["display_name"]).to_upper()
-	if completed:
-		market_hero_status.text = "✓ DONE"
+	market_hero_name.text = String(sel["display_name"]).to_upper() if can_trade else "???"
+	if bold_completed:
+		market_hero_status.text = "★ BOLD MASTERED"
+		market_hero_status.add_theme_color_override("font_color", Color("#FFE082"))
+		market_hero_status.visible = true
+	elif completed:
+		market_hero_status.text = "✓ EASY DONE"
 		market_hero_status.add_theme_color_override("font_color", Color("#6FCF97"))
 		market_hero_status.visible = true
 	elif can_trade:
 		market_hero_status.text = ""
 		market_hero_status.visible = false
 	else:
-		market_hero_status.text = "🔒 NEEDS: %s" % state.get_item_name(req_id)
+		var req_lv := state.get_npc_index(npc_id)
+		market_hero_status.text = "🔒 CLEAR LEVEL %d FIRST" % maxi(req_lv, 1)
 		market_hero_status.add_theme_color_override("font_color", Color("#D2C4B4"))
 		market_hero_status.visible = true
 
@@ -3069,41 +3112,62 @@ func _refresh_marketplace(slide_dir: int = 0) -> void:
 	panel_npc_title.text = "Trade Offer"
 
 	market_ask_box.set_item(state.get_item_texture(req_id), state.get_item_color(req_id), false)
-	market_ask_name.text = state.get_item_name(req_id)
+	market_ask_box.modulate = Color.WHITE if can_trade else Color(0.20, 0.18, 0.16, 0.85)
+	market_ask_name.text = state.get_item_name(req_id) if can_trade else "???"
 	market_offer_box.set_item(state.get_item_texture(rew_id), state.get_item_color(rew_id), true)
-	market_offer_name.text = state.get_item_name(rew_id)
+	market_offer_box.modulate = Color.WHITE if can_trade else Color(0.06, 0.05, 0.05, 0.90)
+	market_offer_name.text = state.get_item_name(rew_id) if can_trade else "???"
 
-	btn_safe.disabled = not can_trade
-	btn_safe.text = "EASY HAGGLE"
+	if can_trade:
+		btn_safe.disabled = false
+		btn_safe.set_meta("skip_click_sfx", false)
+		btn_safe.modulate = Color.WHITE
+		btn_safe.text = "EASY HAGGLE"
+	else:
+		btn_safe.disabled = false
+		btn_safe.set_meta("skip_click_sfx", true)
+		btn_safe.modulate = Color(0.72, 0.68, 0.64, 0.88)
+		btn_safe.text = "🔒 LOCKED"
 
-	if state.has_reached_ending:
-		btn_risky.disabled = not can_trade
+	if can_bold:
+		btn_risky.disabled = false
 		btn_risky.set_meta("skip_click_sfx", false)
-		btn_risky.modulate = Color.WHITE if can_trade else Color(0.85, 0.85, 0.85, 0.8)
+		btn_risky.modulate = Color.WHITE
 		btn_risky.text = "BOLD HAGGLE"
 	else:
 		btn_risky.disabled = false
 		btn_risky.set_meta("skip_click_sfx", true)
-		btn_risky.modulate = Color(0.76, 0.72, 0.68, 0.90)
+		btn_risky.modulate = Color(0.72, 0.68, 0.64, 0.88)
 		btn_risky.text = "🔒 BOLD HAGGLE"
 
 
-func _begin_selected_negotiation(risky: bool) -> void:
-	if risky and not state.has_reached_ending:
-		_play_locked_sfx()
-		if market_hero_status != null:
-			market_hero_status.text = "🔒 LOCKED"
-			market_hero_status.add_theme_color_override("font_color", Color("#FF9E80"))
-			market_hero_status.visible = true
-		var base_x := btn_risky.position.x
+func _shake_locked_button(btn: Button, msg: String) -> void:
+	_play_locked_sfx()
+	if market_hero_status != null:
+		market_hero_status.text = msg
+		market_hero_status.add_theme_color_override("font_color", Color("#FF9E80"))
+		market_hero_status.visible = true
+	if btn != null:
+		var base_x := btn.position.x
 		var tw := create_tween()
-		tw.tween_property(btn_risky, "position:x", base_x - 7.0, 0.04)
-		tw.tween_property(btn_risky, "position:x", base_x + 7.0, 0.05)
-		tw.tween_property(btn_risky, "position:x", base_x, 0.04)
-		return
+		tw.tween_property(btn, "position:x", base_x - 7.0, 0.04)
+		tw.tween_property(btn, "position:x", base_x + 7.0, 0.05)
+		tw.tween_property(btn, "position:x", base_x, 0.04)
+
+
+func _begin_selected_negotiation(risky: bool) -> void:
 	var sel := state.get_selected_npc()
-	if sel.is_empty() or not state.can_negotiate_with(sel):
+	if sel.is_empty():
 		return
+	if risky:
+		if not state.can_bold_haggle_with(sel):
+			_shake_locked_button(btn_risky, state.get_bold_lock_reason(sel))
+			return
+	else:
+		if not state.can_negotiate_with(sel):
+			var req_lv := state.get_npc_index(String(sel.get("npc_id", "")))
+			_shake_locked_button(btn_safe, "🔒 CLEAR LEVEL %d FIRST" % maxi(req_lv, 1))
+			return
 	last_npc_played = sel
 	last_risky_played = risky
 	_start_negotiation(sel, risky)
@@ -3127,6 +3191,8 @@ func _get_npc_active_keys(npc: Dictionary) -> Array[String]:
 
 
 func _start_negotiation(npc: Dictionary, risky: bool) -> void:
+	last_npc_played = npc
+	last_risky_played = risky
 	_switch_screen(Screen.NEGOTIATION)
 	result_overlay.visible = false
 	judgement_icon.visible = false
@@ -3709,9 +3775,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if credits_overlay != null and credits_overlay.visible:
-		if event.keycode == KEY_ESCAPE:
+		if event.keycode == KEY_ESCAPE or (_credits_from_ending and (event.keycode == KEY_ENTER or event.keycode == KEY_SPACE)):
 			_play_ui_click()
-			credits_overlay.visible = false
+			_close_credits()
 		return
 
 	if is_tutorial_mode and tutorial_spotlight.visible and not tutorial_spotlight.banner_only:

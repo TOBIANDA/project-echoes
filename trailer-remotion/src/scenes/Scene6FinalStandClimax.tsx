@@ -24,7 +24,7 @@ export const Scene6FinalStandClimax: React.FC = () => {
   const captions = [
     { start: 0, end: 390, title: "Final Stand — 95 BPM", detail: "Higher tempo — hold the rhythm to win the trade" },
     { start: 390, end: 505, title: "Final Clash", detail: "Keep the streak alive through the last hold" },
-    { start: 505, end: 660, title: "Quick Deal — Rank S", detail: "20,163 Score • 30 Max Combo • 0 Miss" },
+    { start: 505, end: 660, title: "Quick Deal — Rank S", detail: "20,350 Score • 33 Max Combo • 0 Miss" },
   ];
 
   const active = captions.find((c) => frame >= c.start && frame < c.end) ?? captions[captions.length - 1];

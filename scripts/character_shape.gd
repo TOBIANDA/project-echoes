@@ -41,6 +41,7 @@ var display_label: String = ""
 var is_completed: bool = false
 var is_selected: bool = false
 var dimmed: bool = false
+var is_locked_silhouette: bool = false
 var mood: String = "normal" # normal | bingung | gasetuju | setuju
 
 var sweat_intensity: float = 0.0
@@ -214,7 +215,9 @@ func _draw() -> void:
 
 	var tex := _get_active_texture()
 	var tint := Color.WHITE
-	if dimmed:
+	if is_locked_silhouette:
+		tint = Color(0.02, 0.02, 0.02, 0.94)
+	elif dimmed:
 		tint = Color(0.42, 0.39, 0.37, 1.0)
 
 	var top_pad := 18.0 if is_selected else 8.0
@@ -254,8 +257,8 @@ func _draw() -> void:
 		var idle_bob_y := -2.5 * breath
 		var pivot := Vector2(w * 0.5 + shake_x + _slide_offset_x, top_pad + avail_h) + _pose_offset * pose_ease
 
-		# Soft eerie mist/smoke ONLY around Tribal Leader (Frog Boss)
-		if character_id == "tribal_leader" and not dimmed:
+		# Soft eerie mist/smoke ONLY around Tribal Leader (Frog Boss) when unlocked
+		if character_id == "tribal_leader" and not dimmed and not is_locked_silhouette:
 			_ensure_smoke_tex()
 			var boss_pulse := 0.5 + 0.5 * sin(_idle_time * 1.7)
 			var local_cx := w * 0.5 + _slide_offset_x * 0.85
@@ -293,7 +296,7 @@ func _draw() -> void:
 			draw_texture_rect_region(tex, local_dst, src, Color(g_col.r, g_col.g, g_col.b, 0.34 * gt))
 
 		# 2.5D Paper Diorama Drop Shadow behind character cutout
-		if not dimmed:
+		if not dimmed and not is_locked_silhouette:
 			draw_set_transform(pivot + Vector2(8.0, 10.0 + idle_bob_y), idle_rot, idle_scale)
 			draw_texture_rect_region(tex, local_dst, src, Color(0.08, 0.05, 0.04, 0.26))
 
@@ -302,7 +305,7 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 		# 3. Foreground low-lying soft mist wisps & subtle embers curling across Tribal Leader's base
-		if character_id == "tribal_leader" and not dimmed:
+		if character_id == "tribal_leader" and not dimmed and not is_locked_silhouette:
 			for k in range(6):
 				var fk := float(k)
 				var cyc2 := fposmod(_idle_time * (0.17 + fk * 0.025) + fk * 0.19, 1.0)

@@ -1,9 +1,9 @@
 class_name MarketplaceState
 extends RefCounted
 
-# Fase uji coba: buka semua level & suara agar mudah dites.
-# Ubah ke false sebelum export/build .exe untuk publish!
-const PLAYTEST_UNLOCK_ALL: bool = true
+# Progression lock aktif: mulai dari Elder Trader, level selanjutnya terbuka berurutan,
+# dan Bold Haggle terbuka berurutan (Lv 1 -> Lv 2 -> Lv 3 -> Lv 4) setelah semua 4 level Easy tamat.
+const PLAYTEST_UNLOCK_ALL: bool = false
 
 const SCORES_SAVE_PATH := "user://scores.json"
 
@@ -120,9 +120,17 @@ func reset_progress() -> void:
 		has_reached_ending = true
 	else:
 		unlocked_sounds.assign(["A"])
+		has_reached_ending = false
 	completed_npcs.clear()
 	completed_bold_npcs.clear()
 	selected_npc_index = 0
+
+
+func get_npc_index(npc_id: String) -> int:
+	for i in range(npcs.size()):
+		if String(npcs[i].get("npc_id", "")) == npc_id:
+			return i
+	return -1
 
 
 func get_selected_npc() -> Dictionary:
@@ -143,14 +151,51 @@ func select_prev() -> void:
 	selected_npc_index = (selected_npc_index - 1 + npcs.size()) % npcs.size()
 
 
+func has_completed_all_easy() -> bool:
+	if npcs.is_empty():
+		return false
+	for npc in npcs:
+		var nid := String(npc.get("npc_id", ""))
+		if not completed_npcs.get(nid, false):
+			return false
+	return true
+
+
 func can_negotiate_with(npc: Dictionary) -> bool:
 	if PLAYTEST_UNLOCK_ALL:
 		return true
-	var npc_id: String = npc.get("npc_id", "")
-	# Allow replaying any already-completed NPC at any time
+	var npc_id: String = String(npc.get("npc_id", ""))
 	if completed_npcs.get(npc_id, false):
 		return true
-	return current_item_id == npc.get("required_item", "")
+	var idx := get_npc_index(npc_id)
+	if idx <= 0:
+		return idx == 0
+	var prev_id := String(npcs[idx - 1].get("npc_id", ""))
+	return completed_npcs.get(prev_id, false)
+
+
+func can_bold_haggle_with(npc: Dictionary) -> bool:
+	if PLAYTEST_UNLOCK_ALL:
+		return true
+	if not has_completed_all_easy():
+		return false
+	var npc_id: String = String(npc.get("npc_id", ""))
+	if completed_bold_npcs.get(npc_id, false):
+		return true
+	var idx := get_npc_index(npc_id)
+	if idx <= 0:
+		return idx == 0
+	var prev_id := String(npcs[idx - 1].get("npc_id", ""))
+	return completed_bold_npcs.get(prev_id, false)
+
+
+func get_bold_lock_reason(npc: Dictionary) -> String:
+	if not has_completed_all_easy():
+		return "🔒 CLEAR ALL 4 EASY LEVELS FIRST"
+	var idx := get_npc_index(String(npc.get("npc_id", "")))
+	if idx > 0:
+		return "🔒 CLEAR LV %d BOLD HAGGLE FIRST" % idx
+	return "🔒 LOCKED"
 
 
 func is_npc_completed(npc_id: String) -> bool:
@@ -174,6 +219,7 @@ func has_completed_all_bold() -> bool:
 func complete_npc(npc: Dictionary, is_bold: bool = false) -> Dictionary:
 	var npc_id: String = npc.get("npc_id", "")
 	var was_completed: bool = completed_npcs.get(npc_id, false)
+	var was_bold_completed: bool = completed_bold_npcs.get(npc_id, false)
 	var was_all_bold: bool = has_completed_all_bold()
 	completed_npcs[npc_id] = true
 	if is_bold:
@@ -188,15 +234,22 @@ func complete_npc(npc: Dictionary, is_bold: bool = false) -> Dictionary:
 		if new_sound != "" and not unlocked_sounds.has(new_sound):
 			unlocked_sounds.append(new_sound)
 
-		# Auto-advance selection to the next uncompleted NPC
+		# Auto-advance selection to the next uncompleted Easy NPC
 		for i in range(npcs.size()):
 			var next_id: String = npcs[i].get("npc_id", "")
-			if not completed_npcs.get(next_id, false) and current_item_id == npcs[i].get("required_item", ""):
+			if not completed_npcs.get(next_id, false) and can_negotiate_with(npcs[i]):
+				selected_npc_index = i
+				break
+	elif is_bold and not was_bold_completed:
+		# Auto-advance selection to the next newly unlocked Bold Haggle NPC!
+		for i in range(npcs.size()):
+			var next_id: String = npcs[i].get("npc_id", "")
+			if not completed_bold_npcs.get(next_id, false) and can_bold_haggle_with(npcs[i]):
 				selected_npc_index = i
 				break
 
 	var reached_end := (reward == "the_first_voice")
-	if reached_end:
+	if reached_end or has_completed_all_easy():
 		has_reached_ending = true
 	var now_all_bold := has_completed_all_bold()
 	var trigger_ending := (reached_end and not was_completed) or (is_bold and now_all_bold and not was_all_bold)
