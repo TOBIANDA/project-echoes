@@ -99,12 +99,13 @@ var npc_shape: CharacterShape
 var npc_receptors: NpcVocalReceptors
 var npc_mood_label: Label
 var npc_name_label: Label
+var npc_bubble_wrap: Control
 var npc_speech_label: Label
 var beat_bar: BeatBar
 var red_flash: ColorRect
 var result_overlay: PanelContainer
 var result_title: Label
-var result_reward_wrap: VBoxContainer
+var result_reward_wrap: Control
 var result_reward_box: ItemSlotWidget
 var result_reward_name: Label
 var result_body: Label
@@ -125,6 +126,8 @@ var _market_bgm_player: AudioStreamPlayer
 var _title_bgm_wav: AudioStream = null
 var _intro_bgm_wav: AudioStream = null
 var _market_bgm_wav: AudioStream = null
+var _outro_bgm_1_2_wav: AudioStream = null
+var _outro_bgm_4_5_wav: AudioStream = null
 var _ui_sfx_player: AudioStreamPlayer
 var _panel_sfx_player: AudioStreamPlayer
 var _ui_click_wav: AudioStream = null
@@ -133,11 +136,24 @@ var _comic_fade_wavs: Array[AudioStream] = []
 var _intro_typing_wav: AudioStream = null
 var _intro_panel_sfx: Dictionary = {}
 var _outro_panel_sfx: Dictionary = {}
+var _outro_panel_5_throw_wav: AudioStream = null
+var _outro_panel_5_boom_wav: AudioStream = null
+var _outro_sfx_tween: Tween = null
 
 # Intro & Outro Comic Strip + Inventory refs
+var _intro_text_overlay: Control = null
+var _intro_card_wrap: Control = null
+var _intro_title_tag: PanelContainer = null
+var _intro_text_title: Label = null
+var _intro_text_rule: ColorRect = null
+var _intro_text_body: Label = null
+var _intro_text_dots: Label = null
+var _intro_text_prompt: Label = null
+var _intro_typing_active: bool = false
 var _intro_panels: Array[TextureRect] = []
 var _intro_caption_labels: Array[Label] = []
 var _intro_type_tween: Tween = null
+var _intro_fade_tween: Tween = null
 var _intro_step: int = 0
 var _intro_timer: float = 0.0
 var _intro_played: bool = false
@@ -151,9 +167,38 @@ var _outro_timer: float = 0.0
 var _ending_title_tag: Label = null
 var _ending_badge: Label = null
 var _ending_desc: Label = null
+var _ending_score_lbl: Label = null
 var _ending_btn: Button = null
 var _current_level_keys: Array[String] = ["A", "S", "D", "F"]
 var _inv_list_label: Label = null
+var credits_overlay: Control = null
+var credits_btn: Button = null
+var dev_outro_btn: Button = null
+var _credits_card_wrap: Control = null
+var _credits_decors: Array[Dictionary] = []
+var _credits_anim_t: float = 0.0
+
+# Point System HUD & Result refs (using judgement_font = CoffeeBrunch-vnrMM.ttf)
+var score_hud_box: Control = null
+var score_hud_label: Label = null
+var combo_hud_label: Label = null
+var result_score_wrap: Control = null
+var result_score_label: Label = null
+var result_rank_box: PanelContainer = null
+var result_rank_label: Label = null
+var result_new_best_pill: PanelContainer = null
+var result_col_divider: ColorRect = null
+var result_unlock_pill: PanelContainer = null
+var result_unlock_label: Label = null
+var result_stat_perfect: Label = null
+var result_stat_good: Label = null
+var result_stat_miss: Label = null
+var result_stat_combo: Label = null
+var result_drop_label: Label = null
+var _displayed_score: float = 0.0
+var _target_score: int = 0
+var _active_score_pop: Label = null
+var _score_pop_tween: Tween = null
 
 
 func _ready() -> void:
@@ -212,6 +257,8 @@ func _ready() -> void:
 	_title_bgm_wav = _load_looping_bgm("res://assets/audio/bgm/title_screen.wav")
 	_intro_bgm_wav = _load_looping_bgm("res://assets/audio/bgm/intro_comic.wav")
 	_market_bgm_wav = _load_looping_bgm("res://assets/audio/bgm/marketplace_how2play.wav")
+	_outro_bgm_1_2_wav = _load_looping_bgm("res://assets/audio/bgm/outro_panel_1_2.wav")
+	_outro_bgm_4_5_wav = _load_looping_bgm("res://assets/audio/bgm/outro_panel_4_5.wav")
 	if _title_bgm_wav != null:
 		_market_bgm_player.stream = _title_bgm_wav
 	elif _market_bgm_wav != null:
@@ -231,8 +278,7 @@ func _ready() -> void:
 		var cf_p := "res://assets/audio/sfx/comic_fade_%d.wav" % cf_i
 		if ResourceLoader.exists(cf_p):
 			_comic_fade_wavs.append(load(cf_p) as AudioStream)
-	if ResourceLoader.exists("res://assets/audio/sfx/intro_typing.wav"):
-		_intro_typing_wav = load("res://assets/audio/sfx/intro_typing.wav") as AudioStream
+	_intro_typing_wav = _load_looping_bgm("res://assets/audio/sfx/intro_typing.wav")
 	for ip_k in [1, 3, 4]:
 		var ip_p := "res://assets/audio/sfx/intro_panel_%d.wav" % ip_k
 		if ResourceLoader.exists(ip_p):
@@ -241,12 +287,19 @@ func _ready() -> void:
 		var op_p := "res://assets/audio/sfx/outro_panel_%d.wav" % op_k
 		if ResourceLoader.exists(op_p):
 			_outro_panel_sfx[op_k] = load(op_p) as AudioStream
+	if ResourceLoader.exists("res://assets/audio/sfx/outro_panel_5_throw.wav"):
+		_outro_panel_5_throw_wav = load("res://assets/audio/sfx/outro_panel_5_throw.wav") as AudioStream
+	if ResourceLoader.exists("res://assets/audio/sfx/outro_panel_5_boom.wav"):
+		_outro_panel_5_boom_wav = load("res://assets/audio/sfx/outro_panel_5_boom.wav") as AudioStream
 
+	manager.set_audio_tuning(state.audio_tuning)
 	clock.beat_tick.connect(_on_beat_tick)
 	manager.state_changed.connect(_on_neg_state_changed)
 	manager.npc_vocalized.connect(_on_npc_vocalized)
 	manager.judgement_made.connect(_on_judgement_made)
 	manager.sustain_tick.connect(_on_sustain_tick)
+	manager.hold_resolved.connect(_on_hold_resolved)
+	manager.score_updated.connect(_on_score_updated)
 	manager.npc_rejected.connect(_on_npc_rejected)
 	manager.last_stand_started.connect(_on_last_stand_started)
 	manager.negotiation_finished.connect(_on_neg_finished)
@@ -259,6 +312,7 @@ func _ready() -> void:
 	_build_ending_screen()
 	_build_pause_overlay()
 	_build_settings_overlay()
+	_build_credits_overlay()
 	_build_howto_overlay()
 	_build_inventory_overlay()
 	_build_tutorial_spotlight()
@@ -484,20 +538,20 @@ func _build_background() -> void:
 
 
 func _build_title_screen() -> void:
-	# Original centered Main Menu layout: Layered Artist LOGO (base + decor1..4 + FX) at top-center + MENU_CARD.png
+	# Original non-AI Artist Main Menu layout: building.png backdrop + Centered Layered Artist LOGO + MENU_CARD.png
 	title_screen = Control.new()
 	title_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(title_screen)
 
-	# Top-center Frameless Layered Official Artist Logo (torn-paper cutout + floating decor1..4 + FX)
+	# Top-center Frameless Layered Official Artist Logo (optically centered at x=640 over MENU_CARD)
 	title_logo = TitleLogo.new()
-	title_logo.position = Vector2(288, 36)
-	title_logo.size = Vector2(660, 209)
+	title_logo.position = Vector2(256, 30)
+	title_logo.size = Vector2(720, 228)
 	title_screen.add_child(title_logo)
 
 	# Centered 4-button menu card (UI/MENU_CARD.png)
 	var menu_card := PanelContainer.new()
-	menu_card.position = Vector2(435, 278)
+	menu_card.position = Vector2(435, 282)
 	menu_card.size = Vector2(410, 384)
 	var mc_sb := _make_tex_style("MENU_CARD", 34, 30, 34, 30)
 	mc_sb.content_margin_left = 36
@@ -553,8 +607,18 @@ func _build_title_screen() -> void:
 	quit_btn.pressed.connect(func(): get_tree().quit())
 	mv.add_child(quit_btn)
 
+	# Credits button (temporarily stacked right above DEV: OUTRO until DEV: OUTRO is removed)
+	credits_btn = Button.new()
+	credits_btn.text = "CREDITS"
+	credits_btn.position = Vector2(1134, 626)
+	credits_btn.size = Vector2(126, 38)
+	credits_btn.add_theme_font_size_override("font_size", 15)
+	_style_button(credits_btn, COL_TEAL, COL_TEAL_HOVER)
+	credits_btn.pressed.connect(func(): _open_credits())
+	title_screen.add_child(credits_btn)
+
 	# Developer quick button to preview Outro Comic Strip
-	var dev_outro_btn := Button.new()
+	dev_outro_btn = Button.new()
 	dev_outro_btn.text = "DEV: OUTRO"
 	dev_outro_btn.position = Vector2(1134, 672)
 	dev_outro_btn.size = Vector2(126, 34)
@@ -585,6 +649,7 @@ func _build_intro_screen() -> void:
 		{ "pos": Vector2(46, 386), "text": "One last item to trade — time to haggle." },
 	]
 
+	# 4 Artist Comic Strip Panels + Restored Classic Comic-Book Narration Captions (Steps 2..5)
 	_intro_panels.clear()
 	_intro_caption_labels.clear()
 	for i in range(4):
@@ -599,7 +664,6 @@ func _build_intro_screen() -> void:
 		tr.modulate.a = 0.0
 		intro_screen.add_child(tr)
 
-		# Classic comic-book narration caption box placed at varied positions per panel
 		var cap_cfg: Dictionary = panel_captions[i]
 		var cap_box := PanelContainer.new()
 		cap_box.position = cap_cfg["pos"]
@@ -630,7 +694,121 @@ func _build_intro_screen() -> void:
 		_intro_panels.append(tr)
 		_intro_caption_labels.append(cap_lbl)
 
-	# Click anywhere on any panel to reveal the next panel (or enter Marketplace on last panel)
+	# Upgraded Canva 2-Page Scrapbook Story Prologue Overlay (Wasteland Dusk + Textured Parchment + Stamped Ribbon)
+	_intro_text_overlay = Control.new()
+	_intro_text_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_intro_text_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	intro_screen.add_child(_intro_text_overlay)
+
+	# Atmospheric Wasteland Backdrop (artist bg_4.jpg softly tinted dusk sepia)
+	var waste_bg := TextureRect.new()
+	waste_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	waste_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	waste_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	waste_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ResourceLoader.exists("res://assets/drive/ASSET/BG/bg_4.jpg"):
+		waste_bg.texture = load("res://assets/drive/ASSET/BG/bg_4.jpg") as Texture2D
+	waste_bg.modulate = Color(0.55, 0.46, 0.39, 1.0)
+	_intro_text_overlay.add_child(waste_bg)
+
+	var dusk_dim := ColorRect.new()
+	dusk_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dusk_dim.color = Color(0.11, 0.08, 0.06, 0.56)
+	dusk_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_intro_text_overlay.add_child(dusk_dim)
+
+	# Center parchment assembly (crinkled MENU_CARD.png + attached text_block.png YEAR - 3XXX ribbon)
+	var card_wrap := Control.new()
+	card_wrap.set_anchors_preset(Control.PRESET_CENTER)
+	card_wrap.offset_left = -435
+	card_wrap.offset_right = 435
+	card_wrap.offset_top = -238
+	card_wrap.offset_bottom = 228
+	card_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_intro_text_overlay.add_child(card_wrap)
+	_intro_card_wrap = card_wrap
+
+	var parch_card := PanelContainer.new()
+	parch_card.position = Vector2(0, 44)
+	parch_card.size = Vector2(870, 412)
+	parch_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pc_sb := _make_tex_style("MENU_CARD", 38, 32, 38, 32)
+	pc_sb.content_margin_left = 68
+	pc_sb.content_margin_right = 68
+	pc_sb.content_margin_top = 62
+	pc_sb.content_margin_bottom = 36
+	parch_card.add_theme_stylebox_override("panel", pc_sb)
+	card_wrap.add_child(parch_card)
+
+	# Attached "YEAR - 3XXX" hand-painted top banner ribbon (text_block.png)
+	_intro_title_tag = PanelContainer.new()
+	_intro_title_tag.position = Vector2(215, 0)
+	_intro_title_tag.size = Vector2(440, 82)
+	_intro_title_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tt_sb := _make_tex_style("text_block", 30, 14, 30, 14)
+	tt_sb.content_margin_left = 24
+	tt_sb.content_margin_right = 24
+	tt_sb.content_margin_top = 10
+	tt_sb.content_margin_bottom = 10
+	_intro_title_tag.add_theme_stylebox_override("panel", tt_sb)
+	card_wrap.add_child(_intro_title_tag)
+
+	_intro_text_title = Label.new()
+	_intro_text_title.text = "YEAR - 3XXX"
+	_intro_text_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_intro_text_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_intro_text_title.add_theme_font_size_override("font_size", 36)
+	_intro_text_title.add_theme_color_override("font_color", COL_ORANGE)
+	_intro_text_title.add_theme_color_override("font_outline_color", Color("#2A1B12"))
+	_intro_text_title.add_theme_constant_override("outline_size", 3)
+	_intro_text_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_intro_title_tag.add_child(_intro_text_title)
+
+	var tv := VBoxContainer.new()
+	tv.alignment = BoxContainer.ALIGNMENT_CENTER
+	tv.add_theme_constant_override("separation", 18)
+	tv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parch_card.add_child(tv)
+
+	_intro_text_rule = ColorRect.new()
+	_intro_text_rule.custom_minimum_size = Vector2(220, 2)
+	_intro_text_rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_intro_text_rule.color = Color(0.71, 0.33, 0.18, 0.45)
+	_intro_text_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tv.add_child(_intro_text_rule)
+
+	_intro_text_body = Label.new()
+	_intro_text_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_intro_text_body.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_intro_text_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_intro_text_body.custom_minimum_size = Vector2(720, 224)
+	_intro_text_body.add_theme_font_size_override("font_size", 24)
+	_intro_text_body.add_theme_color_override("font_color", Color("#2B1D15"))
+	_intro_text_body.add_theme_constant_override("line_spacing", 10)
+	_intro_text_body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tv.add_child(_intro_text_body)
+
+	_intro_text_dots = Label.new()
+	_intro_text_dots.text = "1 / 2"
+	_intro_text_dots.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_intro_text_dots.add_theme_font_size_override("font_size", 15)
+	_intro_text_dots.add_theme_color_override("font_color", Color("#7A5942"))
+	_intro_text_dots.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tv.add_child(_intro_text_dots)
+
+	_intro_text_prompt = Label.new()
+	_intro_text_prompt.text = "Click or press Space to continue »"
+	_intro_text_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_intro_text_prompt.position = Vector2(400, 650)
+	_intro_text_prompt.size = Vector2(480, 32)
+	_intro_text_prompt.add_theme_font_size_override("font_size", 17)
+	_intro_text_prompt.add_theme_color_override("font_color", Color("#F7EED8"))
+	_intro_text_prompt.add_theme_color_override("font_outline_color", Color("#1C130E"))
+	_intro_text_prompt.add_theme_constant_override("outline_size", 4)
+	_intro_text_prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_intro_text_overlay.add_child(_intro_text_prompt)
+
+	# Click anywhere to advance prologue pages -> comic panels -> Marketplace
 	var click_catch := Control.new()
 	click_catch.set_anchors_preset(Control.PRESET_FULL_RECT)
 	click_catch.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -640,7 +818,7 @@ func _build_intro_screen() -> void:
 	)
 	intro_screen.add_child(click_catch)
 
-	# Frameless text-only "Lewati" button (no background box) in top-right corner
+	# Frameless text-only "Skip »" button in top-right corner
 	var skip_btn := Button.new()
 	skip_btn.text = "Skip »"
 	skip_btn.flat = true
@@ -657,17 +835,34 @@ func _build_intro_screen() -> void:
 		skip_btn.add_theme_stylebox_override(sb_name, StyleBoxEmpty.new())
 	_attach_click_sfx(skip_btn)
 	skip_btn.pressed.connect(func():
+		_stop_intro_typing()
+		_stop_intro_fade()
 		_intro_played = true
 		_switch_screen(Screen.MARKETPLACE)
 	)
 	intro_screen.add_child(skip_btn)
 
 
+func _stop_intro_fade() -> void:
+	if _intro_fade_tween != null and _intro_fade_tween.is_valid():
+		_intro_fade_tween.kill()
+		_intro_fade_tween = null
+
+
+func _stop_intro_typing() -> void:
+	_intro_typing_active = false
+	if _intro_type_tween != null and _intro_type_tween.is_valid():
+		_intro_type_tween.kill()
+		_intro_type_tween = null
+	if _panel_sfx_player != null and _panel_sfx_player.stream == _intro_typing_wav:
+		_panel_sfx_player.stop()
+
+
 func _start_comic_intro() -> void:
 	_intro_step = 0
 	_intro_timer = 0.0
-	if _intro_type_tween != null and _intro_type_tween.is_valid():
-		_intro_type_tween.kill()
+	_stop_intro_typing()
+	_stop_intro_fade()
 	for i in range(_intro_panels.size()):
 		var p := _intro_panels[i]
 		p.visible = false
@@ -675,19 +870,112 @@ func _start_comic_intro() -> void:
 		p.position = Vector2(0, 14)
 		if i < _intro_caption_labels.size():
 			_intro_caption_labels[i].visible_characters = 0
+	if _intro_text_overlay != null:
+		_intro_text_overlay.visible = true
+		_intro_text_overlay.modulate.a = 0.0
+	if _intro_card_wrap != null:
+		_intro_card_wrap.modulate.a = 0.0
 	_switch_screen(Screen.INTRO)
-	_reveal_comic_panel(0)
+	_show_intro_text_page(0)
+
+
+func _apply_intro_text_page_content(page_idx: int) -> void:
+	if _intro_title_tag != null:
+		_intro_title_tag.visible = true
+	_intro_text_rule.visible = true
+	_intro_text_dots.text = "●   ○   (1 / 2)" if page_idx == 0 else "○   ●   (2 / 2)"
+
+	if page_idx == 0:
+		_intro_text_title.text = "YEAR - 3XXX"
+		_intro_text_body.text = "A nuclear war tore the world apart.\n\nThe fallout mutated the survivors by stripping away their language,\ntheir words, and their civilization.\n\nReduced to raw sounds and primitive barter,\nhumanity was forced back to basics."
+	else:
+		_intro_text_title.text = "THE LONE WANDERER"
+		_intro_text_body.text = "One lone wanderer refuses to stay silent.\n\nArmed with little more than scrap and a growing voice,\nhe sets out to claim the mythical last recording of human speech."
+
+	var total_chars := _intro_text_body.text.length()
+	_intro_text_body.visible_characters = 0
+	_intro_text_prompt.modulate.a = 0.0
+	_intro_typing_active = true
+	if _intro_typing_wav != null:
+		_play_panel_sfx(_intro_typing_wav)
+	var type_dur := clampf(float(total_chars) / 48.0, 2.2, 4.4)
+	_intro_type_tween = create_tween()
+	_intro_type_tween.tween_interval(0.18)
+	_intro_type_tween.tween_property(_intro_text_body, "visible_characters", total_chars, type_dur)
+	_intro_type_tween.tween_callback(func():
+		_intro_typing_active = false
+		_intro_timer = 0.0
+		if _panel_sfx_player != null and _panel_sfx_player.stream == _intro_typing_wav:
+			_panel_sfx_player.stop()
+		if _intro_text_prompt != null:
+			var ptw := create_tween()
+			ptw.tween_property(_intro_text_prompt, "modulate:a", 1.0, 0.35)
+	)
+
+
+func _show_intro_text_page(page_idx: int) -> void:
+	_stop_intro_typing()
+	_stop_intro_fade()
+	_intro_timer = 0.0
+	if _intro_text_overlay == null:
+		return
+	_intro_text_overlay.visible = true
+
+	if page_idx == 0:
+		# Panel 1: smooth fade-in of prologue backdrop + parchment card + subtle upward glide
+		_apply_intro_text_page_content(0)
+		_intro_text_overlay.modulate.a = 0.0
+		if _intro_card_wrap != null:
+			_intro_card_wrap.modulate.a = 0.0
+			_intro_card_wrap.offset_top = -220
+			_intro_card_wrap.offset_bottom = 246
+		_play_comic_fade(0)
+		_intro_fade_tween = create_tween().set_parallel(true)
+		_intro_fade_tween.tween_property(_intro_text_overlay, "modulate:a", 1.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		if _intro_card_wrap != null:
+			_intro_fade_tween.tween_property(_intro_card_wrap, "modulate:a", 1.0, 0.58).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			_intro_fade_tween.tween_property(_intro_card_wrap, "offset_top", -238.0, 0.58).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			_intro_fade_tween.tween_property(_intro_card_wrap, "offset_bottom", 228.0, 0.58).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	else:
+		# Panel 2: smooth fade-out of Panel 1 card -> swap content -> fade-in of Panel 2 card
+		_intro_text_overlay.modulate.a = 1.0
+		_intro_typing_active = true
+		if _intro_card_wrap != null:
+			_intro_fade_tween = create_tween()
+			_intro_fade_tween.set_parallel(true)
+			_intro_fade_tween.tween_property(_intro_card_wrap, "modulate:a", 0.0, 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+			if _intro_text_prompt != null:
+				_intro_fade_tween.tween_property(_intro_text_prompt, "modulate:a", 0.0, 0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+			_intro_fade_tween.chain().tween_callback(func():
+				if _intro_card_wrap != null:
+					_intro_card_wrap.offset_top = -222
+					_intro_card_wrap.offset_bottom = 244
+				_apply_intro_text_page_content(1)
+				_play_comic_fade(1)
+			)
+			_intro_fade_tween.chain().set_parallel(true)
+			_intro_fade_tween.tween_property(_intro_card_wrap, "modulate:a", 1.0, 0.52).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			_intro_fade_tween.tween_property(_intro_card_wrap, "offset_top", -238.0, 0.52).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+			_intro_fade_tween.tween_property(_intro_card_wrap, "offset_bottom", 228.0, 0.52).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		else:
+			_apply_intro_text_page_content(1)
 
 
 func _reveal_comic_panel(idx: int) -> void:
 	if idx < 0 or idx >= _intro_panels.size():
 		return
-	# Ensure any previously revealed panel finishes its typewriter cleanly
-	if _intro_type_tween != null and _intro_type_tween.is_valid():
-		_intro_type_tween.kill()
+	_stop_intro_typing()
+	_stop_intro_fade()
 	for prev_i in range(idx):
 		if prev_i < _intro_caption_labels.size():
 			_intro_caption_labels[prev_i].visible_characters = -1
+	if _intro_text_overlay != null and _intro_text_overlay.visible:
+		var fade_ov := create_tween()
+		fade_ov.tween_property(_intro_text_overlay, "modulate:a", 0.0, 0.35)
+		fade_ov.tween_callback(func():
+			if _intro_text_overlay != null:
+				_intro_text_overlay.visible = false
+		)
 
 	var p := _intro_panels[idx]
 	p.visible = true
@@ -702,7 +990,7 @@ func _reveal_comic_panel(idx: int) -> void:
 	if sfx_map.has(idx):
 		_play_panel_sfx(_intro_panel_sfx.get(sfx_map[idx], null))
 
-	# Smooth typewriter reveal for this panel's comic narration + typing SFX
+	# Smooth typewriter reveal for this panel's restored comic narration caption
 	if idx < _intro_caption_labels.size():
 		var lbl := _intro_caption_labels[idx]
 		var total_chars := lbl.text.length()
@@ -710,19 +998,39 @@ func _reveal_comic_panel(idx: int) -> void:
 		var dur := clampf(float(total_chars) / 42.0, 0.42, 1.05)
 		_intro_type_tween = create_tween()
 		_intro_type_tween.tween_interval(0.16)
-		if _intro_typing_wav != null and not sfx_map.has(idx):
-			_intro_type_tween.tween_callback(func(): _play_panel_sfx(_intro_typing_wav))
 		_intro_type_tween.tween_property(lbl, "visible_characters", total_chars, dur)
-	if _intro_next_btn != null:
-		_intro_next_btn.text = "ENTER BAZAAR ▶" if idx >= 3 else "NEXT ▶"
 
 
 func _advance_comic_intro() -> void:
-	if _intro_step < 3:
-		_intro_step += 1
+	# If Canva prologue text is still typing or fading in, first click completes fade & text cleanly instead of skipping it!
+	if _intro_step <= 1 and _intro_typing_active:
+		_stop_intro_typing()
+		_stop_intro_fade()
+		if _intro_text_overlay != null:
+			_intro_text_overlay.modulate.a = 1.0
+		if _intro_card_wrap != null:
+			_intro_card_wrap.modulate.a = 1.0
+			_intro_card_wrap.offset_top = -238.0
+			_intro_card_wrap.offset_bottom = 228.0
+		if _intro_step == 1 and _intro_text_title != null and _intro_text_title.text != "THE LONE WANDERER":
+			_apply_intro_text_page_content(1)
+			_stop_intro_typing()
+		if _intro_text_body != null:
+			_intro_text_body.visible_characters = -1
+		if _intro_text_prompt != null:
+			_intro_text_prompt.modulate.a = 1.0
 		_intro_timer = 0.0
-		_reveal_comic_panel(_intro_step)
+		return
+
+	_intro_timer = 0.0
+	if _intro_step == 0:
+		_intro_step = 1
+		_show_intro_text_page(1)
+	elif _intro_step >= 1 and _intro_step < 5:
+		_intro_step += 1
+		_reveal_comic_panel(_intro_step - 2)
 	else:
+		_stop_intro_typing()
 		_intro_played = true
 		_switch_screen(Screen.MARKETPLACE)
 
@@ -1327,6 +1635,42 @@ func _build_negotiation_screen() -> void:
 	)
 	neg_hud.add_child(menu_btn)
 
+	# Top-right Point System HUD (cleanly between Warning Pill and MENU, using CoffeeBrunch-vnrMM.ttf)
+	score_hud_box = Control.new()
+	score_hud_box.position = Vector2(876, 6)
+	score_hud_box.size = Vector2(266, 36)
+	score_hud_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	neg_hud.add_child(score_hud_box)
+
+	score_hud_label = Label.new()
+	score_hud_label.position = Vector2(0, 0)
+	score_hud_label.size = Vector2(266, 32)
+	score_hud_label.pivot_offset = Vector2(266, 16)
+	score_hud_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	score_hud_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if judgement_font != null:
+		score_hud_label.add_theme_font_override("font", judgement_font)
+	score_hud_label.add_theme_font_size_override("font_size", 22)
+	score_hud_label.add_theme_color_override("font_color", Color("#FFF6E5"))
+	score_hud_label.add_theme_color_override("font_outline_color", Color("#241914"))
+	score_hud_label.add_theme_constant_override("outline_size", 5)
+	score_hud_label.text = "SCORE  000,000"
+	score_hud_box.add_child(score_hud_label)
+
+	combo_hud_label = Label.new()
+	combo_hud_label.position = Vector2(492, 318)
+	combo_hud_label.size = Vector2(260, 34)
+	combo_hud_label.pivot_offset = Vector2(130, 17)
+	combo_hud_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if judgement_font != null:
+		combo_hud_label.add_theme_font_override("font", judgement_font)
+	combo_hud_label.add_theme_font_size_override("font_size", 21)
+	combo_hud_label.add_theme_color_override("font_color", Color("#FFD166"))
+	combo_hud_label.add_theme_color_override("font_outline_color", Color("#241914"))
+	combo_hud_label.add_theme_constant_override("outline_size", 5)
+	combo_hud_label.visible = false
+	neg_hud.add_child(combo_hud_label)
+
 	# Top-center BAR NEGO + Warning Pill (pinned to neg_hud)
 	bar_lbl = Label.new()
 	bar_lbl.text = "DEAL BAR"
@@ -1527,11 +1871,11 @@ func _build_negotiation_screen() -> void:
 	npc_mood_label.text = ""
 	mood_pill.add_child(npc_mood_label)
 
-	# Speech bubble using Artist UI/balon.png — ONLY for NPC spoken words/vocals
-	var bubble_wrap := Control.new()
-	bubble_wrap.position = Vector2(552, 166)
-	bubble_wrap.size = Vector2(214, 134)
-	neg_stage.add_child(bubble_wrap)
+	# Speech bubble using Artist UI/balon.png — ONLY for primitive NPC vowel cues (never spoken language)
+	npc_bubble_wrap = Control.new()
+	npc_bubble_wrap.position = Vector2(552, 166)
+	npc_bubble_wrap.size = Vector2(214, 134)
+	neg_stage.add_child(npc_bubble_wrap)
 
 	var speech_bubble := PanelContainer.new()
 	speech_bubble.position = Vector2(0, 0)
@@ -1551,7 +1895,7 @@ func _build_negotiation_screen() -> void:
 		sb_style.content_margin_top = 10
 		sb_style.content_margin_bottom = 10
 		speech_bubble.add_theme_stylebox_override("panel", sb_style)
-	bubble_wrap.add_child(speech_bubble)
+	npc_bubble_wrap.add_child(speech_bubble)
 
 	npc_speech_label = Label.new()
 	npc_speech_label.text = "..."
@@ -1594,54 +1938,280 @@ func _build_negotiation_screen() -> void:
 
 	juice.bind_targets(neg_stage, npc_shape, player_card_panel, red_flash, neg_hud)
 
-	# Result Popup Overlay (UI/MENU_CARD.png)
+	# Result Popup Overlay (UI/MENU_CARD.png) — Clean 2-Column Scrapbook Layout
 	result_overlay = PanelContainer.new()
-	result_overlay.position = Vector2(360, 140)
-	result_overlay.size = Vector2(560, 404)
+	result_overlay.position = Vector2(280, 118)
+	result_overlay.size = Vector2(720, 484)
 	result_overlay.visible = false
-	result_overlay.add_theme_stylebox_override("panel", _make_tex_style("MENU_CARD", 36, 30, 36, 30))
+	var res_sb := _make_tex_style("MENU_CARD", 36, 30, 36, 30)
+	res_sb.content_margin_left = 44
+	res_sb.content_margin_right = 44
+	res_sb.content_margin_top = 34
+	res_sb.content_margin_bottom = 30
+	result_overlay.add_theme_stylebox_override("panel", res_sb)
 	neg_screen.add_child(result_overlay)
 
 	var rv := VBoxContainer.new()
 	rv.alignment = BoxContainer.ALIGNMENT_CENTER
-	rv.add_theme_constant_override("separation", 12)
+	rv.add_theme_constant_override("separation", 14)
 	result_overlay.add_child(rv)
 
 	result_title = Label.new()
 	result_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	result_title.add_theme_font_size_override("font_size", 32)
+	result_title.add_theme_font_size_override("font_size", 34)
 	rv.add_child(result_title)
 
-	# Visual Reward Item Box (shown on Win, hidden on Fail)
-	result_reward_wrap = VBoxContainer.new()
-	result_reward_wrap.alignment = BoxContainer.ALIGNMENT_CENTER
-	result_reward_wrap.add_theme_constant_override("separation", 6)
-	rv.add_child(result_reward_wrap)
+	var hdr_rule := ColorRect.new()
+	hdr_rule.custom_minimum_size = Vector2(560, 2)
+	hdr_rule.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	hdr_rule.color = Color(0.36, 0.25, 0.18, 0.26)
+	rv.add_child(hdr_rule)
+
+	# Balanced 2-Column Middle Body (Left: Reward Card, Right: Score + Rank + 2x2 Stats)
+	var mid_row := HBoxContainer.new()
+	mid_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	mid_row.add_theme_constant_override("separation", 22)
+	rv.add_child(mid_row)
+
+	# LEFT COLUMN: Reward Item Sub-Card (shown on Win, hidden on Fail/Tutorial)
+	var rew_card := PanelContainer.new()
+	rew_card.custom_minimum_size = Vector2(226, 224)
+	var rw_sb := StyleBoxFlat.new()
+	rw_sb.bg_color = Color(0.95, 0.91, 0.82, 0.62)
+	rw_sb.border_color = Color(0.45, 0.33, 0.24, 0.30)
+	rw_sb.set_border_width_all(2)
+	rw_sb.set_corner_radius_all(12)
+	rw_sb.content_margin_left = 14
+	rw_sb.content_margin_right = 14
+	rw_sb.content_margin_top = 12
+	rw_sb.content_margin_bottom = 12
+	rew_card.add_theme_stylebox_override("panel", rw_sb)
+	mid_row.add_child(rew_card)
+	result_reward_wrap = rew_card
+
+	var rew_v := VBoxContainer.new()
+	rew_v.alignment = BoxContainer.ALIGNMENT_CENTER
+	rew_v.add_theme_constant_override("separation", 5)
+	rew_card.add_child(rew_v)
 
 	var rew_hdr := Label.new()
 	rew_hdr.text = "ITEM ACQUIRED"
 	rew_hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	rew_hdr.add_theme_font_size_override("font_size", 13)
+	rew_hdr.add_theme_font_size_override("font_size", 12)
 	rew_hdr.add_theme_color_override("font_color", COL_TEAL)
-	result_reward_wrap.add_child(rew_hdr)
-
-	var rew_frame := PanelContainer.new()
-	rew_frame.custom_minimum_size = Vector2(128, 126)
-	rew_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	rew_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	result_reward_wrap.add_child(rew_frame)
+	rew_v.add_child(rew_hdr)
 
 	result_reward_box = ItemSlotWidget.new()
-	result_reward_box.set_card_bg(_ui_tex.get("rival-item-card", null), 8.0)
-	result_reward_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	result_reward_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	rew_frame.add_child(result_reward_box)
+	result_reward_box.set_transparent_bg(true)
+	result_reward_box.custom_minimum_size = Vector2(106, 106)
+	result_reward_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	rew_v.add_child(result_reward_box)
 
 	result_reward_name = Label.new()
 	result_reward_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	result_reward_name.add_theme_font_size_override("font_size", 20)
+	result_reward_name.add_theme_font_size_override("font_size", 21)
 	result_reward_name.add_theme_color_override("font_color", COL_UMBER)
-	result_reward_wrap.add_child(result_reward_name)
+	rew_v.add_child(result_reward_name)
+
+	result_unlock_pill = PanelContainer.new()
+	result_unlock_pill.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	result_unlock_pill.visible = false
+	var ul_sb := StyleBoxFlat.new()
+	ul_sb.bg_color = Color(0.16, 0.42, 0.44, 0.14)
+	ul_sb.border_color = Color(0.16, 0.42, 0.44, 0.48)
+	ul_sb.set_border_width_all(1)
+	ul_sb.set_corner_radius_all(8)
+	ul_sb.content_margin_left = 10
+	ul_sb.content_margin_right = 10
+	ul_sb.content_margin_top = 3
+	ul_sb.content_margin_bottom = 3
+	result_unlock_pill.add_theme_stylebox_override("panel", ul_sb)
+	rew_v.add_child(result_unlock_pill)
+
+	result_unlock_label = Label.new()
+	result_unlock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	result_unlock_label.add_theme_font_size_override("font_size", 13)
+	result_unlock_label.add_theme_color_override("font_color", COL_TEAL)
+	result_unlock_pill.add_child(result_unlock_label)
+
+	# Vertical Divider between Reward Card and Score Card
+	result_col_divider = ColorRect.new()
+	result_col_divider.custom_minimum_size = Vector2(2, 206)
+	result_col_divider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	result_col_divider.color = Color(0.36, 0.25, 0.18, 0.22)
+	mid_row.add_child(result_col_divider)
+
+	# RIGHT COLUMN: Structured Point System Scorecard (using CoffeeBrunch-vnrMM.ttf)
+	var sc_col := VBoxContainer.new()
+	sc_col.custom_minimum_size = Vector2(342, 224)
+	sc_col.alignment = BoxContainer.ALIGNMENT_CENTER
+	sc_col.add_theme_constant_override("separation", 10)
+	mid_row.add_child(sc_col)
+	result_score_wrap = sc_col
+
+	# Top Score + Rank Seal Row
+	var sc_top := HBoxContainer.new()
+	sc_top.alignment = BoxContainer.ALIGNMENT_CENTER
+	sc_top.add_theme_constant_override("separation", 16)
+	sc_col.add_child(sc_top)
+
+	var sc_left := VBoxContainer.new()
+	sc_left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc_left.alignment = BoxContainer.ALIGNMENT_CENTER
+	sc_left.add_theme_constant_override("separation", 2)
+	sc_top.add_child(sc_left)
+
+	var sc_eyebrow_row := HBoxContainer.new()
+	sc_eyebrow_row.add_theme_constant_override("separation", 8)
+	sc_left.add_child(sc_eyebrow_row)
+
+	var sc_eyebrow := Label.new()
+	sc_eyebrow.text = "SCORE"
+	if judgement_font != null:
+		sc_eyebrow.add_theme_font_override("font", judgement_font)
+	sc_eyebrow.add_theme_font_size_override("font_size", 14)
+	sc_eyebrow.add_theme_color_override("font_color", Color("#6B5342"))
+	sc_eyebrow_row.add_child(sc_eyebrow)
+
+	result_new_best_pill = PanelContainer.new()
+	result_new_best_pill.visible = false
+	var nb_sb := StyleBoxFlat.new()
+	nb_sb.bg_color = Color("#E6B830")
+	nb_sb.border_color = Color("#5A3E1B")
+	nb_sb.set_border_width_all(1)
+	nb_sb.set_corner_radius_all(6)
+	nb_sb.content_margin_left = 7
+	nb_sb.content_margin_right = 7
+	nb_sb.content_margin_top = 1
+	nb_sb.content_margin_bottom = 1
+	result_new_best_pill.add_theme_stylebox_override("panel", nb_sb)
+	sc_eyebrow_row.add_child(result_new_best_pill)
+
+	var nb_lbl := Label.new()
+	nb_lbl.text = "NEW BEST!"
+	if judgement_font != null:
+		nb_lbl.add_theme_font_override("font", judgement_font)
+	nb_lbl.add_theme_font_size_override("font_size", 11)
+	nb_lbl.add_theme_color_override("font_color", Color("#2A1B10"))
+	result_new_best_pill.add_child(nb_lbl)
+
+	result_score_label = Label.new()
+	result_score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if judgement_font != null:
+		result_score_label.add_theme_font_override("font", judgement_font)
+	result_score_label.add_theme_font_size_override("font_size", 38)
+	result_score_label.add_theme_color_override("font_color", COL_UMBER)
+	sc_left.add_child(result_score_label)
+
+	# Rank Medallion Stamp (clean rounded square badge)
+	result_rank_box = PanelContainer.new()
+	result_rank_box.custom_minimum_size = Vector2(82, 82)
+	result_rank_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var rb_sb := StyleBoxFlat.new()
+	rb_sb.bg_color = Color(0.98, 0.95, 0.87, 0.90)
+	rb_sb.border_color = Color("#E6B830")
+	rb_sb.set_border_width_all(3)
+	rb_sb.set_corner_radius_all(14)
+	rb_sb.content_margin_left = 4
+	rb_sb.content_margin_right = 4
+	rb_sb.content_margin_top = 4
+	rb_sb.content_margin_bottom = 4
+	result_rank_box.add_theme_stylebox_override("panel", rb_sb)
+	sc_top.add_child(result_rank_box)
+
+	var rk_v := VBoxContainer.new()
+	rk_v.alignment = BoxContainer.ALIGNMENT_CENTER
+	rk_v.add_theme_constant_override("separation", 2)
+	result_rank_box.add_child(rk_v)
+
+	var rk_eyebrow := Label.new()
+	rk_eyebrow.text = "RANK"
+	rk_eyebrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if judgement_font != null:
+		rk_eyebrow.add_theme_font_override("font", judgement_font)
+	rk_eyebrow.add_theme_font_size_override("font_size", 11)
+	rk_eyebrow.add_theme_color_override("font_color", Color("#6B5342"))
+	rk_v.add_child(rk_eyebrow)
+
+	result_rank_label = Label.new()
+	result_rank_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if judgement_font != null:
+		result_rank_label.add_theme_font_override("font", judgement_font)
+	result_rank_label.add_theme_font_size_override("font_size", 42)
+	result_rank_label.add_theme_color_override("font_color", Color("#E6B830"))
+	result_rank_label.add_theme_color_override("font_outline_color", Color("#241914"))
+	result_rank_label.add_theme_constant_override("outline_size", 5)
+	rk_v.add_child(result_rank_label)
+
+	var sc_div := ColorRect.new()
+	sc_div.custom_minimum_size = Vector2(330, 1)
+	sc_div.color = Color(0.36, 0.25, 0.18, 0.22)
+	sc_col.add_child(sc_div)
+
+	# Clean 2x2 Stat Grid (aligned mini cards)
+	var stat_grid := GridContainer.new()
+	stat_grid.columns = 2
+	stat_grid.add_theme_constant_override("h_separation", 10)
+	stat_grid.add_theme_constant_override("v_separation", 8)
+	sc_col.add_child(stat_grid)
+
+	var stat_defs := [
+		["PERFECT", Color("#B67D0E")],
+		["GOOD", Color("#3B8752")],
+		["MISS", Color("#BF3F3F")],
+		["MAX COMBO", Color("#D35D28")],
+	]
+	var stat_val_refs: Array[Label] = []
+	for sd in stat_defs:
+		var cell := PanelContainer.new()
+		cell.custom_minimum_size = Vector2(162, 34)
+		var c_sb := StyleBoxFlat.new()
+		c_sb.bg_color = Color(0.94, 0.89, 0.80, 0.65)
+		c_sb.border_color = Color(0.45, 0.33, 0.24, 0.22)
+		c_sb.set_border_width_all(1)
+		c_sb.set_corner_radius_all(7)
+		c_sb.content_margin_left = 10
+		c_sb.content_margin_right = 10
+		c_sb.content_margin_top = 4
+		c_sb.content_margin_bottom = 4
+		cell.add_theme_stylebox_override("panel", c_sb)
+		stat_grid.add_child(cell)
+
+		var row := HBoxContainer.new()
+		cell.add_child(row)
+
+		var k_lbl := Label.new()
+		k_lbl.text = String(sd[0])
+		k_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if judgement_font != null:
+			k_lbl.add_theme_font_override("font", judgement_font)
+		k_lbl.add_theme_font_size_override("font_size", 13)
+		k_lbl.add_theme_color_override("font_color", Color("#5B4535"))
+		row.add_child(k_lbl)
+
+		var v_lbl := Label.new()
+		v_lbl.text = "0"
+		v_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		if judgement_font != null:
+			v_lbl.add_theme_font_override("font", judgement_font)
+		v_lbl.add_theme_font_size_override("font_size", 17)
+		v_lbl.add_theme_color_override("font_color", sd[1] as Color)
+		row.add_child(v_lbl)
+		stat_val_refs.append(v_lbl)
+
+	result_stat_perfect = stat_val_refs[0]
+	result_stat_good = stat_val_refs[1]
+	result_stat_miss = stat_val_refs[2]
+	result_stat_combo = stat_val_refs[3]
+
+	result_drop_label = Label.new()
+	result_drop_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if judgement_font != null:
+		result_drop_label.add_theme_font_override("font", judgement_font)
+	result_drop_label.add_theme_font_size_override("font_size", 13)
+	result_drop_label.add_theme_color_override("font_color", Color("#A84242"))
+	result_drop_label.visible = false
+	sc_col.add_child(result_drop_label)
 
 	result_body = Label.new()
 	result_body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1655,7 +2225,7 @@ func _build_negotiation_screen() -> void:
 	rv.add_child(r_btns)
 
 	result_primary_btn = Button.new()
-	result_primary_btn.custom_minimum_size = Vector2(200, 48)
+	result_primary_btn.custom_minimum_size = Vector2(215, 48)
 	result_primary_btn.add_theme_font_size_override("font_size", 17)
 	_style_button(result_primary_btn, COL_ORANGE, COL_ORANGE_HOVER)
 	r_btns.add_child(result_primary_btn)
@@ -1680,8 +2250,9 @@ func _load_looping_bgm(res_path: String) -> AudioStream:
 	return loaded as AudioStream
 
 
-func _play_panel_sfx(wav: AudioStream) -> void:
+func _play_panel_sfx(wav: AudioStream, vol_db: float = 0.0) -> void:
 	if _panel_sfx_player != null and wav != null:
+		_panel_sfx_player.volume_db = vol_db
 		_panel_sfx_player.stream = wav
 		_panel_sfx_player.play()
 
@@ -1706,11 +2277,11 @@ func _build_ending_screen() -> void:
 	_outro_container.add_child(o_bg)
 
 	var outro_defs := [
-		{ "path": "res://assets/drive/ASSET/komikOutro/1/1.1.png", "page": 0, "sfx": 1 },
-		{ "path": "res://assets/drive/ASSET/komikOutro/1/1.2.png", "page": 0, "sfx": 2 },
-		{ "path": "res://assets/drive/ASSET/komikOutro/2/2.png", "page": 1, "sfx": 3 },
-		{ "path": "res://assets/drive/ASSET/komikOutro/3/3.1.png", "page": 2, "sfx": 4 },
-		{ "path": "res://assets/drive/ASSET/komikOutro/3/3.2.png", "page": 2, "sfx": 0 },
+		{ "path": "res://assets/drive/ASSET/komikOutro/1/1.1.png", "page": 0, "sfx": 1, "dur": 6.5 },
+		{ "path": "res://assets/drive/ASSET/komikOutro/1/1.2.png", "page": 0, "sfx": 2, "dur": 3.5 },
+		{ "path": "res://assets/drive/ASSET/komikOutro/2/2.png", "page": 1, "sfx": 3, "dur": 2.6 },
+		{ "path": "res://assets/drive/ASSET/komikOutro/3/3.1.png", "page": 2, "sfx": 4, "dur": 5.2 },
+		{ "path": "res://assets/drive/ASSET/komikOutro/3/3.2.png", "page": 2, "sfx": 0, "dur": 4.8 },
 	]
 	_outro_steps.clear()
 	for d in outro_defs:
@@ -1723,65 +2294,45 @@ func _build_ending_screen() -> void:
 			tr.texture = load(String(d["path"])) as Texture2D
 		tr.visible = false
 		_outro_container.add_child(tr)
-		_outro_steps.append({ "node": tr, "page": int(d["page"]), "sfx": int(d["sfx"]) })
-
-	var o_click := Control.new()
-	o_click.set_anchors_preset(Control.PRESET_FULL_RECT)
-	o_click.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	o_click.gui_input.connect(func(ev: InputEvent):
-		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
-			_advance_outro_comic()
-	)
-	_outro_container.add_child(o_click)
-
-	var o_skip := Button.new()
-	o_skip.text = "Skip »"
-	o_skip.flat = true
-	o_skip.position = Vector2(1148, 4)
-	o_skip.size = Vector2(118, 30)
-	o_skip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	o_skip.add_theme_font_size_override("font_size", 16)
-	o_skip.add_theme_color_override("font_color", Color("#F6EFE2"))
-	o_skip.add_theme_color_override("font_hover_color", Color("#FFE082"))
-	o_skip.add_theme_color_override("font_outline_color", Color("#1A130F"))
-	o_skip.add_theme_constant_override("outline_size", 4)
-	for sb_name in ["normal", "hover", "pressed", "focus"]:
-		o_skip.add_theme_stylebox_override(sb_name, StyleBoxEmpty.new())
-	_attach_click_sfx(o_skip)
-	o_skip.pressed.connect(func(): _show_ending_card())
-	_outro_container.add_child(o_skip)
+		_outro_steps.append({
+			"node": tr,
+			"page": int(d["page"]),
+			"sfx": int(d["sfx"]),
+			"dur": float(d["dur"]),
+		})
+	# Outro plays purely automatically on its cinematic timeline (click-next and Skip intentionally disabled)
 
 	# 2. Final Ending Card (with attached "THE END" top title placeholder; dynamic Easy vs Bold Master text)
 	var end_wrap := Control.new()
 	end_wrap.set_anchors_preset(Control.PRESET_CENTER)
 	end_wrap.offset_left = -360
 	end_wrap.offset_right = 360
-	end_wrap.offset_top = -215
-	end_wrap.offset_bottom = 215
+	end_wrap.offset_top = -225
+	end_wrap.offset_bottom = 225
 	end_wrap.visible = false
 	ending_screen.add_child(end_wrap)
 	_outro_card = end_wrap
 
 	var card := PanelContainer.new()
-	card.position = Vector2(0, 34)
-	card.size = Vector2(720, 386)
+	card.position = Vector2(0, 48)
+	card.size = Vector2(720, 392)
 	var ec_sb := _make_tex_style("MENU_CARD", 38, 32, 38, 32)
 	ec_sb.content_margin_left = 48
 	ec_sb.content_margin_right = 48
-	ec_sb.content_margin_top = 44
+	ec_sb.content_margin_top = 56
 	ec_sb.content_margin_bottom = 32
 	card.add_theme_stylebox_override("panel", ec_sb)
 	end_wrap.add_child(card)
 
 	# Attached "THE END" top title placeholder overlapping the top edge of the card
 	var title_tag := PanelContainer.new()
-	title_tag.position = Vector2(215, 0)
-	title_tag.size = Vector2(290, 62)
+	title_tag.position = Vector2(165, 0)
+	title_tag.size = Vector2(390, 84)
 	var tt_sb := _make_tex_style("text_block", 30, 14, 30, 14)
-	tt_sb.content_margin_left = 20
-	tt_sb.content_margin_right = 20
-	tt_sb.content_margin_top = 8
-	tt_sb.content_margin_bottom = 8
+	tt_sb.content_margin_left = 24
+	tt_sb.content_margin_right = 24
+	tt_sb.content_margin_top = 10
+	tt_sb.content_margin_bottom = 10
 	title_tag.add_theme_stylebox_override("panel", tt_sb)
 	end_wrap.add_child(title_tag)
 
@@ -1789,7 +2340,9 @@ func _build_ending_screen() -> void:
 	_ending_title_tag.text = "THE END"
 	_ending_title_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ending_title_tag.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_ending_title_tag.add_theme_font_size_override("font_size", 28)
+	if judgement_font != null:
+		_ending_title_tag.add_theme_font_override("font", judgement_font)
+	_ending_title_tag.add_theme_font_size_override("font_size", 46)
 	_ending_title_tag.add_theme_color_override("font_color", COL_UMBER)
 	title_tag.add_child(_ending_title_tag)
 
@@ -1806,13 +2359,22 @@ func _build_ending_screen() -> void:
 	vbox.add_child(_ending_badge)
 
 	_ending_desc = Label.new()
-	_ending_desc.text = "All you did is for nothing xixixi"
+	_ending_desc.text = "All you did was for nothing xixixi"
 	_ending_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ending_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ending_desc.custom_minimum_size = Vector2(580, 0)
 	_ending_desc.add_theme_font_size_override("font_size", 22)
 	_ending_desc.add_theme_color_override("font_color", COL_INK)
 	vbox.add_child(_ending_desc)
+
+	_ending_score_lbl = Label.new()
+	_ending_score_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if judgement_font != null:
+		_ending_score_lbl.add_theme_font_override("font", judgement_font)
+	_ending_score_lbl.add_theme_font_size_override("font_size", 24)
+	_ending_score_lbl.add_theme_color_override("font_color", COL_TEAL)
+	_ending_score_lbl.visible = false
+	vbox.add_child(_ending_score_lbl)
 
 	_ending_btn = Button.new()
 	_ending_btn.text = "TRY BOLD HAGGLE"
@@ -1821,6 +2383,96 @@ func _build_ending_screen() -> void:
 	_ending_btn.add_theme_font_size_override("font_size", 21)
 	_style_button(_ending_btn, COL_ORANGE, COL_ORANGE_HOVER)
 	vbox.add_child(_ending_btn)
+
+
+func _build_credits_overlay() -> void:
+	credits_overlay = Control.new()
+	credits_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	credits_overlay.visible = false
+	add_child(credits_overlay)
+
+	# Dimmed backdrop (click outside to close cleanly)
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.10, 0.14, 0.16, 0.76)
+	dim.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			_play_ui_click()
+			credits_overlay.visible = false
+	)
+	credits_overlay.add_child(dim)
+
+	# Layered artist Credits composition matching credits-example.png (864x533)
+	_credits_card_wrap = Control.new()
+	_credits_card_wrap.set_anchors_preset(Control.PRESET_CENTER)
+	_credits_card_wrap.offset_left = -432
+	_credits_card_wrap.offset_right = 432
+	_credits_card_wrap.offset_top = -286
+	_credits_card_wrap.offset_bottom = 294
+	_credits_card_wrap.pivot_offset = Vector2(432, 266)
+	_credits_card_wrap.mouse_filter = Control.MOUSE_FILTER_STOP
+	credits_overlay.add_child(_credits_card_wrap)
+
+	var base_tr := TextureRect.new()
+	base_tr.position = Vector2(0, 27)
+	base_tr.size = Vector2(810, 470)
+	base_tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	base_tr.stretch_mode = TextureRect.STRETCH_SCALE
+	base_tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var base_p := "res://assets/drive/ASSET/UI/credits/credits-base.png"
+	if ResourceLoader.exists(base_p):
+		base_tr.texture = load(base_p) as Texture2D
+	_credits_card_wrap.add_child(base_tr)
+
+	# 4 Floating emerald crystal shards registered pixel-exact to credits-example.png
+	var decor_specs := [
+		{ "path": "res://assets/drive/ASSET/UI/credits/credits-decor1.png", "pos": Vector2(28, 13), "size": Vector2(99, 90), "phase": 0.0, "amp": 4.0, "rot": 0.045 },
+		{ "path": "res://assets/drive/ASSET/UI/credits/credits-decor2.png", "pos": Vector2(740, 29), "size": Vector2(124, 75), "phase": 1.6, "amp": 4.5, "rot": -0.040 },
+		{ "path": "res://assets/drive/ASSET/UI/credits/credits-decor3.png", "pos": Vector2(22, 121), "size": Vector2(32, 19), "phase": 3.1, "amp": 3.5, "rot": 0.075 },
+		{ "path": "res://assets/drive/ASSET/UI/credits/credits-decor4.png", "pos": Vector2(733, 446), "size": Vector2(131, 61), "phase": 4.4, "amp": 4.2, "rot": -0.050 },
+	]
+	_credits_decors.clear()
+	for ds in decor_specs:
+		var tr := TextureRect.new()
+		tr.position = ds["pos"]
+		tr.size = ds["size"]
+		tr.pivot_offset = (ds["size"] as Vector2) * 0.5
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_SCALE
+		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if ResourceLoader.exists(String(ds["path"])):
+			tr.texture = load(String(ds["path"])) as Texture2D
+		_credits_card_wrap.add_child(tr)
+		_credits_decors.append({
+			"node": tr,
+			"base_pos": ds["pos"],
+			"phase": float(ds["phase"]),
+			"amp": float(ds["amp"]),
+			"rot": float(ds["rot"]),
+		})
+
+	var back_btn := Button.new()
+	back_btn.text = "BACK"
+	back_btn.position = Vector2(315, 522)
+	back_btn.size = Vector2(180, 48)
+	back_btn.add_theme_font_size_override("font_size", 19)
+	_style_button(back_btn, COL_ORANGE, COL_ORANGE_HOVER)
+	back_btn.pressed.connect(func(): credits_overlay.visible = false)
+	_credits_card_wrap.add_child(back_btn)
+
+
+func _open_credits() -> void:
+	if credits_overlay == null:
+		return
+	credits_overlay.visible = true
+	_credits_anim_t = 0.0
+	if _credits_card_wrap != null:
+		_credits_card_wrap.scale = Vector2(0.92, 0.92)
+		_credits_card_wrap.modulate.a = 0.0
+		var tw := create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(_credits_card_wrap, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_credits_card_wrap, "modulate:a", 1.0, 0.18)
 
 
 func _build_howto_overlay() -> void:
@@ -1952,16 +2604,32 @@ func _on_tutorial_continue() -> void:
 
 
 func _process(delta: float) -> void:
+	if credits_overlay != null and credits_overlay.visible:
+		_credits_anim_t += delta
+		for d in _credits_decors:
+			var nd: TextureRect = d["node"]
+			var bp: Vector2 = d["base_pos"]
+			var ph: float = float(d["phase"])
+			var amp: float = float(d["amp"])
+			var r_amp: float = float(d["rot"])
+			nd.position = bp + Vector2(sin(_credits_anim_t * 1.4 + ph) * (amp * 0.45), cos(_credits_anim_t * 2.1 + ph) * amp)
+			nd.rotation = sin(_credits_anim_t * 1.7 + ph) * r_amp
+
 	if current_screen == Screen.INTRO and intro_screen != null and intro_screen.visible:
-		_intro_timer += delta
-		if _intro_step < 3 and _intro_timer >= 2.2:
-			_intro_timer = 0.0
-			_intro_step += 1
-			_reveal_comic_panel(_intro_step)
+		# Text-only prologue pages (_intro_step <= 1) wait for user click/Space (no auto-next!)
+		if _intro_step >= 2 and _intro_step < 5:
+			_intro_timer += delta
+			if _intro_timer >= 2.3:
+				_intro_timer = 0.0
+				_intro_step += 1
+				_reveal_comic_panel(_intro_step - 2)
 
 	if current_screen == Screen.ENDING and _outro_container != null and _outro_container.visible:
 		_outro_timer += delta
-		if _outro_timer >= 2.6:
+		var wait_dur := 3.0
+		if _outro_step >= 0 and _outro_step < _outro_steps.size():
+			wait_dur = float(_outro_steps[_outro_step].get("dur", 3.0))
+		if _outro_timer >= wait_dur:
 			_outro_timer = 0.0
 			_advance_outro_comic()
 
@@ -2006,6 +2674,19 @@ func _process(delta: float) -> void:
 			bar_lbl.modulate.a = ui_alpha
 		if menu_btn != null:
 			menu_btn.modulate.a = lerpf(1.0, 0.30, s)
+		if score_hud_box != null:
+			score_hud_box.visible = not is_tutorial_mode
+			score_hud_box.modulate.a = lerpf(1.0, 0.35, s)
+		if combo_hud_label != null and s > 0.15:
+			combo_hud_label.modulate.a = ui_alpha
+		elif combo_hud_label != null:
+			combo_hud_label.modulate.a = 1.0
+		if absf(_displayed_score - float(_target_score)) > 0.5:
+			_displayed_score = lerpf(_displayed_score, float(_target_score), clampf(delta * 14.0, 0.0, 1.0))
+			if absf(_displayed_score - float(_target_score)) < 2.0:
+				_displayed_score = float(_target_score)
+			if score_hud_label != null:
+				score_hud_label.text = "SCORE  %s" % _format_score(int(round(_displayed_score)), true)
 		if s > 0.15 and judgement_icon != null and judgement_label != null:
 			judgement_icon.modulate.a = ui_alpha
 			judgement_label.modulate.a = ui_alpha
@@ -2084,11 +2765,11 @@ func _switch_screen(target: Screen) -> void:
 	if target == Screen.TITLE and title_logo != null:
 		title_logo.play_entrance()
 
-	# Screen-specific looping BGM vs Negotiation BPM-locked BGM
+	# Screen-specific looping BGM vs Negotiation BPM-locked BGM vs Outro Panel BGMs
 	if target == Screen.NEGOTIATION:
 		if _market_bgm_player != null and _market_bgm_player.playing:
 			_market_bgm_player.stop()
-	else:
+	elif target != Screen.ENDING:
 		var desired_bgm: AudioStream = _market_bgm_wav
 		if target == Screen.TITLE and _title_bgm_wav != null:
 			desired_bgm = _title_bgm_wav
@@ -2098,6 +2779,12 @@ func _switch_screen(target: Screen) -> void:
 			if _market_bgm_player.stream != desired_bgm or not _market_bgm_player.playing:
 				_market_bgm_player.stream = desired_bgm
 				_market_bgm_player.play()
+
+	if target != Screen.INTRO:
+		_stop_intro_typing()
+	if target != Screen.ENDING and _outro_sfx_tween != null and _outro_sfx_tween.is_valid():
+		_outro_sfx_tween.kill()
+		_outro_sfx_tween = null
 
 	if target == Screen.ENDING:
 		_start_outro_comic()
@@ -2132,6 +2819,23 @@ func _reveal_outro_step(idx: int) -> void:
 		_show_ending_card()
 		return
 	_outro_timer = 0.0
+	if _outro_sfx_tween != null and _outro_sfx_tween.is_valid():
+		_outro_sfx_tween.kill()
+		_outro_sfx_tween = null
+
+	# Sync latest Drive Outro BGMs: Panel 1-2 -> BGM 1-2, Panel 3 (explosion) -> silent punch, Panel 4-5 -> BGM 4-5
+	if _market_bgm_player != null:
+		if idx <= 1 and _outro_bgm_1_2_wav != null:
+			if _market_bgm_player.stream != _outro_bgm_1_2_wav or not _market_bgm_player.playing:
+				_market_bgm_player.stream = _outro_bgm_1_2_wav
+				_market_bgm_player.play()
+		elif idx == 2:
+			_market_bgm_player.stop()
+		elif idx >= 3 and _outro_bgm_4_5_wav != null:
+			if _market_bgm_player.stream != _outro_bgm_4_5_wav or not _market_bgm_player.playing:
+				_market_bgm_player.stream = _outro_bgm_4_5_wav
+				_market_bgm_player.play()
+
 	var cur_page: int = int(_outro_steps[idx]["page"])
 	for i in range(_outro_steps.size()):
 		var tr_i: TextureRect = _outro_steps[i]["node"]
@@ -2148,8 +2852,20 @@ func _reveal_outro_step(idx: int) -> void:
 	tw.tween_property(cur_node, "modulate:a", 1.0, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_play_comic_fade(idx)
 	var sfx_id: int = int(_outro_steps[idx]["sfx"])
-	if sfx_id > 0:
-		_play_panel_sfx(_outro_panel_sfx.get(sfx_id, null))
+	if idx == 4:
+		# Latest Drive Outro Panel 5 SFX sequence: Throw (1) -> Distant Explosion (2)
+		if _outro_panel_5_throw_wav != null:
+			_play_panel_sfx(_outro_panel_5_throw_wav)
+		if _outro_panel_5_boom_wav != null:
+			_outro_sfx_tween = create_tween()
+			_outro_sfx_tween.tween_interval(0.45)
+			_outro_sfx_tween.tween_callback(func():
+				if current_screen == Screen.ENDING and _outro_container != null and _outro_container.visible:
+					_play_panel_sfx(_outro_panel_5_boom_wav)
+			)
+	elif sfx_id > 0:
+		var sfx_vol := -11.0 if sfx_id == 4 else 0.0
+		_play_panel_sfx(_outro_panel_sfx.get(sfx_id, null), sfx_vol)
 
 
 func _advance_outro_comic() -> void:
@@ -2163,6 +2879,13 @@ func _advance_outro_comic() -> void:
 
 func _show_ending_card() -> void:
 	_outro_timer = 0.0
+	if _outro_sfx_tween != null and _outro_sfx_tween.is_valid():
+		_outro_sfx_tween.kill()
+		_outro_sfx_tween = null
+	if _market_bgm_player != null and _outro_bgm_4_5_wav != null:
+		if _market_bgm_player.stream != _outro_bgm_4_5_wav or not _market_bgm_player.playing:
+			_market_bgm_player.stream = _outro_bgm_4_5_wav
+			_market_bgm_player.play()
 	if _outro_container != null:
 		_outro_container.visible = false
 	if _outro_card != null:
@@ -2170,6 +2893,13 @@ func _show_ending_card() -> void:
 	var all_bold := state.has_completed_all_bold()
 	if _ending_title_tag != null:
 		_ending_title_tag.text = "THE END"
+	if _ending_score_lbl != null:
+		var career_sc := state.get_total_career_score()
+		if career_sc > 0:
+			_ending_score_lbl.text = "TOTAL SCORE  %s" % _format_score(career_sc)
+			_ending_score_lbl.visible = true
+		else:
+			_ending_score_lbl.visible = false
 	if _ending_btn != null:
 		for c in _ending_btn.pressed.get_connections():
 			_ending_btn.pressed.disconnect(c["callable"])
@@ -2190,7 +2920,7 @@ func _show_ending_card() -> void:
 			_ending_badge.text = "TOO BAD"
 			_ending_badge.add_theme_color_override("font_color", Color("#C93B3B"))
 		if _ending_desc != null:
-			_ending_desc.text = "All you did is for nothing xixixi"
+			_ending_desc.text = "All you did was for nothing xixixi"
 		if _ending_btn != null:
 			_ending_btn.text = "TRY BOLD HAGGLE"
 			_ending_btn.pressed.connect(func():
@@ -2347,6 +3077,8 @@ func _start_negotiation(npc: Dictionary, risky: bool) -> void:
 	judgement_label.add_theme_color_override("font_color", COL_CREAM)
 	_spoken_pattern.clear()
 	npc_speech_label.text = "..."
+	if npc_bubble_wrap != null:
+		npc_bubble_wrap.visible = true
 	npc_mood_label.text = "Normal"
 
 	var req_id := String(npc["required_item"])
@@ -2384,6 +3116,15 @@ func _start_negotiation(npc: Dictionary, risky: bool) -> void:
 		Color.from_string(String(npc.get("accent_color", "#8E8C62")), Color.WHITE)
 	)
 	beat_bar.show_elder_hint = is_tutorial_mode
+	_displayed_score = 0.0
+	_target_score = 0
+	if score_hud_box != null:
+		score_hud_box.visible = not is_tutorial_mode
+		score_hud_box.modulate.a = 1.0
+	if score_hud_label != null:
+		score_hud_label.text = "SCORE  000,000"
+	if combo_hud_label != null:
+		combo_hud_label.visible = false
 
 	_update_hud(0.50, 3)
 	manager.start_negotiation(npc, risky, clock)
@@ -2419,9 +3160,8 @@ func _on_beat_tick(_beat_index: int, beat_in_bar: int) -> void:
 	if manager.phase == NegotiationManager.Phase.COUNT_IN:
 		judgement_label.text = "READY... %d!" % (beat_in_bar + 1)
 		judgement_label.add_theme_color_override("font_color", COL_CREAM)
-	elif manager.phase == NegotiationManager.Phase.TURN_GAP:
-		var gap_idx := int(floorf(clock.get_current_beat() - manager.current_turn_start_beat))
-		manager.play_turn_gap_cue(clampi(gap_idx, 0, 1))
+	elif manager.phase == NegotiationManager.Phase.NPC_TURN and beat_in_bar == 3:
+		manager.play_turnaround_cue()
 
 
 func _on_neg_state_changed(phase_name: String, round_idx: int, total_rounds: int) -> void:
@@ -2489,6 +3229,8 @@ func _on_npc_vocalized(sound_key: String, _note_index: int) -> void:
 	if npc_receptors != null:
 		npc_receptors.trigger_vocal(sound_key)
 	_spoken_pattern.append(state.get_sound_vowel(sound_key))
+	if npc_bubble_wrap != null:
+		npc_bubble_wrap.visible = true
 	npc_speech_label.text = " · ".join(_spoken_pattern)
 
 
@@ -2507,6 +3249,132 @@ func _on_sound_key(sound_key: String) -> void:
 		return
 	juice.vocal_tilt(false, sound_key)
 	manager.handle_player_input(sound_key)
+
+
+func _format_score(val: int, pad_zero: bool = false) -> String:
+	var n: int = maxi(val, 0)
+	var raw: String = ("%06d" % n) if pad_zero else str(n)
+	var out: String = ""
+	var count: int = 0
+	for i in range(raw.length() - 1, -1, -1):
+		if count > 0 and count % 3 == 0:
+			out = "," + out
+		out = raw[i] + out
+		count += 1
+	return out
+
+
+func _spawn_score_pop(text_str: String, col: Color) -> void:
+	if neg_hud == null or is_tutorial_mode or text_str == "":
+		return
+	if _score_pop_tween != null and _score_pop_tween.is_valid():
+		_score_pop_tween.kill()
+		_score_pop_tween = null
+	if not is_instance_valid(_active_score_pop):
+		_active_score_pop = Label.new()
+		_active_score_pop.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		if judgement_font != null:
+			_active_score_pop.add_theme_font_override("font", judgement_font)
+		_active_score_pop.add_theme_font_size_override("font_size", 22)
+		_active_score_pop.add_theme_color_override("font_outline_color", Color("#241914"))
+		_active_score_pop.add_theme_constant_override("outline_size", 5)
+		_active_score_pop.size = Vector2(260, 34)
+		_active_score_pop.pivot_offset = Vector2(130, 17)
+		_active_score_pop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		neg_hud.add_child(_active_score_pop)
+	_active_score_pop.text = text_str
+	_active_score_pop.add_theme_color_override("font_color", col)
+	_active_score_pop.position = Vector2(492, 364)
+	_active_score_pop.scale = Vector2(1.18, 1.18)
+	_active_score_pop.modulate.a = 1.0
+	_active_score_pop.visible = true
+	_score_pop_tween = create_tween()
+	_score_pop_tween.set_parallel(true)
+	_score_pop_tween.tween_property(_active_score_pop, "position:y", 342.0, 0.44).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_score_pop_tween.tween_property(_active_score_pop, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_score_pop_tween.tween_property(_active_score_pop, "modulate:a", 0.0, 0.24).set_delay(0.24)
+
+
+func _on_score_updated(total_score: int, delta_points: int, combo: int, multiplier: float, kind: String) -> void:
+	_target_score = total_score
+	if kind == "RESET":
+		_displayed_score = float(total_score)
+		if score_hud_label != null:
+			score_hud_label.text = "SCORE  %s" % _format_score(total_score, true)
+		if combo_hud_label != null:
+			combo_hud_label.visible = false
+			combo_hud_label.text = ""
+		return
+
+	if score_hud_label != null and delta_points > 0:
+		score_hud_label.scale = Vector2(1.12, 1.12)
+		var tw := create_tween()
+		tw.tween_property(score_hud_label, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	if combo_hud_label != null:
+		if combo >= 2 and not is_tutorial_mode:
+			combo_hud_label.visible = true
+			var mult_tag := ("  (x%.2f)" % multiplier) if multiplier > 1.05 else ""
+			combo_hud_label.text = "x%d COMBO%s" % [combo, mult_tag]
+			var c_col := Color("#FFF3D4")
+			if combo >= 15:
+				c_col = Color("#FF7A45")
+			elif combo >= 10:
+				c_col = Color("#FFD447")
+			elif combo >= 5:
+				c_col = Color("#7ED6A7")
+			combo_hud_label.add_theme_color_override("font_color", c_col)
+			combo_hud_label.scale = Vector2(1.22, 1.22)
+			var ctw := create_tween()
+			ctw.tween_property(combo_hud_label, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		else:
+			combo_hud_label.visible = false
+
+	if delta_points > 0:
+		match kind:
+			"PERFECT":
+				_spawn_score_pop("+%d" % delta_points, Color("#FFE066"))
+			"GOOD":
+				_spawn_score_pop("+%d" % delta_points, Color("#7ED6A7"))
+			"HOLD_PERFECT":
+				_spawn_score_pop("HOLD +%d!" % delta_points, Color("#FFD447"))
+			"HOLD_OK":
+				_spawn_score_pop("HOLD +%d" % delta_points, Color("#7ED6A7"))
+
+
+func _on_hold_resolved(sound_key: String, status: String, bonus_points: int, haggle_val: float) -> void:
+	if is_tutorial_mode and manager.haggle < 0.24:
+		manager.haggle = 0.30
+		haggle_val = 0.30
+	_update_hud(haggle_val, manager.hearts)
+	match status:
+		"PERFECT":
+			beat_bar.trigger_key_glow(sound_key, "PERFECT")
+			sound_row.trigger_key_glow(sound_key)
+			judgement_icon.visible = false
+			judgement_label.text = "HOLD PERFECT!"
+			judgement_label.add_theme_color_override("font_color", Color("#FFD447"))
+			_pop_judgement()
+			juice.trigger_perfect_feedback()
+		"OK":
+			beat_bar.trigger_key_glow(sound_key, "GOOD")
+			sound_row.trigger_key_glow(sound_key)
+			judgement_icon.visible = false
+			judgement_label.text = "HOLD OK"
+			judgement_label.add_theme_color_override("font_color", Color("#7ED6A7"))
+			_pop_judgement()
+		"DROP", "DROPPED":
+			beat_bar.trigger_key_glow(sound_key, "MISS")
+			var m_tex: Texture2D = _feedback_tex.get("MISS", null) as Texture2D
+			judgement_icon.texture = m_tex
+			judgement_icon.visible = (m_tex != null)
+			judgement_label.text = "HOLD DROP!"
+			judgement_label.add_theme_color_override("font_color", Color("#FF6B6B"))
+			_pop_judgement()
+			juice.trigger_miss_feedback()
+			if haggle_val > 0.18:
+				npc_mood_label.text = "Confused ?"
+				npc_shape.set_mood("bingung")
 
 
 func _on_sustain_tick(sound_key: String, haggle_val: float) -> void:
@@ -2556,7 +3424,7 @@ func _on_judgement_made(j: int, reason: String, sound_key: String, haggle_val: f
 			var p_tex: Texture2D = _feedback_tex.get("PERFECT", null) as Texture2D
 			judgement_icon.texture = p_tex
 			judgement_icon.visible = (p_tex != null)
-			judgement_label.text = ("COMBO x%d" % combo) if combo >= 2 else ("" if p_tex != null else "PERFECT!")
+			judgement_label.text = "" if p_tex != null else "PERFECT!"
 			judgement_label.add_theme_color_override("font_color", Color("#FFE066"))
 			_pop_judgement()
 			juice.trigger_perfect_feedback()
@@ -2602,11 +3470,13 @@ func _on_judgement_made(j: int, reason: String, sound_key: String, haggle_val: f
 				npc_shape.set_mood("bingung")
 
 
-func _on_npc_rejected(reject_line: String, next_bpm: float) -> void:
+func _on_npc_rejected(_reject_line: String, next_bpm: float) -> void:
 	npc_shape.trigger_rejection_drama()
 	juice.trigger_miss_feedback()
 	npc_mood_label.text = "REJECTED!"
-	npc_speech_label.text = reject_line
+	npc_speech_label.text = ""
+	if npc_bubble_wrap != null:
+		npc_bubble_wrap.visible = false
 	judgement_icon.visible = false
 	judgement_label.text = "REJECTED! FINAL STAND"
 	judgement_label.add_theme_color_override("font_color", Color("#FF6B6B"))
@@ -2638,8 +3508,13 @@ func _on_neg_finished(won: bool, quick_deal: bool) -> void:
 		npc_mood_label.text = "READY!"
 		npc_shape.set_mood("setuju")
 		result_reward_wrap.visible = false
+		if result_col_divider != null:
+			result_col_divider.visible = false
+		if result_score_wrap != null:
+			result_score_wrap.visible = false
 		result_title.text = "TUTORIAL COMPLETE!"
 		result_title.add_theme_color_override("font_color", COL_ORANGE)
+		result_body.visible = true
 		result_body.text = "You mastered vocal rhythm & the DEAL BAR!\nNow go win over all 4 traders in the Bazaar."
 		result_primary_btn.text = "ENTER BAZAAR"
 		result_primary_btn.pressed.connect(func(): _switch_screen(Screen.MARKETPLACE))
@@ -2647,6 +3522,51 @@ func _on_neg_finished(won: bool, quick_deal: bool) -> void:
 		result_secondary_btn.text = "Back to Menu"
 		result_secondary_btn.pressed.connect(func(): _switch_screen(Screen.TITLE))
 		return
+
+	var summary := manager.get_score_summary()
+	var final_score: int = int(summary.get("score", 0))
+	var rank_str: String = String(summary.get("rank", "C"))
+	var is_new_best := false
+	if won:
+		is_new_best = state.record_score(String(last_npc_played.get("npc_id", "")), last_risky_played, summary)
+	if result_score_wrap != null:
+		result_score_wrap.visible = true
+		result_score_label.text = _format_score(final_score, false)
+		result_score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if won else HORIZONTAL_ALIGNMENT_CENTER
+		if result_new_best_pill != null:
+			result_new_best_pill.visible = (won and is_new_best)
+		if result_rank_box != null:
+			result_rank_box.visible = won
+		var sc_eb := result_new_best_pill.get_parent() as HBoxContainer if result_new_best_pill != null else null
+		if sc_eb != null:
+			sc_eb.alignment = BoxContainer.ALIGNMENT_BEGIN if won else BoxContainer.ALIGNMENT_CENTER
+		if won:
+			result_rank_label.text = rank_str
+			var r_col := Color("#8E5A4B")
+			match rank_str:
+				"S":
+					r_col = Color("#E6B830")
+				"A":
+					r_col = Color("#4E9A62")
+				"B":
+					r_col = Color("#DF6B35")
+			result_rank_label.add_theme_color_override("font_color", r_col)
+			if result_rank_box != null:
+				var rb_sb := result_rank_box.get_theme_stylebox("panel") as StyleBoxFlat
+				if rb_sb != null:
+					rb_sb.border_color = r_col
+		if result_stat_perfect != null:
+			result_stat_perfect.text = str(int(summary.get("perfect", 0)))
+		if result_stat_good != null:
+			result_stat_good.text = str(int(summary.get("good", 0)))
+		if result_stat_miss != null:
+			result_stat_miss.text = str(int(summary.get("miss", 0)))
+		if result_stat_combo != null:
+			result_stat_combo.text = str(int(summary.get("max_combo", 0)))
+		var drops: int = int(summary.get("hold_drop", 0))
+		if result_drop_label != null:
+			result_drop_label.visible = (drops > 0)
+			result_drop_label.text = "HOLD DROPS: %d" % drops
 
 	if won:
 		npc_mood_label.text = "DEAL!"
@@ -2659,16 +3579,21 @@ func _on_neg_finished(won: bool, quick_deal: bool) -> void:
 		result_title.add_theme_color_override("font_color", COL_ORANGE)
 
 		result_reward_wrap.visible = true
+		if result_col_divider != null:
+			result_col_divider.visible = true
 		result_reward_box.set_item(state.get_item_texture(rew_id), state.get_item_color(rew_id), true)
 		result_reward_name.text = state.get_item_name(rew_id)
 
 		var new_s := String(outcome["unlocked_sound"])
 		if new_s != "":
-			result_body.text = "New Voice Unlocked: [%s] \"%s\"" % [new_s, state.get_sound_vowel(new_s)]
-		elif bool(outcome.get("was_replay", false)):
-			result_body.text = "Replay complete!"
+			if result_unlock_pill != null:
+				result_unlock_pill.visible = true
+				result_unlock_label.text = "Voice [%s] \"%s\" Unlocked!" % [new_s, state.get_sound_vowel(new_s)]
+			result_body.visible = false
 		else:
-			result_body.text = "Trade complete!"
+			if result_unlock_pill != null:
+				result_unlock_pill.visible = false
+			result_body.visible = false
 
 		result_primary_btn.text = "WATCH ENDING" if _last_won_is_ending else "Back to Market"
 		result_primary_btn.pressed.connect(func():
@@ -2680,10 +3605,15 @@ func _on_neg_finished(won: bool, quick_deal: bool) -> void:
 		result_secondary_btn.visible = false
 	else:
 		result_reward_wrap.visible = false
+		if result_col_divider != null:
+			result_col_divider.visible = false
+		if result_unlock_pill != null:
+			result_unlock_pill.visible = false
 		npc_mood_label.text = "NO DEAL"
 		npc_shape.set_mood("gasetuju")
 		result_title.text = "NEGOTIATION FAILED"
 		result_title.add_theme_color_override("font_color", Color("#C93B3B"))
+		result_body.visible = true
 		result_body.text = "Press [R] to retry."
 
 		result_primary_btn.text = "Quick Retry (R)"
@@ -2719,6 +3649,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			settings_overlay.visible = false
 			if current_screen == Screen.NEGOTIATION:
 				manager.set_paused(false)
+		return
+
+	if credits_overlay != null and credits_overlay.visible:
+		if event.keycode == KEY_ESCAPE:
+			_play_ui_click()
+			credits_overlay.visible = false
 		return
 
 	if is_tutorial_mode and tutorial_spotlight.visible and not tutorial_spotlight.banner_only:
@@ -2792,12 +3728,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	if current_screen == Screen.ENDING and _outro_container != null and _outro_container.visible:
-		if event.keycode == KEY_ESCAPE:
-			_play_ui_click()
-			_show_ending_card()
-		elif event.keycode == KEY_ENTER or event.keycode == KEY_SPACE:
-			_play_ui_click()
-			_advance_outro_comic()
+		# Outro comic runs strictly on its automatic sequence (no manual skip or key-advance)
 		return
 
 	if howto_overlay.visible:

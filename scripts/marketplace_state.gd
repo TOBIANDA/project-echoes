@@ -5,8 +5,11 @@ extends RefCounted
 # Ubah ke false sebelum export/build .exe untuk publish!
 const PLAYTEST_UNLOCK_ALL: bool = true
 
+const SCORES_SAVE_PATH := "user://scores.json"
+
 var items_db: Dictionary = {}
 var sounds_db: Dictionary = {}
+var audio_tuning: Dictionary = {}
 var npcs: Array = []
 var _item_tex_cache: Dictionary = {}
 
@@ -14,6 +17,7 @@ var current_item_id: String = "wooden_stick"
 var unlocked_sounds: Array[String] = ["A"]
 var completed_npcs: Dictionary = {}
 var completed_bold_npcs: Dictionary = {}
+var best_scores: Dictionary = {}
 var selected_npc_index: int = 0
 var has_reached_ending: bool = false
 
@@ -29,9 +33,84 @@ func load_data(json_path: String = "res://data/npcs.json") -> bool:
 		return false
 	items_db = parsed.get("items", {})
 	sounds_db = parsed.get("sounds", {})
+	audio_tuning = parsed.get("audio_tuning", {})
 	npcs = parsed.get("npcs", [])
 	reset_progress()
+	load_scores()
 	return true
+
+
+func load_scores() -> void:
+	if not FileAccess.file_exists(SCORES_SAVE_PATH):
+		return
+	var f := FileAccess.open(SCORES_SAVE_PATH, FileAccess.READ)
+	if f == null:
+		return
+	var parsed = JSON.parse_string(f.get_as_text())
+	if typeof(parsed) == TYPE_DICTIONARY:
+		best_scores = parsed
+
+
+func save_scores() -> void:
+	var f := FileAccess.open(SCORES_SAVE_PATH, FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string(JSON.stringify(best_scores, "\t"))
+
+
+func _base_level_id(score_key: String) -> String:
+	if score_key.ends_with("_easy"):
+		return score_key.substr(0, score_key.length() - 5)
+	if score_key.ends_with("_bold"):
+		return score_key.substr(0, score_key.length() - 5)
+	return score_key
+
+
+func get_level_best_score(npc_id: String) -> int:
+	var best := 0
+	for k in [npc_id, "%s_easy" % npc_id, "%s_bold" % npc_id]:
+		var entry = best_scores.get(k, null)
+		if typeof(entry) == TYPE_DICTIONARY:
+			best = maxi(best, int(entry.get("score", 0)))
+	return best
+
+
+func record_score(npc_id: String, is_bold: bool, summary: Dictionary) -> bool:
+	var key := "%s_%s" % [npc_id, "bold" if is_bold else "easy"]
+	var new_score: int = int(summary.get("score", 0))
+	var prev_level_best: int = get_level_best_score(npc_id)
+	var prev_mode: Dictionary = best_scores.get(key, {})
+	var prev_mode_score: int = int(prev_mode.get("score", -1))
+	if new_score > prev_mode_score:
+		best_scores[key] = {
+			"score": new_score,
+			"rank": String(summary.get("rank", "C")),
+			"accuracy": float(summary.get("accuracy", 0.0)),
+			"max_combo": int(summary.get("max_combo", 0)),
+		}
+		save_scores()
+	return new_score > prev_level_best
+
+
+func get_best_score(npc_id: String, is_bold: bool) -> Dictionary:
+	var key := "%s_%s" % [npc_id, "bold" if is_bold else "easy"]
+	return best_scores.get(key, {})
+
+
+func get_total_career_score() -> int:
+	# Count ONLY the single highest score per level (max across Easy & Bold) across all levels!
+	var per_level_best: Dictionary = {}
+	for k in best_scores.keys():
+		var entry = best_scores[k]
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var lvl_id := _base_level_id(String(k))
+		var sc: int = int(entry.get("score", 0))
+		per_level_best[lvl_id] = maxi(int(per_level_best.get(lvl_id, 0)), sc)
+	var total := 0
+	for lvl_id in per_level_best.keys():
+		total += int(per_level_best[lvl_id])
+	return total
 
 
 func reset_progress() -> void:

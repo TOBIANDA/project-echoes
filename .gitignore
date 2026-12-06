@@ -13,3 +13,10 @@ Thumbs.db
 
 __pycache__/
 *.pyc
+
+# Large video recordings & Node/Remotion build dependencies (uploaded to Google Drive)
+recordings/
+node_modules/
+trailer-remotion/node_modules/
+trailer-remotion/public/video/
+trailer-remotion/out/

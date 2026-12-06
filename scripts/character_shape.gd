@@ -15,7 +15,7 @@ const NPC_SPRITES := {
 		"gasetuju": "res://assets/drive/ASSET/NPC/FARMER/CONTOHgaSetuju.png",
 		"setuju": "res://assets/drive/ASSET/NPC/FARMER/CONTOHsetuju.png",
 		"crop_center": true,
-		"scale_boost": 1.18,
+		"scale_boost": 1.121,
 	},
 	"blacksmith": {
 		"normal": "res://assets/drive/ASSET/NPC/BLACKSMITH/wajahNormal.png",

@@ -18,6 +18,7 @@ var _loop_duration: float = 4.0 * (60.0 / 90.0)
 var _last_raw_pos: float = 0.0
 var _last_emitted_beat: int = -1
 var _use_fallback_clock: bool = false
+var _use_movie_clock: bool = false
 var _start_usec: int = 0
 var _paused_total_usec: int = 0
 var _pause_begin_usec: int = 0
@@ -72,6 +73,7 @@ func start(target_bpm: float) -> void:
 		_player.stream = SynthAudio.create_metronome_loop(bpm)
 	_player.play()
 
+	_use_movie_clock = OS.has_feature("movie")
 	_use_fallback_clock = (AudioServer.get_driver_name() == "Dummy")
 	_start_usec = Time.get_ticks_usec()
 	is_running = true
@@ -105,6 +107,8 @@ func _get_wall_elapsed() -> float:
 func get_song_time() -> float:
 	if not is_running or is_paused:
 		return maxf(song_time, 0.0)
+	if _use_movie_clock:
+		return maxf(song_time, 0.0)
 
 	var wall := _get_wall_elapsed()
 	if _use_fallback_clock:
@@ -135,9 +139,11 @@ func get_current_beat() -> float:
 	return get_song_time() / sec_per_beat
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not is_running or is_paused:
 		return
+	if _use_movie_clock:
+		song_time += delta
 	var t := get_song_time()
 	current_beat = t / sec_per_beat
 	var whole_beat := int(floor(current_beat))

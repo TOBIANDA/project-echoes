@@ -240,14 +240,14 @@ func _draw() -> void:
 			next_key = String(n["sound"])
 			break
 
-	# Floating [KEY] / [TAHAN KEY!] badge right above the Hit Zone
+	# Floating [KEY] / [HOLD KEY!] badge right above the Hit Zone
 	var is_holding_now := (active_hold_key != "")
 	var badge_w := 92.0 if is_holding_now else 48.0
 	var hint_rect := Rect2(hit_x - badge_w * 0.5, 0.0, badge_w, 24.0)
 	var hint_bg := state.get_sound_color(next_key) if (is_player_turn or is_holding_now) else Color("#694B33")
 	draw_rect(hint_rect, hint_bg, true)
-	draw_rect(hint_rect, Color.WHITE, false, 1.5)
-	var hint_txt := ("TAHAN [%s]!" % next_key) if is_holding_now else ("[%s]" % next_key)
+	draw_rect(hint_rect, Color("#FFE082") if is_holding_now else Color.WHITE, false, 2.0 if is_holding_now else 1.5)
+	var hint_txt := ("HOLD [%s]!" % next_key) if is_holding_now else ("[%s]" % next_key)
 	draw_string(font, Vector2(hint_rect.position.x, 17.0), hint_txt, HORIZONTAL_ALIGNMENT_CENTER, badge_w, 13 if is_holding_now else 14, Color.WHITE)
 
 	# 3. Draw ONLY Player notes on the rail using artist voice-emblem sprites (including FNF Hold Notes!)
@@ -335,16 +335,34 @@ func _draw() -> void:
 			tint = Color(0.62, 0.36, 0.36, 0.78)
 			radius = base_radius * 0.84
 
-		if hold_beats > 0.05 and not hold_done:
-			var head_x := maxf(nx, hit_x) if is_holding else nx
-			var span_w := clampf(tail_x - head_x, 0.0, lane_rect.end.x - head_x - 14.0)
-			var mid_x := head_x + span_w * 0.5
-			var draw_tint := Color(1.38, 1.32, 1.08, 1.0) if is_holding else tint
-			# 1. Draw the sustain ribbon behind the leading head
-			draw_sound_badge(self, Vector2(mid_x, track_cy), radius * 0.86, "", col, Color.WHITE, true, Color(draw_tint.r, draw_tint.g, draw_tint.b, 0.82 * draw_tint.a), maxf(span_w + 6.0, 6.0))
-			# Keep the key emblem & letter anchored crisply at the leading head for instant sight-reading!
-			if head_x >= lane_rect.position.x + 14.0:
-				draw_sound_badge(self, Vector2(head_x, track_cy), radius, sound_key, col, Color.WHITE, true, draw_tint, 8.0)
+		var hold_status := String(n.get("hold_status", ""))
+		if hold_beats > 0.05:
+			var is_broken := (hold_status == "DROPPED" or hold_status == "MISSED" or res == "MISS")
+			var is_completed := (hold_status == "PERFECT" or hold_status == "OK")
+			if not is_completed:
+				var head_x := maxf(nx, hit_x) if is_holding else nx
+				if is_broken and float(n.get("hold_release_beat", -1.0)) > 0.0:
+					head_x = maxf(nx, hit_x + (float(n["hold_release_beat"]) - current_beat) * pixels_per_beat)
+				var clamped_tail_x := minf(tail_x, lane_rect.end.x - 14.0)
+				var span_w := maxf(clamped_tail_x - head_x, 0.0)
+				var mid_x := head_x + span_w * 0.5
+				var draw_tint := Color(1.42, 1.35, 1.05, 1.0) if is_holding else (Color(0.55, 0.36, 0.36, 0.48) if is_broken else tint)
+				if span_w > 2.0:
+					# 1. Sustain ribbon behind the leading head
+					draw_sound_badge(self, Vector2(mid_x, track_cy), radius * 0.86, "", col, Color.WHITE, true, Color(draw_tint.r, draw_tint.g, draw_tint.b, (0.92 if is_holding else (0.42 if is_broken else 0.78))), maxf(span_w + 6.0, 6.0))
+					# Active golden sustain beam core while holding!
+					if is_holding:
+						var pulse_beam := 0.70 + 0.30 * sin(Time.get_ticks_msec() * 0.022)
+						draw_line(Vector2(head_x, track_cy), Vector2(clamped_tail_x, track_cy), Color(1.0, 0.95, 0.65, 0.85 * pulse_beam), 5.0)
+					# 2. Crisp Tail-Cap release marker circle at exact hold end
+					if tail_x >= lane_rect.position.x + 14.0 and tail_x <= lane_rect.end.x - 14.0:
+						var cap_r := radius * (0.48 if is_holding else 0.40)
+						var cap_col := Color(1.0, 0.92, 0.52, 0.95) if is_holding else (Color(0.62, 0.42, 0.42, 0.45) if is_broken else Color(col.r, col.g, col.b, 0.92))
+						draw_circle(Vector2(tail_x, track_cy), cap_r, cap_col)
+						draw_arc(Vector2(tail_x, track_cy), cap_r, 0.0, TAU, 20, Color.WHITE if not is_broken else Color(0.8, 0.5, 0.5, 0.45), 2.2)
+				# 3. Leading key emblem anchored crisply at head_x (clamped at hit_x while holding)
+				if head_x >= lane_rect.position.x + 14.0 and head_x <= lane_rect.end.x - 14.0:
+					draw_sound_badge(self, Vector2(head_x, track_cy), radius * (1.10 if is_holding else 1.0), sound_key, col, Color.WHITE, true, draw_tint, 8.0)
 		else:
 			if nx >= lane_rect.position.x + 14.0:
 				draw_sound_badge(self, Vector2(nx, track_cy), radius, sound_key, col, Color.WHITE, true, tint, 10.0)

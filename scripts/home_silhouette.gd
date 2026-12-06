@@ -8,7 +8,7 @@ extends Control
 ## - Minimalist drifting warm dust motes catching the light
 
 const HERO_TEX_PATH := "res://assets/art/home_hero_silhouette.png"
-const BG_TEX_PATH := "res://assets/art/home_bg.png"
+const BG_TEX_PATH := "res://assets/drive/ASSET/BG/bg_1.jpg"
 
 var _t: float = 0.0
 var _bg_tex: Texture2D = null
