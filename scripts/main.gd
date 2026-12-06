@@ -164,6 +164,8 @@ var _outro_card: Control = null
 var _outro_steps: Array[Dictionary] = []
 var _outro_step: int = 0
 var _outro_timer: float = 0.0
+var _outro_anim_tween: Tween = null
+var _outro_transitioning: bool = false
 var _ending_title_tag: Label = null
 var _ending_badge: Label = null
 var _ending_desc: Label = null
@@ -2262,9 +2264,10 @@ func _build_ending_screen() -> void:
 	ending_screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(ending_screen)
 
-	# 1. Artist Outro Comic Strip (3 pages: 1.1+1.2 -> 2 -> 3.1+3.2) shown first on ending!
+	# 1. Artist Outro Comic Strip (3 pages: 1.1+1.2 -> 2 -> 3.1 + 3.1.2 [slide in/out right] -> 3.2) shown first on ending!
 	_outro_container = Control.new()
 	_outro_container.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_outro_container.clip_contents = true
 	ending_screen.add_child(_outro_container)
 
 	var o_bg := TextureRect.new()
@@ -2281,7 +2284,8 @@ func _build_ending_screen() -> void:
 		{ "path": "res://assets/drive/ASSET/komikOutro/1/1.2.png", "page": 0, "sfx": 2, "dur": 3.5 },
 		{ "path": "res://assets/drive/ASSET/komikOutro/2/2.png", "page": 1, "sfx": 3, "dur": 2.6 },
 		{ "path": "res://assets/drive/ASSET/komikOutro/3/3.1.png", "page": 2, "sfx": 4, "dur": 5.2 },
-		{ "path": "res://assets/drive/ASSET/komikOutro/3/3.2.png", "page": 2, "sfx": 0, "dur": 4.8 },
+		{ "path": "res://assets/drive/ASSET/komikOutro/3/3.1.2.png", "page": 2, "sfx": 0, "dur": 3.0, "slide_in_right": true, "slide_out_right": true },
+		{ "path": "res://assets/drive/ASSET/komikOutro/3/3.2.png", "page": 2, "sfx": 0, "dur": 4.8, "slide_in_right": true, "is_panel_5": true },
 	]
 	_outro_steps.clear()
 	for d in outro_defs:
@@ -2299,6 +2303,9 @@ func _build_ending_screen() -> void:
 			"page": int(d["page"]),
 			"sfx": int(d["sfx"]),
 			"dur": float(d["dur"]),
+			"slide_in_right": bool(d.get("slide_in_right", false)),
+			"slide_out_right": bool(d.get("slide_out_right", false)),
+			"is_panel_5": bool(d.get("is_panel_5", false)),
 		})
 	# Outro plays purely automatically on its cinematic timeline (click-next and Skip intentionally disabled)
 
@@ -2624,7 +2631,7 @@ func _process(delta: float) -> void:
 				_intro_step += 1
 				_reveal_comic_panel(_intro_step - 2)
 
-	if current_screen == Screen.ENDING and _outro_container != null and _outro_container.visible:
+	if current_screen == Screen.ENDING and _outro_container != null and _outro_container.visible and not _outro_transitioning:
 		_outro_timer += delta
 		var wait_dur := 3.0
 		if _outro_step >= 0 and _outro_step < _outro_steps.size():
@@ -2782,9 +2789,14 @@ func _switch_screen(target: Screen) -> void:
 
 	if target != Screen.INTRO:
 		_stop_intro_typing()
-	if target != Screen.ENDING and _outro_sfx_tween != null and _outro_sfx_tween.is_valid():
-		_outro_sfx_tween.kill()
-		_outro_sfx_tween = null
+	if target != Screen.ENDING:
+		_outro_transitioning = false
+		if _outro_sfx_tween != null and _outro_sfx_tween.is_valid():
+			_outro_sfx_tween.kill()
+			_outro_sfx_tween = null
+		if _outro_anim_tween != null and _outro_anim_tween.is_valid():
+			_outro_anim_tween.kill()
+			_outro_anim_tween = null
 
 	if target == Screen.ENDING:
 		_start_outro_comic()
@@ -2803,6 +2815,10 @@ func _start_outro_comic() -> void:
 		return
 	_outro_step = 0
 	_outro_timer = 0.0
+	_outro_transitioning = false
+	if _outro_anim_tween != null and _outro_anim_tween.is_valid():
+		_outro_anim_tween.kill()
+		_outro_anim_tween = null
 	if _outro_container != null:
 		_outro_container.visible = true
 	if _outro_card != null:
@@ -2811,6 +2827,7 @@ func _start_outro_comic() -> void:
 		var tr: TextureRect = s["node"]
 		tr.visible = false
 		tr.modulate.a = 0.0
+		tr.position = Vector2.ZERO
 	_reveal_outro_step(0)
 
 
@@ -2819,11 +2836,15 @@ func _reveal_outro_step(idx: int) -> void:
 		_show_ending_card()
 		return
 	_outro_timer = 0.0
+	_outro_transitioning = false
 	if _outro_sfx_tween != null and _outro_sfx_tween.is_valid():
 		_outro_sfx_tween.kill()
 		_outro_sfx_tween = null
+	if _outro_anim_tween != null and _outro_anim_tween.is_valid():
+		_outro_anim_tween.kill()
+		_outro_anim_tween = null
 
-	# Sync latest Drive Outro BGMs: Panel 1-2 -> BGM 1-2, Panel 3 (explosion) -> silent punch, Panel 4-5 -> BGM 4-5
+	# Sync latest Drive Outro BGMs: Panel 1-2 -> BGM 1-2, Panel 3 (explosion) -> silent punch, Panel 4/4.5/5 -> BGM 4-5
 	if _market_bgm_player != null:
 		if idx <= 1 and _outro_bgm_1_2_wav != null:
 			if _market_bgm_player.stream != _outro_bgm_1_2_wav or not _market_bgm_player.playing:
@@ -2840,19 +2861,31 @@ func _reveal_outro_step(idx: int) -> void:
 	for i in range(_outro_steps.size()):
 		var tr_i: TextureRect = _outro_steps[i]["node"]
 		var pg_i: int = int(_outro_steps[i]["page"])
-		if pg_i != cur_page:
+		var is_transient: bool = bool(_outro_steps[i].get("slide_out_right", false))
+		if pg_i != cur_page or (i < idx and is_transient):
 			tr_i.visible = false
+			tr_i.position = Vector2.ZERO
 		elif i < idx:
 			tr_i.visible = true
 			tr_i.modulate.a = 1.0
+			tr_i.position = Vector2.ZERO
 	var cur_node: TextureRect = _outro_steps[idx]["node"]
+	var slide_in_r: bool = bool(_outro_steps[idx].get("slide_in_right", false))
 	cur_node.visible = true
-	cur_node.modulate.a = 0.0
-	var tw := create_tween()
-	tw.tween_property(cur_node, "modulate:a", 1.0, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if slide_in_r:
+		cur_node.position = Vector2(760.0, 0.0)
+		cur_node.modulate.a = 0.0
+		_outro_anim_tween = create_tween().set_parallel(true)
+		_outro_anim_tween.tween_property(cur_node, "position:x", 0.0, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_outro_anim_tween.tween_property(cur_node, "modulate:a", 1.0, 0.24).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	else:
+		cur_node.position = Vector2.ZERO
+		cur_node.modulate.a = 0.0
+		_outro_anim_tween = create_tween()
+		_outro_anim_tween.tween_property(cur_node, "modulate:a", 1.0, 0.42).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_play_comic_fade(idx)
 	var sfx_id: int = int(_outro_steps[idx]["sfx"])
-	if idx == 4:
+	if bool(_outro_steps[idx].get("is_panel_5", false)):
 		# Latest Drive Outro Panel 5 SFX sequence: Throw (1) -> Distant Explosion (2)
 		if _outro_panel_5_throw_wav != null:
 			_play_panel_sfx(_outro_panel_5_throw_wav)
@@ -2869,7 +2902,31 @@ func _reveal_outro_step(idx: int) -> void:
 
 
 func _advance_outro_comic() -> void:
+	if _outro_transitioning:
+		return
 	_outro_timer = 0.0
+	if _outro_step >= 0 and _outro_step < _outro_steps.size() and bool(_outro_steps[_outro_step].get("slide_out_right", false)):
+		# Panel 4.5 slides OUT back to the right, then immediately hands off to Panel 5!
+		_outro_transitioning = true
+		var cur_node: TextureRect = _outro_steps[_outro_step]["node"]
+		if _outro_anim_tween != null and _outro_anim_tween.is_valid():
+			_outro_anim_tween.kill()
+		_outro_anim_tween = create_tween().set_parallel(true)
+		_outro_anim_tween.tween_property(cur_node, "position:x", 760.0, 0.38).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		_outro_anim_tween.tween_property(cur_node, "modulate:a", 0.0, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		_outro_anim_tween.chain().tween_callback(func():
+			cur_node.visible = false
+			cur_node.position = Vector2.ZERO
+			_outro_transitioning = false
+			if current_screen != Screen.ENDING or _outro_container == null or not _outro_container.visible:
+				return
+			if _outro_step + 1 < _outro_steps.size():
+				_outro_step += 1
+				_reveal_outro_step(_outro_step)
+			else:
+				_show_ending_card()
+		)
+		return
 	if _outro_step + 1 < _outro_steps.size():
 		_outro_step += 1
 		_reveal_outro_step(_outro_step)

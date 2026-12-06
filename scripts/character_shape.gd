@@ -26,10 +26,11 @@ const NPC_SPRITES := {
 	},
 	"tribal_leader": {
 		"normal": "res://assets/drive/ASSET/NPC/LEADER/wajahNormal.png",
-		"bingung": "res://assets/drive/ASSET/NPC/LEADER/CONTOHbingung.png",
-		"gasetuju": "res://assets/drive/ASSET/NPC/LEADER/CONTOHgasetuju.png",
-		"setuju": "res://assets/drive/ASSET/NPC/LEADER/CONTOHsetuju.png",
+		"bingung": "res://assets/drive/ASSET/NPC/LEADER/wajahBingung.png",
+		"gasetuju": "res://assets/drive/ASSET/NPC/LEADER/wajahGasetuju.png",
+		"setuju": "res://assets/drive/ASSET/NPC/LEADER/wajahSetuju.png",
 		"crop_center": false,
+		"src_rect": Rect2(82.0, 0.0, 1348.0, 1080.0),
 		"scale_boost": 1.28,
 	},
 }
@@ -59,6 +60,7 @@ var _afterimages: Array[Dictionary] = []
 var _last_pose_ms: int = 0
 var _textures: Dictionary = {}
 var _crop_center: bool = false
+var _src_rect: Rect2 = Rect2()
 var _scale_boost: float = 1.0
 static var _smoke_tex: Texture2D = null
 
@@ -86,11 +88,13 @@ func setup(id: String, color: Color, label_text: String = "") -> void:
 	mood = "normal"
 	_textures.clear()
 	_crop_center = false
+	_src_rect = Rect2()
 	_scale_boost = 1.0
 
 	if NPC_SPRITES.has(id):
 		var cfg: Dictionary = NPC_SPRITES[id]
 		_crop_center = bool(cfg.get("crop_center", false))
+		_src_rect = cfg.get("src_rect", Rect2())
 		_scale_boost = float(cfg.get("scale_boost", 1.0))
 		for key in ["normal", "bingung", "gasetuju", "setuju"]:
 			var p := String(cfg.get(key, ""))
@@ -220,7 +224,9 @@ func _draw() -> void:
 		var tw := float(tex.get_width())
 		var th := float(tex.get_height())
 		var src := Rect2(0, 0, tw, th)
-		if _crop_center and tw > th * 1.15:
+		if _src_rect.size.x > 0.0 and _src_rect.size.y > 0.0 and _src_rect.end.x <= tw and _src_rect.end.y <= th:
+			src = _src_rect
+		elif _crop_center and tw > th * 1.15:
 			var crop_w := th * 1.02
 			src = Rect2((tw - crop_w) * 0.5, 0.0, crop_w, th)
 
